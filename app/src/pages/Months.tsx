@@ -76,6 +76,7 @@ export function Months() {
   /* A year is only worth offering once it holds more than one month —
      otherwise January's collage and 2026's collage are the same set of books
      under two names, and the page reads as though it is padding itself. */
+  const wrapped = group(reviews, yearKey, (k) => k)
   const years = group(reviews, yearKey, (k) => k)
     .filter((y) => months.filter((m) => m.key.startsWith(y.key)).length > 1)
   const tabbed = years.length > 0
@@ -114,6 +115,24 @@ export function Months() {
             <div className="ui-h">No months yet</div>
             <p>Finish a book and this month's collage starts.</p>
             <Link className="btn" to="/add">Add a book</Link>
+          </div>
+        )}
+
+        {/* Every year with a finished book has a Wrapped, the newest first. It
+            sits above the tabs because it is neither a month nor a collage. */}
+        {wrapped.length > 0 && (
+          <div className="field">
+            <div className="mo-list">
+              {wrapped.map((y) => (
+                <Link key={y.key} className="mo-row" to={`/wrapped/${y.key}`}>
+                  <span>
+                    <span className="mo-row-t" style={{ display: 'block' }}>Wrapped {y.key}</span>
+                    <span className="mo-row-s">The year in reading · {y.count} book{y.count > 1 ? 's' : ''}</span>
+                  </span>
+                  {y.key === currentYearKey() && <span className="mo-open-tag">In progress</span>}
+                </Link>
+              ))}
+            </div>
           </div>
         )}
 

@@ -1,0 +1,139 @@
+/* The Annual — a year's Wrapped. Fixed 688 × 1248 leaves; see src/cards/wrapped.ts.
+   No viewport media queries: the page scales the whole leaf, so a phone and the
+   export see the same layout. */
+
+.wa{
+  width:688px; height:1248px; box-sizing:border-box;
+  display:flex; flex-direction:column; overflow:hidden;
+  --rot:0deg; padding:44px 52px; animation:none;
+  --hl:#F7EE8E;
+}
+.wa .patch{ opacity:.07; }
+.wa-patch{ right:-130px; top:-110px; }
+.wa .lbl{ font-size:15px; }
+.wa-cov{ display:block; border-radius:2px; object-fit:cover; position:relative; }
+.wa-stars{ display:inline-flex; gap:3px; }
+.wa-stars svg{ display:block; }
+.wa-colo{ margin-top:auto; flex:none; }
+
+.wa-mast{ display:flex; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--hair); flex:none; }
+.wa-k{ margin-bottom:18px; }
+.wa-k--top{ margin-top:40px; }
+.wa-big{ margin-top:auto; margin-bottom:auto; padding:36px 0; }
+.wa-num{ font-family:var(--serif); font-weight:600; font-size:200px; line-height:.92; letter-spacing:-.035em; color:var(--tx); }
+.wa-num small{ font-size:.3em; letter-spacing:0; margin-left:14px; font-weight:600; }
+.wa-num--word{ font-size:120px; line-height:1; letter-spacing:-.025em; }
+.wa-num--words{ font-size:92px; line-height:1.02; letter-spacing:-.02em; }
+.wa-line{ font-family:var(--serif); font-style:italic; font-size:30px; line-height:1.3; color:var(--tx); margin-top:22px; max-width:540px; }
+.wa-rows{ margin:0 0 8px; display:grid; flex:none; }
+.wa-rows div{ display:flex; justify-content:space-between; gap:24px; padding:16px 0; border-top:1px solid var(--hair); }
+.wa-rows dt{ flex:none; }
+.wa-rows dd{ margin:0; font-family:var(--mono); font-size:18px; color:var(--tx); text-align:right; min-width:0; overflow-wrap:anywhere; }
+
+/* stickers: drawn die-cuts, leaned a little, never over a cover */
+.wa-sticker{ display:block; transform:rotate(var(--lean)); flex:none; }
+.wa-sticker--tr{ position:absolute; right:40px; top:96px; }
+.wa-sticker--centre{ margin:0 auto 8px; }
+
+/* opening */
+.wa-open{ margin-top:52px; flex:none; }
+.wa-year{ font-family:var(--serif); font-weight:600; font-size:236px; line-height:.86; letter-spacing:-.045em; color:var(--tx); }
+.wa-wall{ margin:auto 0 0; padding-top:36px; display:grid; grid-template-columns:repeat(var(--cols),minmax(0,220px)); gap:10px; }
+.wa-wall .wa-cov, .wa-wait .wa-cov{ width:100%; aspect-ratio:2/3; }
+.wa-wall-more, .wa-wait-more{ display:block; margin-top:12px; }
+
+/* book of the year: the Nº 1 sticker sits beside the cover, never on it */
+.wa-hero{ flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; gap:0; padding:20px 0; position:relative; }
+.wa-hero-cov{ height:100%; max-height:560px; width:auto; max-width:100%; aspect-ratio:2/3; }
+.wa-sticker--hero{ align-self:flex-start; margin-left:-6px; }
+.wa-bestline{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:26px; flex:none; }
+.wa-t{ font-size:40px; }
+.wa-rate{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex:none; }
+.wa-rnum{ font-family:var(--serif); font-weight:600; font-size:64px; line-height:1; color:var(--num); }
+
+/* ratings histogram */
+.wa-hists{ display:grid; gap:14px; margin-bottom:28px; flex:none; }
+.wa-hist{ display:grid; grid-template-columns:auto 1fr 56px; gap:18px; align-items:center; }
+.wa-hist-bar{ height:22px; border:1.5px solid var(--tx); border-radius:2px; overflow:hidden; }
+.wa-hist-bar i{ display:block; height:100%; background:var(--tx); }
+.wa-hist-n{ font-family:var(--mono); font-size:20px; color:var(--tx); text-align:right; }
+
+/* months */
+.wa-bars{ display:grid; grid-template-columns:repeat(12,1fr); gap:10px; height:320px; margin-bottom:28px; flex:none; }
+.wa-bar{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:8px; }
+.wa-bar i{ display:block; width:100%; min-height:3px; border:1.5px solid var(--tx); border-radius:2px 2px 0 0; box-sizing:border-box; }
+.wa-bar.is-peak i{ background:var(--tx); }
+.wa-bar-n{ font-family:var(--mono); font-size:14px; color:var(--tx); }
+
+/* formats */
+.wa-split{ display:flex; gap:6px; height:84px; margin-bottom:26px; flex:none; }
+.wa-split i{ display:flex; align-items:flex-end; padding:10px; min-width:0; border:1.5px solid var(--tx); border-radius:2px; overflow:hidden; }
+.wa-split i:first-child{ background:var(--tx); }
+.wa-split i:first-child .lbl{ color:var(--g); }
+
+/* awards */
+.wa-awards{ margin:auto 0; text-align:center; display:flex; flex-direction:column; align-items:center; }
+.wa-awt{ font-size:76px; line-height:1.02; letter-spacing:-.02em; }
+.wa-awards .wa-line{ margin:16px auto 0; }
+.wa-awlist{ list-style:none; padding:0; margin:36px 0 0; width:100%; text-align:left; }
+.wa-awlist li{ display:flex; justify-content:space-between; gap:20px; padding:12px 0; border-top:1px solid var(--hair); font-family:var(--mono); font-size:17px; color:var(--tx); }
+.wa-awlist li span:last-child{ text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.wa-awlist li .lbl{ flex:none; }
+.wa-rule{ font-family:var(--mono); font-size:14px; line-height:1.5; color:var(--meta); margin:22px 0 0; letter-spacing:.02em; }
+
+.wa--award .wa-aw-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-top:34px; flex:none; }
+.wa--award .wa-awt{ font-size:78px; }
+.wa--award .wa-aw-head .wa-sticker{ margin:-8px -10px 0 0; }
+.wa-aw-book{ display:flex; gap:22px; align-items:flex-end; margin-top:30px; flex:none; }
+.wa-aw-cov{ width:118px; aspect-ratio:2/3; flex:none; }
+.wa-aw-t{ font-size:32px; line-height:1.12; }
+.wa-aw-rate{ margin-top:10px; }
+.wa-quote{
+  margin:auto 0; padding:26px 0 0; position:relative; color:var(--tx);
+  font-family:var(--hand-fam); font-size:calc(var(--hand-size) * 2.35); line-height:1.3;
+}
+.wa-quote--big{ font-size:calc(var(--hand-size) * 3.6); line-height:1.2; }
+.wa-qmark{ position:absolute; left:-8px; top:-58px; font-family:var(--serif); font-weight:600; font-size:150px; line-height:1; color:var(--tx); opacity:.22; }
+.wa-quote mark{ background:var(--hl); color:#1B1917; padding:0 .1em; border-radius:3px; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.wa-by{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; flex:none; margin-top:20px; }
+.wa-by .lbl{ margin-right:6px; }
+.wa-chip{ font-family:var(--mono); font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--tx); border:1.5px solid var(--tx); border-radius:999px; padding:6px 12px; }
+.wa--award .wa-rule{ margin:14px 0 0; flex:none; }
+.wa--funny{ --hl:#FFFFFF; }
+.wa--rant, .wa--loud, .wa--hottake{ --hl:#DCA94C; }
+
+/* words */
+.wa-wotd{ display:flex; flex-direction:column; gap:6px; margin-bottom:18px; flex:none; }
+.wa-wotd-w{ font-family:var(--serif); font-style:italic; font-weight:600; font-size:72px; line-height:1.05; color:var(--tx); }
+.wa-wotd-n{ font-family:var(--mono); font-size:16px; color:var(--meta); }
+.wa-cloud{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:26px; font-family:var(--serif); color:var(--tx); line-height:1.2; flex:none; }
+.wa-cloud i{ font-style:normal; opacity:.4; font-size:20px; }
+
+/* writing clock */
+.wa-clock{ width:540px; height:540px; margin:0 auto 4px; display:block; flex:none; }
+.wa-clock path{ stroke:var(--tx); stroke-width:12; stroke-linecap:round; opacity:.55; }
+.wa-clock path.is-peak{ opacity:1; stroke:#DCA94C; }
+.wa-clock-face{ fill:none; stroke:var(--hair); stroke-width:2; }
+.wa-clock text{ font-family:var(--mono); font-size:15px; fill:var(--meta); text-anchor:middle; }
+
+/* hopefuls */
+.wa-wait{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:28px; }
+
+/* close */
+.wa-close{ margin:auto 0; text-align:center; display:flex; flex-direction:column; align-items:center; gap:22px; }
+.wa-close .wa-t{ font-size:56px; }
+.wa-face{ width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.4); }
+.wa-closemark{ color:var(--tx); opacity:.85; margin-top:16px; }
+
+/* ── on screen: the player ── */
+.wa-slot{ position:relative; margin:0 auto; }
+.wa-scale{ --pad:0px; width:688px; transform-origin:top left; position:absolute; left:0; top:0; }
+.wa-player{ display:flex; flex-direction:column; gap:14px; }
+.wa-ticks{ display:flex; gap:3px; }
+.wa-ticks i{ flex:1; height:3px; border-radius:2px; background:var(--rule); }
+.wa-ticks i.on{ background:var(--ink); }
+.wa-stage{ position:relative; height:min(calc(100svh - 300px), 760px); min-height:420px; display:flex; justify-content:center; }
+.wa-tap{ position:absolute; top:0; bottom:0; border:0; background:none; cursor:pointer; padding:0; }
+.wa-tap--prev{ left:0; width:35%; }
+.wa-tap--next{ right:0; width:65%; }
+.wa-tap:disabled{ cursor:default; }

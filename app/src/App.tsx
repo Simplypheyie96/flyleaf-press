@@ -13,6 +13,7 @@ import { Months } from './pages/Months'
 import { MonthDetail } from './pages/MonthDetail'
 import { HopefulsDetail } from './pages/HopefulsDetail'
 import { SettingsPage } from './pages/SettingsPage'
+import { Wrapped } from './pages/Wrapped'
 import { backfillTags } from './import/tags'
 import { statusBar, storeApp } from './native'
 import type { Settings } from './types'
@@ -111,6 +112,7 @@ export default function App() {
         <Route path="/hopefuls/:month" element={<HopefulsDetail settings={settings} />} />
         <Route path="/months" element={<Navigate to="/collage" replace />} />
         <Route path="/months/:key" element={<MonthRedirect />} />
+        <Route path="/wrapped/:year" element={<Wrapped settings={settings} />} />
         <Route path="/settings" element={<SettingsPage settings={settings} />} />
         {/* Anything else is Home, but by redirect rather than by rendering
             Home under the wrong URL: a bad path used to stay in the address

@@ -1213,6 +1213,29 @@ export async function shareStoryImage(
   }
 }
 
+/* A year's Wrapped: every leaf is a fixed 688 × 1248 card on the phone
+   column, so the leaf is 720 × 1280 and the file 1440 × 2560 — 9:16. The
+   pages are already the right height; nothing here measures or fits. */
+export function buildWrappedPages(leaves: string[], host: HTMLDivElement): HTMLElement[] {
+  prepHost(host, 'phone')
+  host.innerHTML = leaves.map((h) => `<div class="share-page share-page--free"><div>${h}</div></div>`).join('')
+  return ground([...host.querySelectorAll<HTMLElement>('.share-page')], 'phone')
+}
+
+/** `wrapped-2026`; a single leaf keeps its place, `wrapped-2026-8-of-22`. */
+export function wrappedBaseName(year: string, one?: { no: number; of: number }): string {
+  return one ? `wrapped-${year}-${one.no}-of-${one.of}` : `wrapped-${year}`
+}
+
+export async function shareWrapped(leaves: string[], baseName: string, mode: ExportMode): Promise<ExportResult> {
+  const host = makeHost()
+  try {
+    return await exportPages(buildWrappedPages(leaves, host), baseName, mode)
+  } finally {
+    host.remove()
+  }
+}
+
 /* how many paper pages a review needs, in a given style and shape */
 export function pageCount(rec: Review, style: StyleId, shape: ExportShape = 'phone'): number {
   const host = makeHost()
