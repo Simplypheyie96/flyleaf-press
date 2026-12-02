@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import type { Hopeful, Review, Settings } from '../types'
 import { faceUri } from '../components/Face'
 import { leavesFor, yearStats } from '../wrapped/stats'
+import { wrapOpen } from '../wrapped/season'
 import { renderAnnualLeaf, type Reader } from '../cards/wrapped'
 import { ExportSheet } from '../components/ExportSheet'
 import { useUnlocked } from '../unlock'
@@ -79,6 +80,12 @@ export function Wrapped({ settings }: { settings: Settings }) {
   const build = useCallback((host: HTMLDivElement) => buildWrappedPages(sending, host), [sending.join('')])
 
   if (!s) return null
+
+  /* not before its own 20 December, so the reveal happens on Home. The dev
+     server opens any year, or follows ?today=YYYY-MM-DD to test the gate. */
+  const devDay = import.meta.env.DEV ? params.get('today') : null
+  const open = devDay ? wrapOpen(Number(year), new Date(`${devDay}T12:00:00`)) : import.meta.env.DEV || wrapOpen(Number(year), new Date())
+  if (!open) return <Navigate to="/" replace />
 
   return (
     <div className="page">

@@ -6,7 +6,7 @@
 
 import 'fake-indexeddb/auto'
 import type { Review } from '../src/types'
-import { homeWrapYear } from '../src/wrapped/season'
+import { homeWrapYear, wrapOpen } from '../src/wrapped/season'
 import { leavesFor, yearStats } from '../src/wrapped/stats'
 import { pressAwards, writingHours } from '../src/wrapped/awards'
 import { renderAnnualLeaf } from '../src/cards/wrapped'
@@ -37,6 +37,20 @@ eq(at('2027-01-16'), null, 'Home on 16 Jan')
 eq(at('2026-07-01'), null, 'Home in July')
 eq(homeWrapYear(new Date(2026, 11, 20, 0, 0, 1)), 2026, 'Home just after midnight on 20 Dec')
 eq(homeWrapYear(new Date(2027, 0, 15, 23, 59, 59)), 2026, 'Home just before midnight on 15 Jan')
+
+/* ── Nothing opens before its own 20 December, anywhere ── */
+const open = (y: number, iso: string) => wrapOpen(y, new Date(`${iso}T12:00:00`))
+eq(open(2026, '2026-12-02'), false, '2026 opens on 2 Dec 2026')
+eq(open(2026, '2026-12-19'), false, '2026 opens on 19 Dec 2026')
+eq(open(2026, '2026-12-20'), true, '2026 opens on 20 Dec 2026')
+eq(open(2026, '2027-01-16'), true, '2026 opens on 16 Jan 2027')
+eq(open(2025, '2026-06-01'), true, '2025 opens in mid 2026')
+eq(open(2027, '2026-12-25'), false, 'A future year opens')
+eq(open(Number('abc'), '2026-12-25'), false, 'A nonsense year opens')
+for (const iso of ['2026-12-20', '2026-12-31', '2027-01-01', '2027-01-15']) {
+  const y = homeWrapYear(new Date(`${iso}T12:00:00`))
+  if (y === null || !open(y, iso)) fail(`Home offers a Wrapped on ${iso} that will not open.`)
+}
 
 /* ── A year with nothing in it has no leaves at all ── */
 eq(leavesFor(yearStats('2026', [], [])).length, 0, 'Leaves for an empty year')

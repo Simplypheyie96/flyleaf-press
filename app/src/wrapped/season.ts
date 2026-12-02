@@ -8,7 +8,8 @@
    off the shelf every time it is opened, never stored.
 
    It leaves Home after 15 January. From then on it is in Settings, for every
-   year with a finished book, all year round. */
+   year with a finished book, all year round. A year's Wrapped is never shown
+   anywhere before its own 20 December, so the reveal happens on Home. */
 
 /** first day on Home: 20 December (month is 0-based) */
 export const WRAP_OPENS = { month: 11, day: 20 }
@@ -22,4 +23,12 @@ export function homeWrapYear(today: Date): number | null {
   if (m === WRAP_OPENS.month && d >= WRAP_OPENS.day) return today.getFullYear()
   if (m === WRAP_CLOSES.month && d <= WRAP_CLOSES.day) return today.getFullYear() - 1
   return null
+}
+
+/** Whether a year's Wrapped may be opened at all today: any past year, and the
+    current one from 20 December. Settings lists only these, and /wrapped/:year
+    sends anything else back to Home. */
+export function wrapOpen(year: number, today: Date): boolean {
+  const y = today.getFullYear()
+  return year < y || (year === y && today.getMonth() === WRAP_OPENS.month && today.getDate() >= WRAP_OPENS.day)
 }

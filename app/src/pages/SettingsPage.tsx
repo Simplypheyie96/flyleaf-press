@@ -20,6 +20,7 @@ import { BRAND, shareFiles, storeApp } from '../native'
 import { useUnlocked } from '../unlock'
 import { UnlockSheet } from '../components/UnlockSheet'
 import { Link } from 'react-router-dom'
+import { wrapOpen } from '../wrapped/season'
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -86,9 +87,10 @@ export function SettingsPage({ settings }: { settings: Settings }) {
   const wrapYears = useLiveQuery(async () => {
     const keys = (await db.reviews.orderBy('finished').keys()) as string[]
     const m = new Map<string, number>()
-    /* a finish date past this year is a typo, not a year to look back on */
-    const now = String(new Date().getFullYear())
-    for (const k of keys) if (/^\d{4}/.test(k) && k.slice(0, 4) <= now) m.set(k.slice(0, 4), (m.get(k.slice(0, 4)) ?? 0) + 1)
+    /* past years, and this one from 20 December (src/wrapped/season.ts); a
+       finish date past this year is a typo, not a year to look back on */
+    const today = new Date()
+    for (const k of keys) if (/^\d{4}/.test(k) && wrapOpen(Number(k.slice(0, 4)), today)) m.set(k.slice(0, 4), (m.get(k.slice(0, 4)) ?? 0) + 1)
     return [...m].sort((a, b) => b[0].localeCompare(a[0]))
   }, [], [] as [string, number][])
   const some = count > 0 || hopes > 0
