@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { HomeWrap } from '../components/HomeWrap'
+import { homeWrapYear } from '../wrapped/season'
 import { db } from '../db'
 import type { Hopeful, Settings, StyleId } from '../types'
 import { STYLE_GROUNDS, liveStyle } from '../types'
@@ -35,9 +37,11 @@ export function Home({ settings }: { settings: Settings }) {
   const [sharing, setSharing] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!reviews || !hopes) return null
-  const today = new Date()
-  const season = today.getMonth() === 11 ? today.getFullYear() : today.getMonth() === 0 ? today.getFullYear() - 1 : null
-  const wrapYear = season && reviews.some((r) => r.finished.startsWith(String(season))) ? String(season) : null
+  /* Wrapped season comes from the device's own date. The dev server can be
+     told another day with ?today=2026-12-20, to see the season out of season. */
+  const dev = import.meta.env.DEV && new URLSearchParams(location.search).get('today')
+  const wrapYear = homeWrapYear(dev ? new Date(`${dev}T12:00:00`) : new Date())
+  const wrapOn = wrapYear != null && reviews.some((r) => r.finished.startsWith(String(wrapYear)))
 
   const nowKey = currentMonthKey()
   const year = new Date().getFullYear()
@@ -82,6 +86,8 @@ export function Home({ settings }: { settings: Settings }) {
           </div>
         )}
 
+        {wrapOn && <HomeWrap year={wrapYear!} reviews={reviews} settings={settings} />}
+
         <InstallNotice />
 
         <div className="sec-h">
@@ -120,18 +126,6 @@ export function Home({ settings }: { settings: Settings }) {
             <Link className="btn btn--ghost btn--sm" to={`/collage/${nowKey}`}>
               View collage
             </Link>
-          </div>
-        )}
-
-        {/* Wrapped season: all of December for the year that is ending, and
-            January for the one just gone. Only when that year holds a book. */}
-        {wrapYear && (
-          <div className="notice">
-            <div className="notice-txt">
-              <div className="ui-lbl">Wrapped {wrapYear}</div>
-              <p>Your year in reading, as a special issue.</p>
-            </div>
-            <Link className="btn btn--ghost btn--sm" to={`/wrapped/${wrapYear}`}>Open</Link>
           </div>
         )}
 

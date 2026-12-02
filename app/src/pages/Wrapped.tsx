@@ -85,7 +85,9 @@ export function Wrapped({ settings }: { settings: Settings }) {
       <div className="page-inner">
         <header className="app-head">
           <h1>Wrapped {year}</h1>
-          <span><Link to="/collage" style={{ color: 'inherit', textDecoration: 'none' }}>← Collage</Link></span>
+          <span>{params.get('from') === 'settings'
+            ? <Link to="/settings" style={{ color: 'inherit', textDecoration: 'none' }}>← Settings</Link>
+            : <Link to="/" style={{ color: 'inherit', textDecoration: 'none' }}>← Home</Link>}</span>
         </header>
 
         {leaves.length === 0 ? (

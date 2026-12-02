@@ -30,23 +30,43 @@ export interface Award {
   by: string[]
 }
 
-const W = (xs: string[]) => new RegExp(`\\b(?:${xs.join('|')})[a-z']*`, 'gi')
+/* Whole words and phrases only, never open-ended prefixes: a stem like "cry"
+   also catches "crystal", "comic" catches every graphic novel, and "plot"
+   is in half of all reviews. Longest first, so "laughing" wins over "laugh".
+   An apostrophe matches either the straight or the curly one. */
+const W = (xs: string[]) =>
+  new RegExp(
+    `(?<![\\p{L}'’])(?:${[...xs].sort((a, b) => b.length - a.length)
+      .map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]").replace(/ /g, '[\\s-]+'))
+      .join('|')})(?![\\p{L}'’])`,
+    'giu')
 
 const LEX: Record<'pretty' | 'sad' | 'funny' | 'swoon' | 'shock' | 'rant', RegExp> = {
-  pretty: W(['beautif', 'gorgeous', 'lyrical', 'luminous', 'lush', 'exquisite', 'stunning', 'poetic', 'tender',
-    'delicate', 'glow', 'sublime', 'haunting', 'lovely', 'elegant', 'radiant', 'shimmer', 'prose', 'sentences',
-    'imagery', 'melod', 'musical', 'quietly', 'gentle', 'soft', 'graceful', 'atmospher', 'vivid', 'dreamy', 'dreamlike', 'precise', 'textured']),
-  sad: W(['cried', 'cry', 'crying', 'tears', 'tear-', 'wept', 'weep', 'sob', 'grief', 'griev', 'heartbr', 'devastat',
-    'gutted', 'ache', 'aching', 'mourn', 'loss', 'lonel', 'sad', 'sorrow', 'wrecked', 'shatter', 'funeral', 'died',
-    'death', 'dying', 'hollow', 'bleak', 'melanchol', 'tragic', 'tragedy', 'broke me', 'ruined me']),
-  funny: W(['laugh', 'funny', 'hilari', 'lol', 'lmao', 'haha', 'snort', 'cackl', 'giggl', 'joke', 'absurd',
-    'ridiculous', 'witty', 'comedy', 'comic', 'banter', 'chuckl', 'deadpan', 'snark', 'humou?r', 'silly', 'wry', 'sarcas', 'out loud']),
-  swoon: W(['swoon', 'romance', 'romantic', 'kiss', 'crush', 'pining', 'yearn', 'slow.?burn', 'chemistry', 'butterfl',
-    'smitten', 'flirt', 'love story', 'longing', 'devoted', 'lovers', 'in love', 'heart eyes', 'tension', 'sweet']),
-  shock: W(['twist', 'gasp', 'shock', 'jaw', "didn'?t see", 'stunned', 'wild', 'unhinged', 'mind.?blow', 'reveal',
-    'betray', 'cliffhanger', 'omg', 'wtf', 'plot', 'unexpected', 'blindsid', 'floored', 'chaos', 'chaotic']),
-  rant: W(['hate', 'furious', 'annoy', 'infuriat', 'angry', 'rage', 'frustrat', 'ugh', 'worst', 'insufferable',
-    'boring', 'bored', 'slog', 'dnf', 'disappoint', 'overrated', 'tedious', 'cringe', 'pointless', 'flat', 'dragged', 'irritat']),
+  pretty: W(['beautiful', 'beautifully', 'gorgeous', 'gorgeously', 'lyrical', 'lyrically', 'luminous', 'lush',
+    'exquisite', 'exquisitely', 'stunning', 'stunningly', 'poetic', 'poetry', 'tender', 'tenderly', 'tenderness',
+    'delicate', 'delicately', 'glowing', 'sublime', 'haunting', 'hauntingly', 'lovely', 'elegant', 'elegantly',
+    'radiant', 'shimmering', 'prose', 'imagery', 'melodic', 'musical', 'graceful', 'gracefully', 'atmospheric',
+    'vivid', 'vividly', 'dreamy', 'dreamlike', 'breathtaking', 'enchanting', 'evocative', 'sumptuous']),
+  sad: W(['cried', 'cry', 'crying', 'cries', 'tears', 'teary', 'wept', 'weep', 'weeping', 'sob', 'sobbed', 'sobbing',
+    'grief', 'grieve', 'grieving', 'grieved', 'heartbreak', 'heartbreaking', 'heartbreakingly', 'heartbroken',
+    'devastating', 'devastated', 'devastation', 'gutted', 'gutting', 'ache', 'ached', 'aches', 'aching', 'achingly',
+    'mourn', 'mourning', 'loss', 'lonely', 'loneliness', 'sad', 'sadness', 'saddest', 'sorrow', 'wrecked',
+    'shattered', 'shattering', 'bleak', 'melancholy', 'melancholic', 'tragic', 'tragedy', 'bereft', 'broke me',
+    'ruined me', 'broke my heart']),
+  funny: W(['laughed', 'laugh', 'laughing', 'laughs', 'funny', 'funnier', 'funniest', 'hilarious', 'hilariously',
+    'lol', 'lmao', 'haha', 'hahaha', 'snorted', 'cackled', 'cackling', 'giggled', 'giggling', 'joke', 'jokes',
+    'absurd', 'ridiculous', 'witty', 'comedy', 'comedic', 'banter', 'chuckled', 'chuckle', 'deadpan', 'snarky',
+    'humor', 'humour', 'humorous', 'silly', 'wry', 'wryly', 'sarcastic', 'sarcasm', 'out loud']),
+  swoon: W(['swoon', 'swoony', 'swooned', 'swooning', 'romance', 'romantic', 'kiss', 'kissed', 'kissing', 'crush',
+    'pining', 'pined', 'yearn', 'yearning', 'yearned', 'slow burn', 'chemistry', 'butterflies', 'smitten', 'flirt',
+    'flirting', 'flirty', 'love story', 'longing', 'lovers', 'in love', 'heart eyes', 'fell in love']),
+  shock: W(['twist', 'twists', 'twisty', 'gasp', 'gasped', 'shocked', 'shocking', 'jaw dropped', 'jaw dropping',
+    "didn't see", 'did not see', 'stunned', 'wild', 'unhinged', 'mind blown', 'mind blowing', 'reveal', 'betrayal',
+    'betrayed', 'cliffhanger', 'omg', 'wtf', 'unexpected', 'blindsided', 'floored', 'unpredictable']),
+  rant: W(['hate', 'hated', 'hating', 'furious', 'annoyed', 'annoying', 'infuriating', 'infuriated', 'angry', 'rage',
+    'frustrating', 'frustrated', 'ugh', 'worst', 'insufferable', 'boring', 'bored', 'slog', 'dnf', 'dnfed',
+    'disappointing', 'disappointed', 'disappointment', 'overrated', 'tedious', 'cringe', 'cringey', 'cringy',
+    'pointless', 'dragged', 'irritating', 'irritated']),
 }
 
 const TITLES: Record<AwardId, [string, string, string]> = {
@@ -65,7 +85,10 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const sentences = (body: string) =>
   paragraphs(body).flatMap((p) => p.split(/(?<=[.!?…])\s+(?=[A-Z“"'(])/)).map((s) => s.trim()).filter(Boolean)
 const count = (re: RegExp, s: string) => (s.match(re) ?? []).length
-const loudness = (s: string) => count(/!/g, s) + count(/\b[A-Z]{3,}\b/g, s) * 1.5
+/* exclamation marks, and shouted words of four letters or more — three would
+   count every TBR, DNF and BBC as shouting */
+const SHOUT = /\b[A-Z]{4,}\b/g
+const loudness = (s: string) => count(/!/g, s) + count(SHOUT, s) * 1.5
 const wordsOf = (s: string) => s.split(/\s+/).filter(Boolean).length
 
 /* The sentence that best carries the award, trimmed to about 30 words around
@@ -94,6 +117,12 @@ function pull(body: string, re: RegExp | null, score: (s: string) => number): { 
     ? esc(text).replace(re, (m) => { by.push(m.toLowerCase()); return `<mark>${m}</mark>` })
     : esc(text)
   return { quote, by: [...new Set(by)].slice(0, 4) }
+}
+
+/* the first n words, with an ellipsis when there were more */
+const clip = (body: string, n: number) => {
+  const w = body.trim().split(/\s+/)
+  return w.slice(0, n).join(' ') + (w.length > n ? '…' : '')
 }
 
 export function pressAwards(books: Review[]): Award[] {
@@ -132,9 +161,9 @@ export function pressAwards(books: Review[]): Award[] {
     const b = won.get(id)!
     const re = id in LEX ? LEX[id as keyof typeof LEX] : id === 'hottake' ? LEX.rant : null
     const q = id === 'loud'
-      ? pull(b.body, /![!?]*|\b[A-Z]{3,}\b/g, loudness)
+      ? pull(b.body, /![!?]*|\b[A-Z]{4,}\b/g, loudness)
       : id === 'brief'
-        ? { quote: esc(b.body.trim().split(/\s+/).slice(0, 40).join(' ')), by: [`${wordsOf(b.body)} words`] }
+        ? { quote: esc(clip(b.body, 40)), by: [`${wordsOf(b.body)} words`] }
         : pull(b.body, re, (s) => (re ? count(re, s) : 0))
     const [title, sticker, rule] = TITLES[id]
     return { id, title, sticker, rule, b, quote: q.quote, by: id === 'hottake' ? [`${b.rating} stars`, ...q.by.slice(0, 2)] : q.by }
@@ -175,10 +204,12 @@ export function wordsOfYear(books: Review[]): WordsOfYear | undefined {
 
 /* ── When you write ─────────────────────────────────────────── */
 
-/* The hour a review was first saved. Imported rows are left out — their
-   timestamp is the moment of the import, not of the writing — and so are rows
-   older than the app (seed fixtures carry tiny numbers). */
-export function writingHours(books: Review[]): { hours: number[]; peak: number } | undefined {
+/* The hour a review was first saved. Goodreads rows count everywhere else in a
+   Wrapped, but not here: its export carries the day a book was read and never
+   the time a review was written, so an imported row's timestamp is the moment
+   of the import. The leaf says how many reviews it was drawn from. Rows older
+   than the app (seed fixtures carry tiny numbers) are left out too. */
+export function writingHours(books: Review[]): { hours: number[]; peak: number; n: number } | undefined {
   const hours = Array.from({ length: 24 }, () => 0)
   let n = 0
   for (const b of books) {
@@ -188,5 +219,5 @@ export function writingHours(books: Review[]): { hours: number[]; peak: number }
   }
   if (n < 4) return undefined
   const max = Math.max(...hours)
-  return { hours, peak: hours.indexOf(max) }
+  return { hours, peak: hours.indexOf(max), n }
 }

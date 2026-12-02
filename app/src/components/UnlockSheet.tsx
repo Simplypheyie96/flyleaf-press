@@ -36,7 +36,7 @@ const TIER: Record<Tip, string> = { tip1: 'Small tip', tip2: 'Kind tip', tip3: '
 
 const OPENS = [
   { icon: <PaletteIcon />, title: 'All twenty card styles', line: 'Airmail, Passport, Seed Packet, Chintz and sixteen more.' },
-  { icon: <GridIcon />, title: 'Month and year collages', line: 'Every book from a month or a year, gathered on one card to share.' },
+  { icon: <GridIcon />, title: 'Collages and your Wrapped', line: 'Every book from a month or a year on one card, and your year in reading to share.' },
   { icon: <PdfIcon />, title: 'Print-ready PDF', line: 'Any card as a PDF, sized to print and keep in a binder or a frame.' },
   { icon: <PhotoIcon />, title: 'Your own photos', line: 'Add plates to a card: your copy, your shelf, the spot you read it in.' },
 ]

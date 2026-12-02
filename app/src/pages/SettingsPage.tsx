@@ -19,6 +19,7 @@ import { useInstall, promptInstall, checkForUpdate } from '../pwa'
 import { BRAND, shareFiles, storeApp } from '../native'
 import { useUnlocked } from '../unlock'
 import { UnlockSheet } from '../components/UnlockSheet'
+import { Link } from 'react-router-dom'
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -80,6 +81,16 @@ export function SettingsPage({ settings }: { settings: Settings }) {
   /* rows the Goodreads import ADDED — its undo works on exactly these, so the
      row below only exists while there is an import to remove */
   const grCount = useLiveQuery(() => db.reviews.filter((r) => r.source === 'goodreads').count(), [], 0)
+  /* every year with a finished book, newest first, and how many — read off the
+     finished index, so no review body is loaded to draw this list */
+  const wrapYears = useLiveQuery(async () => {
+    const keys = (await db.reviews.orderBy('finished').keys()) as string[]
+    const m = new Map<string, number>()
+    /* a finish date past this year is a typo, not a year to look back on */
+    const now = String(new Date().getFullYear())
+    for (const k of keys) if (/^\d{4}/.test(k) && k.slice(0, 4) <= now) m.set(k.slice(0, 4), (m.get(k.slice(0, 4)) ?? 0) + 1)
+    return [...m].sort((a, b) => b[0].localeCompare(a[0]))
+  }, [], [] as [string, number][])
   const some = count > 0 || hopes > 0
   /* two forms, because "all 1 review" is not English: the plain count for the
      result line, and a phrase that reads on a button and in a question */
@@ -320,6 +331,22 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           </div>
         </div>}
 
+        {/* Wrapped, all year round. Home carries it only in season
+            (src/wrapped/season.ts); this is where it lives the rest of the time. */}
+        {wrapYears.length > 0 && (
+          <div className="panel">
+            {wrapYears.map(([y, k]) => (
+              <div className="set-row" key={y}>
+                <div className="set-row-txt">
+                  <div className="ui-lbl">Wrapped {y}</div>
+                  <p>Your year in reading, {k} book{k === 1 ? '' : 's'}.</p>
+                </div>
+                <Link className="btn btn--ghost btn--sm" to={`/wrapped/${y}?from=settings`}>Open</Link>
+              </div>
+            ))}
+          </div>
+        )}
+
         {storeApp && (
           <div className="panel">
             <div className="set-row">
@@ -328,7 +355,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
                 <p>
                   {unlocked
                     ? 'Every style, collage, PDF and plate is yours. Tips are welcome, never expected.'
-                    : 'Twenty card styles, monthly and yearly collages, PDF and image plates. Restore a purchase here too.'}
+                    : 'Twenty card styles, monthly and yearly collages, sharing your Wrapped, PDF and image plates. Restore a purchase here too.'}
                 </p>
               </div>
               <button className="btn btn--ghost btn--sm" onClick={() => setUnlocking(true)}>{unlocked ? 'Support' : 'Unlock'}</button>

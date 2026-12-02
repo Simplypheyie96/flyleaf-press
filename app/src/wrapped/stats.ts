@@ -19,6 +19,8 @@ export interface YearStats {
   books: Review[]
   /** pages across the books that know their length */
   pages: number
+  /** the days those pages were spread across, for the per-day figure */
+  days: number
   longest?: Review
   shortest?: Review
   /** mean rating, on the app's own 0.25 grid */
@@ -31,7 +33,11 @@ export interface YearStats {
   formats: { name: FormatName; n: number }[]
   fastest?: Pace
   slowest?: Pace
+  /** every book with a usable start date, earliest start first */
+  timed: Pace[]
   topAuthor?: Named
+  /** the top author's books this year, newest first */
+  authorBooks: Review[]
   series: Named[]
   topTag?: Named
   words: number
@@ -42,12 +48,14 @@ export interface YearStats {
   stars: number[]
   awards: Award[]
   vocab?: WordsOfYear
-  hours?: { hours: number[]; peak: number }
+  hours?: { hours: number[]; peak: number; n: number }
 }
 
 const DAY = 86400000
+/* A start date after the finish date is a typo, not a one-day read, so it
+   counts as no start date at all. */
 const days = (r: Review) =>
-  r.started ? Math.max(1, Math.round((Date.parse(r.finished) - Date.parse(r.started)) / DAY) + 1) : 0
+  r.started && r.started <= r.finished ? Math.round((Date.parse(r.finished) - Date.parse(r.started)) / DAY) + 1 : 0
 const wordsIn = (s: string) => paragraphs(s).join(' ').split(/\s+/).filter(Boolean).length
 
 function top(items: string[]): Named | undefined {
@@ -58,7 +66,17 @@ function top(items: string[]): Named | undefined {
   return out
 }
 
-export function yearStats(year: string, all: Review[], hopefuls: Hopeful[]): YearStats {
+/* How many days of the year the pages were spread over: the whole year once
+   it is over (366 in a leap year), the days so far while it is running. */
+function daysOf(year: string, today: Date): number {
+  const y = Number(year)
+  const start = Date.UTC(y, 0, 1)
+  const end = Date.UTC(y + 1, 0, 1)
+  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) + DAY
+  return Math.max(1, Math.round((Math.min(end, Math.max(start + DAY, now)) - start) / DAY))
+}
+
+export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], today = new Date()): YearStats {
   const books = all.filter((r) => r.finished.startsWith(year)).sort((a, b) => a.finished.localeCompare(b.finished))
   const paged = books.filter((b) => b.pages)
   const byPages = [...paged].sort((a, b) => b.pages! - a.pages!)
@@ -99,6 +117,7 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[]): Yea
     year,
     books,
     pages: paged.reduce((s, b) => s + b.pages!, 0),
+    days: daysOf(year, today),
     longest: byPages[0],
     shortest: byPages.length > 1 ? byPages[byPages.length - 1] : undefined,
     avg,
@@ -110,6 +129,8 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[]): Yea
     fastest: timed.length > 1 ? timed[0] : undefined,
     slowest: timed.length > 1 ? timed[timed.length - 1] : undefined,
     topAuthor: author && author.n > 1 ? author : undefined,
+    authorBooks: author && author.n > 1 ? books.filter((b) => b.author === author.name).reverse() : [],
+    timed: [...timed].sort((a, b) => a.b.started!.localeCompare(b.b.started!)),
     series,
     topTag: tag && tag.n > 1 ? tag : undefined,
     words,
@@ -138,7 +159,7 @@ export function leavesFor(s: YearStats): LeafRef[] {
   add(s.best, 'best')
   add(s.stars.filter(Boolean).length > 1, 'ratings')
   add(s.books.length > 1, 'months')
-  add(s.formats.length > 0, 'formats')
+  add(s.formats.length > 0 && s.books.length > 1, 'formats')
   if (s.awards.length > 0) {
     out.push({ id: 'awards' })
     for (const a of s.awards) out.push({ id: 'award', award: a })

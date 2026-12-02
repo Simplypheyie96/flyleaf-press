@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check:sync && tsc -b && vite build",
+    "build": "npm run check:sync && npm run check:wrapped && tsc -b && vite build",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
     "check:sync": "tsx scripts/sync-check.ts",
@@ -13,7 +13,8 @@
     "ios:open": "npx cap open ios",
     "android": "npm run build && npx cap sync android",
     "android:bundle": "npm run android && cd android && ./gradlew bundleRelease",
-    "check:unlock": "tsx scripts/unlock-check.ts"
+    "check:unlock": "tsx scripts/unlock-check.ts",
+    "check:wrapped": "tsx --import ./scripts/asset-stub.mjs scripts/wrapped-check.ts"
   },
   "dependencies": {
     "@capacitor-community/in-app-review": "8.0.0",
