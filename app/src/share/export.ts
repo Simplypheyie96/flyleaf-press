@@ -1032,6 +1032,33 @@ async function pagesToPngs(pages: HTMLElement[]): Promise<Blob[]> {
   return blobs
 }
 
+/* For the Wrapped video (share/video.ts): get a set of leaves ready once —
+   faces, covers baked, fonts embedded — then paint any of them, in whatever
+   state the caller has put it in, straight onto a canvas `width` pixels wide.
+   No PNG in between: a video draws dozens of these and only ever shows them. */
+export async function leafPainter(leaves: HTMLElement[], width: number) {
+  const { toSvg } = await import('html-to-image')
+  await document.fonts.ready
+  for (const l of leaves) l.dataset.fileW = String(width)
+  const hands = leaves.flatMap((p) => [...p.querySelectorAll<HTMLElement>('[data-hand]')].map((el) => el.dataset.hand ?? ''))
+  const fontEmbedCSS = await fontEmbedCss(hands, true)
+  await settleImages(leaves)
+  await bakeImages(leaves)
+  return async (leaf: HTMLElement, c: HTMLCanvasElement): Promise<void> => {
+    resolveSvgVars(leaf)
+    const k = width / leaf.offsetWidth
+    c.width = width
+    c.height = Math.round(leaf.offsetHeight * k)
+    const g = c.getContext('2d')!
+    /* only pictures on show: a hidden one is meant to be missing */
+    const boxes = inkedBoxes(leaf).filter((b) => getComputedStyle(b.el).visibility === 'visible')
+    const img = await svgImage(await leafSvg(leaf, toSvg, fontEmbedCSS, k))
+    g.clearRect(0, 0, c.width, c.height)
+    g.drawImage(img, 0, 0, c.width, c.height)
+    for (const b of boxes) if (isMissing(g, b, k)) drawCover(g, b, k)
+  }
+}
+
 /* What a saved image will actually measure, for the download sheet to print
    before anyone commits to it. Read straight off the laid-out page — an earlier
    version reconstructed it from the card plus a hardcoded mat, and reported

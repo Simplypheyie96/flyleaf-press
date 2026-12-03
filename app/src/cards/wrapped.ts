@@ -17,7 +17,7 @@ import { escapeHtml as e, fmtRating } from '../format'
 import { handVars } from '../fonts'
 import { BRAND, mark, starSvg } from './assets'
 import type { Award, AwardId } from '../wrapped/awards'
-import { MONTH_LONG, MONTH_SHORT, type LeafRef, type YearStats } from '../wrapped/stats'
+import { MONTH_LONG, MONTH_SHORT, type LeafId, type LeafRef, type YearStats } from '../wrapped/stats'
 
 export interface Reader { name: string; face?: string }
 
@@ -28,7 +28,7 @@ const stars = (r: number, size: number) => {
   for (let i = 0; i < 5; i++) out += starSvg(Math.max(0, Math.min(1, r - i)), size)
   return `<span class="wa-stars" role="img" aria-label="${fmtRating(r)} out of 5">${out}</span>`
 }
-const cov = (b: { title: string; cover?: string }, cls = '') =>
+export const cov = (b: { title: string; cover?: string }, cls = '') =>
   b.cover ? `<img class="wa-cov ${cls}" alt="Cover of ${e(b.title)}" src="${b.cover}">` : ''
 const cols = (k: number) => (k <= 4 ? Math.max(1, k) : k <= 9 ? 3 : k <= 16 ? 4 : 6)
 function wall(books: { title: string; cover?: string }[], max: number, cls: string) {
@@ -38,7 +38,7 @@ function wall(books: { title: string; cover?: string }[], max: number, cls: stri
   return { html: cells, more, count: Math.min(shown.length, max) }
 }
 /* deterministic lean, from the content and never random — the card rule */
-const lean = (seed: string, span = 14) => {
+export const lean = (seed: string, span = 14) => {
   let h = 0
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) | 0
   return (((((h % 1000) + 1000) % 1000) / 1000 - 0.5) * span).toFixed(1)
@@ -81,7 +81,7 @@ const SHAPES: Record<string, { d: string; fill: string; ink: string; ty?: number
   winner: { d: scallopPath(18, 74, 13), fill: '#DCA94C', ink: INK, fs: 22 },
 }
 
-function sticker(kind: keyof typeof SHAPES, word: string, size: number, cls = '') {
+export function sticker(kind: keyof typeof SHAPES, word: string, size: number, cls = '') {
   const s = SHAPES[kind]
   const fs = s.fs ?? (word.length > 5 ? 22 : 28)
   /* the ribbon tails sit under the winner's rosette, cut from the same sheet */
@@ -97,17 +97,16 @@ function sticker(kind: keyof typeof SHAPES, word: string, size: number, cls = ''
 
 /* ── The shell ──────────────────────────────────────────────── */
 
-const GROUND: Record<string, string> = {
-  open: 'card--coal', pages: 'card--canary', best: '', ratings: 'card--seaglass', months: 'card--mint',
-  formats: 'card--tangerine', awards: 'card--lilac', words: 'card--teal', clock: 'card--cobalt',
-  pace: 'card--periwinkle', people: 'card--salmon', hopes: 'card--rose', close: 'card--mustard',
+export const GROUND: Record<string, string> = {
+  open: 'card--coal', pages: 'card--canary', best: '', rhythm: 'card--mint',
+  awards: 'card--lilac', writer: 'card--cobalt', people: 'card--salmon', hopes: 'card--periwinkle', close: 'card--mustard',
 }
-const AWARD_GROUND: Record<AwardId, string> = {
+export const AWARD_GROUND: Record<AwardId, string> = {
   pretty: 'card--rose', sad: 'card--blue', funny: 'card--canary', swoon: 'card--salmon', shock: 'card--tangerine',
   rant: 'card--curtain', loud: 'card--coal', brief: 'card--pistachio', hottake: 'card--quartz',
 }
 
-function shell(cls: string, s: YearStats, i: number, total: number, inner: string) {
+export function shell(cls: string, s: YearStats, i: number, total: number, inner: string) {
   return `<article class="card ${cls} wa">
     <span class="patch-wrap" aria-hidden="true"><span class="patch wa-patch">${mark(360)}</span></span>
     <header class="wa-mast">
@@ -118,11 +117,6 @@ function shell(cls: string, s: YearStats, i: number, total: number, inner: strin
     <div class="colo wa-colo">${mark(13)}<span>${BRAND} · Wrapped ${s.year}</span></div>
   </article>`
 }
-const big = (label: string, figure: string, line: string, cls = '') => `<div class="wa-big">
-    <div class="lbl wa-k">${label}</div>
-    <div class="wa-num ${cls}">${figure}</div>
-    ${line ? `<div class="wa-line">${line}</div>` : ''}
-  </div>`
 const rows = (r: [string, string][]) => r.length
   ? `<dl class="wa-rows">${r.map(([k, v]) => `<div><dt class="lbl">${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
   : ''
@@ -134,9 +128,22 @@ const SHIFT = (h: number) =>
 
 /* ── The leaves ─────────────────────────────────────────────── */
 
+/* how the year was read, as one bar split by format */
+function split(s: YearStats): string {
+  if (!s.formats.length) return ''
+  const sum = s.formats.reduce((t, x) => t + x.n, 0)
+  const B = s.books.length
+  return `<div class="wa-fmt">
+    <div class="lbl wa-k">How you read</div>
+    <div class="wa-fmt-bar">${s.formats.map((x, k) => `<i class="wa-key--${k}" style="flex:${x.n}"></i>`).join('')}</div>
+    <div class="wa-fmt-keys">${s.formats.map((x, k) => `<span><i class="wa-key wa-key--${k}"></i><span class="lbl">${x.name} · ${n(x.n)}</span></span>`).join('')}</div>
+    ${s.formats.length > 1 && sum > B ? `<p class="wa-rule">Some books were read more than one way, so these add up to more than ${n(B)}.</p>` : ''}
+  </div>`
+}
+
 export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: number, who: Reader): string {
   const B = s.books.length
-  const sh = (inner: string) => shell(GROUND[ref.id] ?? '', s, i, total, inner)
+  const sh = (inner: string) => shell(`${GROUND[ref.id] ?? ''} wa--${ref.id}`, s, i, total, inner)
   switch (ref.id) {
     case 'open': {
       const w = wall(s.books, 30, 'wa-wall')
@@ -172,13 +179,16 @@ export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: n
           <span class="lbl">About ${tall} of paper</span>
           <span class="lbl">${paged.length > pile.length ? `${pile.length} longest of ${paged.length}` : plural(pile.length, 'book')}</span>
         </div>
-        ${rows([
-          ...row(s.longest, 'Longest', () => `${e(s.longest!.title)} · ${n(s.longest!.pages!)}`),
-          ...row(s.shortest, 'Shortest', () => `${e(s.shortest!.title)} · ${n(s.shortest!.pages!)}`),
-        ])}`)
+        ${split(s)}`)
     }
     case 'best': {
+      /* the book of the year, and how the rest of the year was judged */
       const b = s.best!
+      const max = Math.max(...s.stars)
+      const judge = (s.avg ?? 0) >= 4 ? 'A generous reader' : (s.avg ?? 0) <= 3 ? 'A tough crowd' : 'A fair judge'
+      const bars = [5, 4, 3, 2, 1].map((k) => `<div class="wa-hist">
+          ${stars(k, 18)}<span class="wa-hist-bar"><i style="width:${max ? (s.stars[k - 1] / max) * 100 : 0}%"></i></span>
+          <span class="wa-hist-n">${s.stars[k - 1]}</span></div>`).join('')
       return sh(`
         <div class="lbl wa-k wa-k--top">Book of the year</div>
         <div class="wa-hero">${cov(b, 'wa-hero-cov')}${sticker('one', 'Nº 1', 140, 'wa-sticker--hero')}</div>
@@ -186,73 +196,44 @@ export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: n
           <div><div class="title wa-t">${e(b.title)}</div><div class="by">${e(b.author)}</div></div>
           <div class="wa-rate"><span class="wa-rnum">${fmtRating(b.rating)}</span>${stars(b.rating, 20)}</div>
         </div>
-        ${rows([
-          ...row(s.avg, 'Average', () => `${fmtRating(s.avg!)} / 5`),
-          ...row(s.fives, 'Five stars', () => plural(s.fives, 'book')),
-        ])}`)
+        ${s.stars.filter(Boolean).length > 1
+          ? `<div class="wa-judge">
+          <div class="wa-judge-t"><span class="title">${judge}</span><span class="lbl">Average ${fmtRating(s.avg ?? 0)} / 5</span></div>
+          <div class="wa-hists">${bars}</div>
+        </div>`
+          : rows([...row(s.avg, 'Average', () => `${fmtRating(s.avg!)} / 5`), ...row(s.fives, 'Five stars', () => plural(s.fives, 'book'))])}`)
     }
-    case 'ratings': {
-      const max = Math.max(...s.stars)
-      const who2 = (s.avg ?? 0) >= 4 ? 'A generous reader' : (s.avg ?? 0) <= 3 ? 'A tough crowd' : 'A fair judge'
-      const bars = [5, 4, 3, 2, 1].map((k) => `<div class="wa-hist">
-          ${stars(k, 26)}<span class="wa-hist-bar"><i style="width:${max ? (s.stars[k - 1] / max) * 100 : 0}%"></i></span>
-          <span class="wa-hist-n">${s.stars[k - 1]}</span></div>`).join('')
-      const fives = s.books.filter((b) => b.rating === 5 && b.cover).reverse()
-      return sh(`
-        <div class="wa-top">
-          <div class="lbl wa-k">How you rated</div>
-          <div class="wa-num wa-num--words">${who2}</div>
-          <div class="wa-line">Your average was ${fmtRating(s.avg ?? 0)} out of 5.</div>
-        </div>
-        <div class="wa-hists">${bars}</div>
-        ${fives.length ? `<div class="wa-fives">
-          <div class="lbl wa-k">Five stars · ${fives.length}</div>
-          <div class="wa-fives-row">${fives.slice(0, 6).map((b) => cov(b)).join('')}</div>
-          ${fives.length > 6 ? `<span class="lbl wa-fives-more">+${fives.length - 6} more</span>` : ''}
-        </div>` : ''}`)
-    }
-    case 'months': {
+    case 'rhythm': {
+      /* when the year was read, and how fast: the busiest month over the
+         race of reads. The race keeps both ends past 8 books. */
       const max = Math.max(...s.months)
-      const bars = s.months.map((k, m) => `<div class="wa-bar${m === s.busiest!.month ? ' is-peak' : ''}">
+      const months = s.months.map((k, m) => `<div class="wa-bar${m === s.busiest!.month ? ' is-peak' : ''}">
           <span class="wa-bar-n">${k || ''}</span><i style="height:${max ? (k / max) * 100 : 0}%"></i><span class="lbl">${MONTH_SHORT[m][0]}</span></div>`).join('')
+      let race = ''
+      if (s.fastest) {
+        const all = [...s.timed].sort((x, y) => x.days - y.days)
+        const N = 8
+        const lane = all.length > N ? Array.from({ length: N }, (_, k) => all[Math.round((k * (all.length - 1)) / (N - 1))]) : all
+        const most = all[all.length - 1].days
+        const lanes = lane.map((p, k) => {
+          const cls = k === 0 ? ' is-fast' : k === lane.length - 1 ? ' is-slow' : ''
+          return `<div class="wa-lane"><i class="wa-run${cls}" style="--r:${Math.max(0.015, p.days / most).toFixed(4)};width:calc((100% - 64px) * var(--r))"></i><span class="wa-run-n">${n(p.days)}d</span></div>`
+        }).join('')
+        race = `<div class="lbl wa-k wa-k--gap">${all.length > lane.length ? `${lane.length} of ${all.length} reads, ` : 'Every read, '}fastest to slowest</div>
+        <div class="wa-track">${lanes}</div>
+        <div class="wa-legend wa-legend--pace">
+          <div><i class="wa-key wa-key--fast"></i><span class="lbl">Fastest</span><b>${e(s.fastest.b.title)} · ${plural(s.fastest.days, 'day')}</b></div>
+          <div><i class="wa-key wa-key--slow"></i><span class="lbl">Slowest</span><b>${e(s.slowest!.b.title)} · ${plural(s.slowest!.days, 'day')}</b></div>
+        </div>`
+      }
       return sh(`
         <div class="wa-top">
           <div class="lbl wa-k">Busiest month</div>
-          <div class="wa-num wa-num--word">${MONTH_LONG[s.busiest!.month]}</div>
+          <div class="wa-num wa-num--words">${MONTH_LONG[s.busiest!.month]}</div>
           <div class="wa-line">${plural(s.busiest!.n, 'book')} finished in one month.</div>
         </div>
-        <div class="wa-bars wa-bars--tall">${bars}</div>`)
-    }
-    case 'formats': {
-      const f = s.formats[0]
-      /* two ways read the same number of times: name both, never pick one */
-      const tied = s.formats.filter((x) => x.n === f.n)
-      const tie = tied.length > 1 ? tied : undefined
-      const sum = s.formats.reduce((t, x) => t + x.n, 0)
-      const R = 150, C = 2 * Math.PI * R
-      let at = 0
-      const arcs = s.formats.map((x, k) => {
-        const len = (x.n / sum) * C
-        const gap = s.formats.length > 1 ? 6 : 0
-        const out = `<circle cx="200" cy="200" r="${R}" class="wa-ring wa-ring--${k}" stroke-dasharray="${Math.max(0, len - gap).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-at).toFixed(1)}"/>`
-        at += len
-        return out
-      }).join('')
-      return sh(`
-        <div class="wa-top">
-          <div class="lbl wa-k">How you read</div>
-          ${tie
-            ? `<div class="wa-num wa-num--words">${tie.slice(0, -1).map((x) => x.name).join(', ')} and ${tie[tie.length - 1].name}</div>
-          <div class="wa-line">Neck and neck, ${plural(f.n, 'book')} each.</div>`
-            : `<div class="wa-num wa-num--word">${f.name === 'Audiobook' ? 'Audio' : f.name}</div>
-          <div class="wa-line">More than any other way, ${plural(f.n, 'book')} of ${n(B)}.</div>`}
-        </div>
-        <div class="wa-ringbox">
-          <svg class="wa-ringsvg" viewBox="0 0 400 400" aria-hidden="true"><g transform="rotate(-90 200 200)">${arcs}</g></svg>
-          <div class="wa-ringmid"><span class="wa-ringn">${n(B)}</span><span class="lbl">${B === 1 ? 'Book' : 'Books'}</span></div>
-        </div>
-        <div class="wa-legend">${s.formats.map((x, k) => `<div><i class="wa-key wa-key--${k}"></i><span class="lbl">${x.name}</span><b>${n(x.n)}</b></div>`).join('')}</div>
-        ${s.formats.length > 1 && sum > B ? `<p class="wa-rule">Some books were read in more than one way, so the parts add up to more than ${n(B)}.</p>` : ''}`)
+        <div class="wa-bars${race ? ' wa-bars--mid' : ' wa-bars--tall'}">${months}</div>
+        ${race}`)
     }
     case 'awards': {
       /* every winner's cover, sized so one prize or nine fill the leaf the same */
@@ -274,71 +255,46 @@ export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: n
           <div class="wa-line">${plural(A, 'review')} took home a prize this year.</div>
         </div>
         <div class="wa-awgrid" style="--cols:${cols}">${tiles}</div>
-        <p class="wa-rule wa-rule--c">Picked from the words in your reviews. Each review wins once.</p>`)
+        <p class="wa-rule wa-rule--c">Picked from the words in your reviews. Each review wins once.${A > 3 ? ' The three won on the most words get a page each.' : ''}</p>`)
     }
     case 'award':
       return awardLeaf(ref.award!, s, i, total)
-    case 'words': {
+    case 'writer': {
+      /* the reader as a writer: how much, which word, and what time of day */
       const v = s.vocab
-      const rest = v ? v.top.slice(1, 12) : []
+      const h = s.hours
+      let clock = ''
+      if (h) {
+        const max = Math.max(...h.hours)
+        const spokes = h.hours.map((k, hr) => {
+          const a = (hr / 24) * 2 * Math.PI - Math.PI / 2
+          const r0 = 80, r1 = r0 + (max ? (k / max) * 140 : 0)
+          const c = (r: number) => `${(230 + r * Math.cos(a)).toFixed(1)} ${(230 + r * Math.sin(a)).toFixed(1)}`
+          /* styled by attribute as well as by class: the rasterizer keeps attributes and drops CSS on SVG */
+          return hr === h.peak
+            ? `<path d="M${c(r0)}L${c(Math.max(r0 + 3, r1))}" class="is-peak" stroke="#DCA94C" stroke-width="12" stroke-linecap="round"/>`
+            : `<path d="M${c(r0)}L${c(Math.max(r0 + 3, r1))}" stroke="var(--tx)" stroke-width="12" stroke-linecap="round" opacity=".55"/>`
+        }).join('')
+        const lbl = [0, 6, 12, 18].map((hr) => {
+          const a = (hr / 24) * 2 * Math.PI - Math.PI / 2
+          return `<text x="${(230 + 56 * Math.cos(a)).toFixed(1)}" y="${(236 + 56 * Math.sin(a)).toFixed(1)}" fill="var(--meta)" font-family="'IBM Plex Mono',monospace" font-size="15" text-anchor="middle">${hr === 0 ? '12a' : hr === 12 ? '12p' : hr < 12 ? hr + 'a' : hr - 12 + 'p'}</text>`
+        }).join('')
+        clock = `<div class="wa-when">
+          <svg class="wa-clock" viewBox="0 0 460 460" aria-hidden="true"><circle cx="230" cy="230" r="74" class="wa-clock-face" fill="none" stroke="var(--hair)" stroke-width="2"/>${spokes}${lbl}</svg>
+          <div class="wa-when-t"><span class="lbl">When you write</span><span class="title">${SHIFT(h.peak)}</span><span class="wa-when-l">Mostly around ${HOUR(h.peak)}.</span></div>
+        </div>
+        <p class="wa-rule">From the ${plural(h.n, 'review')} written in the app. Goodreads imports carry no time of day.</p>`
+      }
       return sh(`
-        ${big('Words written', n(s.words), 'in reviews nobody cut short.')}
+        <div class="wa-top">
+          <div class="lbl wa-k">Words written</div>
+          <div class="wa-num wa-num--mid">${n(s.words)}</div>
+          <div class="wa-line">in reviews nobody cut short.</div>
+        </div>
         ${v ? `<div class="wa-wotd"><span class="lbl">Word of the year</span>
           <span class="wa-wotd-w">${e(v.top[0].w)}</span><span class="wa-wotd-n">used ${v.top[0].n} times</span></div>
-          <div class="wa-cloud">${rest.map((x, k) => `<span style="font-size:${Math.round(40 - k * 2.4)}px">${e(x.w)}</span>`).join('<i>·</i>')}</div>` : ''}
-        ${rows([
-          ...row(s.longestReview, 'Longest review', () => `${e(s.longestReview!.b.title)} · ${n(s.longestReview!.words)}`),
-          ...row(v?.bangs, 'Exclamation marks', () => n(v!.bangs)),
-          ...row(s.plates, 'Plates pasted', () => n(s.plates)),
-        ])}`)
-    }
-    case 'clock': {
-      const h = s.hours!
-      const max = Math.max(...h.hours)
-      const spokes = h.hours.map((k, hr) => {
-        const a = (hr / 24) * 2 * Math.PI - Math.PI / 2
-        const r0 = 80, r1 = r0 + (max ? (k / max) * 140 : 0)
-        const c = (r: number) => `${(230 + r * Math.cos(a)).toFixed(1)} ${(230 + r * Math.sin(a)).toFixed(1)}`
-        return `<path d="M${c(r0)}L${c(Math.max(r0 + 3, r1))}" class="${hr === h.peak ? 'is-peak' : ''}"/>`
-      }).join('')
-      const lbl = [0, 6, 12, 18].map((hr) => {
-        const a = (hr / 24) * 2 * Math.PI - Math.PI / 2
-        return `<text x="${(230 + 56 * Math.cos(a)).toFixed(1)}" y="${(236 + 56 * Math.sin(a)).toFixed(1)}">${hr === 0 ? '12a' : hr === 12 ? '12p' : hr < 12 ? hr + 'a' : hr - 12 + 'p'}</text>`
-      }).join('')
-      return sh(`
-        <div class="wa-top">
-          <div class="lbl wa-k">When you write</div>
-          <div class="wa-num wa-num--words">${SHIFT(h.peak)}</div>
-          <div class="wa-line">Most reviews were written around ${HOUR(h.peak)}.</div>
-        </div>
-        <svg class="wa-clock" viewBox="0 0 460 460" aria-hidden="true">
-          <circle cx="230" cy="230" r="74" class="wa-clock-face"/>${spokes}${lbl}
-        </svg>
-        <p class="wa-rule wa-rule--foot">From the ${plural(h.n, 'review')} written in the app. Goodreads imports carry no time of day.</p>`)
-    }
-    case 'pace': {
-      /* the race: every book with a start date, fastest at the top, each bar as
-         long as the read took. Past 16 books, an even sample keeps both ends. */
-      const all = [...s.timed].sort((x, y) => x.days - y.days)
-      const N = 16
-      const lane = all.length > N ? Array.from({ length: N }, (_, k) => all[Math.round((k * (all.length - 1)) / (N - 1))]) : all
-      const most = all[all.length - 1].days
-      const bars = lane.map((p) => {
-        const cls = p.b === s.fastest!.b && p.days === s.fastest!.days ? ' is-fast' : p.b === s.slowest!.b && p.days === s.slowest!.days ? ' is-slow' : ''
-        return `<div class="wa-lane"><i class="wa-run${cls}" style="width:calc((100% - 64px) * ${Math.max(0.015, p.days / most).toFixed(4)})"></i><span class="wa-run-n">${n(p.days)}d</span></div>`
-      }).join('')
-      return sh(`
-        <div class="wa-top">
-          <div class="lbl wa-k">Fastest read</div>
-          <div class="wa-num wa-num--words">${plural(s.fastest!.days, 'day')}</div>
-          <div class="wa-line">${e(s.fastest!.b.title)}, start to finish.</div>
-        </div>
-        <div class="wa-track">${bars}</div>
-        <div class="wa-legend wa-legend--pace">
-          <div><i class="wa-key wa-key--fast"></i><span class="lbl">Fastest</span><b>${e(s.fastest!.b.title)} · ${plural(s.fastest!.days, 'day')}</b></div>
-          <div><i class="wa-key wa-key--slow"></i><span class="lbl">Slowest</span><b>${e(s.slowest!.b.title)} · ${plural(s.slowest!.days, 'day')}</b></div>
-        </div>
-        <p class="wa-rule wa-rule--foot">${all.length > lane.length ? `${lane.length} of the ${all.length} books with a start date, fastest to slowest.` : `Every book with a start date, fastest to slowest.`}</p>`)
+          <div class="wa-cloud">${v.top.slice(1, 9).map((x, k) => `<span style="font-size:${Math.round(34 - k * 2.4)}px">${e(x.w)}</span>`).join('<i>·</i>')}</div>` : ''}
+        ${clock || rows([...row(s.longestReview, 'Longest review', () => `${e(s.longestReview!.b.title)} · ${n(s.longestReview!.words)}`)])}`)
     }
     case 'people': {
       const a = s.topAuthor

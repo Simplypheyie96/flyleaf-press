@@ -147,9 +147,12 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
 /* The leaves, in reading order, and whether this year has the facts for each.
    A leaf with nothing to say is left out rather than printed with a zero. */
 export type LeafId =
-  | 'open' | 'pages' | 'best' | 'ratings' | 'months' | 'formats' | 'awards' | 'award'
-  | 'words' | 'clock' | 'pace' | 'people' | 'hopes' | 'close'
+  | 'open' | 'pages' | 'best' | 'rhythm' | 'awards' | 'award' | 'writer' | 'people' | 'hopes' | 'close'
 export interface LeafRef { id: LeafId; award?: Award }
+
+/* Twelve leaves at most (with three award pages): a Wrapped is read in one
+   sitting, so related facts share a page rather than taking one each. */
+export const AWARD_PAGES = 3
 
 export function leavesFor(s: YearStats): LeafRef[] {
   if (s.books.length === 0) return []
@@ -157,16 +160,14 @@ export function leavesFor(s: YearStats): LeafRef[] {
   const add = (ok: unknown, id: LeafId) => { if (ok) out.push({ id }) }
   add(s.pages > 0, 'pages')
   add(s.best, 'best')
-  add(s.stars.filter(Boolean).length > 1, 'ratings')
-  add(s.books.length > 1, 'months')
-  add(s.formats.length > 0 && s.books.length > 1, 'formats')
+  add(s.books.length > 1, 'rhythm')
   if (s.awards.length > 0) {
     out.push({ id: 'awards' })
-    for (const a of s.awards) out.push({ id: 'award', award: a })
+    /* the wins with the most words behind them; ties keep the press order */
+    const top = [...s.awards].sort((a, b) => b.score - a.score).slice(0, AWARD_PAGES)
+    for (const a of s.awards) if (top.includes(a)) out.push({ id: 'award', award: a })
   }
-  add(s.words > 0, 'words')
-  add(s.hours, 'clock')
-  add(s.fastest, 'pace')
+  add(s.words > 0, 'writer')
   add(s.topAuthor || s.series.length > 0, 'people')
   add(s.hopes.picked.length > 0, 'hopes')
   out.push({ id: 'close' })

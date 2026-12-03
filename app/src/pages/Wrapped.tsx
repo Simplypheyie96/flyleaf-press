@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import type { Hopeful, Review, Settings } from '../types'
@@ -7,35 +7,15 @@ import { faceUri } from '../components/Face'
 import { leavesFor, yearStats } from '../wrapped/stats'
 import { wrapOpen } from '../wrapped/season'
 import { renderAnnualLeaf, type Reader } from '../cards/wrapped'
-import { ExportSheet } from '../components/ExportSheet'
+import { renderInterlude } from '../cards/interludes'
+import { FitLeaf, WrappedPlayer, type Screen } from './WrappedPlayer'
+import { ExportSheet, type VideoOption } from '../components/ExportSheet'
+import { makeWrappedVideo } from '../share/video'
 import { useUnlocked } from '../unlock'
 import { buildWrappedPages, shareWrapped, wrappedBaseName, type ExportMode } from '../share/export'
 
-/* A year's Wrapped — The Annual. One leaf at a time, tapped through like a
-   story: the right two thirds go forward, the left third goes back. */
-
-const W = 688
-const H = 1248
-
-/** A fixed-size leaf, scaled to fit the box it sits in. */
-function Leaf({ html }: { html: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [k, setK] = useState(0.5)
-  useLayoutEffect(() => {
-    const box = ref.current?.parentElement
-    if (!box) return
-    const go = () => setK(Math.min(box.clientWidth / W, box.clientHeight / H))
-    go()
-    const ro = new ResizeObserver(go)
-    ro.observe(box)
-    return () => ro.disconnect()
-  }, [])
-  return (
-    <div ref={ref} className="wa-slot" style={{ width: W * k, height: H * k }}>
-      <div className="card-wrap wa-scale" style={{ transform: `scale(${k})` }} dangerouslySetInnerHTML={{ __html: html }} />
-    </div>
-  )
-}
+/* A year's Wrapped — The Annual. Full screen, an interlude before each page;
+   how you move through it is in WrappedPlayer.tsx. */
 
 /* Dev server only: the edge states without touching the database. */
 function fixture(kind: string | null, books: Review[], hopes: Hopeful[], year: string, fun?: (b: Review[], y: string) => Review[]) {
@@ -52,6 +32,7 @@ export function Wrapped({ settings }: { settings: Settings }) {
   const reviews = useLiveQuery(() => db.reviews.toArray(), [])
   const hopefuls = useLiveQuery(() => db.hopefuls.toArray(), [])
   const [at, setAt] = useState(0)
+  const navigate = useNavigate()
   /* which leaves the sheet is sending: the one on screen, or the whole issue */
   const [sharing, setSharing] = useState<'one' | 'all' | null>(null)
   const unlocked = useUnlocked()
@@ -68,18 +49,37 @@ export function Wrapped({ settings }: { settings: Settings }) {
     const d = fixture(params.get('data'), reviews, hopefuls, year, fun)
     return yearStats(year, d.books, d.hopes)
   }, [reviews, hopefuls, params, year, fun])
-  const leaves = useMemo(() => {
-    if (!s) return []
+  const { leaves, screens } = useMemo(() => {
+    if (!s) return { leaves: [] as string[], screens: [] as Screen[] }
     const refs = leavesFor(s)
-    return refs.map((r, i) => renderAnnualLeaf(r, s, i, refs.length, who))
+    const leaves = refs.map((r, i) => renderAnnualLeaf(r, s, i, refs.length, who))
+    const screens: Screen[] = []
+    refs.forEach((r, i) => {
+      const int = renderInterlude(r, s, i, refs.length, who)
+      if (int) screens.push({ html: int, leaf: i, int: true })
+      screens.push({ html: leaves[i], leaf: i, int: false })
+    })
+    return { leaves, screens }
   }, [s, who])
+  const back = params.get('from') === 'settings' ? '/settings' : '/'
+  const close = useCallback(() => navigate(back), [navigate, back])
 
   const i = Math.min(at, Math.max(0, leaves.length - 1))
+  const shareAt = useCallback((leaf: number) => { setAt(leaf); setSharing('one') }, [])
+  const shareAll = useCallback(() => setSharing('all'), [])
+  /* the whole Wrapped, interludes and all, as one MP4 */
+  const video: VideoOption = useMemo(() => ({
+    name: wrappedBaseName(year),
+    heading: `Wrapped ${year}`,
+    make: (p, signal) => makeWrappedVideo(screens, p, signal),
+  }), [screens, year])
   const sending = sharing === 'one' ? leaves.slice(i, i + 1) : leaves
   const base = wrappedBaseName(year, sharing === 'one' ? { no: i + 1, of: leaves.length } : undefined)
   const build = useCallback((host: HTMLDivElement) => buildWrappedPages(sending, host), [sending.join('')])
 
-  if (!s) return null
+  /* the dev fixture loads a beat later; render nothing until it is in, or the
+     first page plays on the real shelf and then starts again on the fixture */
+  if (!s || (import.meta.env.DEV && params.get('data') === 'fun' && !fun)) return null
 
   /* not before its own 20 December, so the reveal happens on Home. The dev
      server opens any year, or follows ?today=YYYY-MM-DD to test the gate. */
@@ -87,16 +87,14 @@ export function Wrapped({ settings }: { settings: Settings }) {
   const open = devDay ? wrapOpen(Number(year), new Date(`${devDay}T12:00:00`)) : import.meta.env.DEV || wrapOpen(Number(year), new Date())
   if (!open) return <Navigate to="/" replace />
 
-  return (
+  const sheet = import.meta.env.DEV && params.get('sheet')
+  if (leaves.length === 0 || sheet) return (
     <div className="page">
       <div className="page-inner">
         <header className="app-head">
           <h1>Wrapped {year}</h1>
-          <span>{params.get('from') === 'settings'
-            ? <Link to="/settings" style={{ color: 'inherit', textDecoration: 'none' }}>← Settings</Link>
-            : <Link to="/" style={{ color: 'inherit', textDecoration: 'none' }}>← Home</Link>}</span>
+          <span><Link to={back} style={{ color: 'inherit', textDecoration: 'none' }}>← {back === '/' ? 'Home' : 'Settings'}</Link></span>
         </header>
-
         {leaves.length === 0 ? (
           <div className="empty">
             <div className="ui-h">Nothing finished in {year}</div>
@@ -104,23 +102,17 @@ export function Wrapped({ settings }: { settings: Settings }) {
             <Link className="btn" to="/add">Add a book</Link>
           </div>
         ) : (
-          <div className="wa-player">
-            <div className="wa-ticks" aria-hidden="true">
-              {leaves.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}
-            </div>
-            <div className="wa-stage">
-              <Leaf key={i} html={leaves[i]} />
-              <button className="wa-tap wa-tap--prev" aria-label="Previous page" disabled={i === 0} onClick={() => setAt(i - 1)} />
-              <button className="wa-tap wa-tap--next" aria-label="Next page" disabled={i === leaves.length - 1} onClick={() => setAt(i + 1)} />
-            </div>
-            <div className="detail-acts">
-              <button className="btn btn--ghost" onClick={() => setSharing('one')}>Share this page</button>
-              <button className="btn" onClick={() => setSharing('all')}>Share all {leaves.length}</button>
-            </div>
-          </div>
+          /* dev only: every screen at once, still, for review */
+          <div className="wa-sheet">{screens.map((x, k) => <div key={k} className="wa-sheet-cell"><FitLeaf html={x.html} /></div>)}</div>
         )}
       </div>
+    </div>
+  )
 
+  return (
+    <>
+      <WrappedPlayer screens={screens} leaves={leaves.length} onShare={shareAt} onShareAll={shareAll} onClose={close} paused={sharing !== null}
+        start={import.meta.env.DEV ? Number(params.get('screen') ?? 0) : 0} />
       {sharing && (
         <ExportSheet
           heading={sharing === 'one' ? `Wrapped ${year} · page ${i + 1}` : `Wrapped ${year}`}
@@ -130,10 +122,11 @@ export function Wrapped({ settings }: { settings: Settings }) {
           onShape={() => {}}
           build={build}
           exportImages={(mode: ExportMode) => shareWrapped(sending, base, mode)}
+          video={video}
           locked={unlocked ? undefined : 'Wrapped comes with the unlock, like the collages. Reviews in Archive and Masthead share free.'}
           onClose={() => setSharing(null)}
         />
       )}
-    </div>
+    </>
   )
 }

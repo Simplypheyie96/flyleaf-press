@@ -979,6 +979,13 @@ body::before{
    them on separate lines at 360px, which reads as one action above another.
    Two fixed columns hold the pair at every width; a third action (Save as PDF)
    is the odd one out and takes the full row under them. */
+.share-kind{ margin-top:14px; }
+/* the Wrapped as a video: made, then shown, then sent */
+.share-video{ margin-top:16px; }
+.share-video-v{ display:block; width:100%; max-height:58vh; aspect-ratio:9 / 16; object-fit:contain; border-radius:6px; background:var(--ink); }
+.share-video-make{ padding:28px 0 6px; }
+.share-video-bar{ height:8px; border-radius:999px; overflow:hidden; background:var(--rule); }
+.share-video-bar i{ display:block; height:100%; background:var(--ink); transform-origin:left center; transition:transform .3s linear; }
 .share-acts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
 .share-acts .btn{ min-width:0; justify-content:center; padding:0 12px; }
 .share-acts .btn:last-child:nth-child(odd){ grid-column:1 / -1; }

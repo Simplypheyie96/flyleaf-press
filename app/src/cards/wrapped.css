@@ -66,10 +66,6 @@
 .wa-bar-n{ font-family:var(--mono); font-size:14px; color:var(--tx); }
 
 /* formats */
-.wa-split{ display:flex; gap:6px; height:84px; margin-bottom:26px; flex:none; }
-.wa-split i{ display:flex; align-items:flex-end; padding:10px; min-width:0; border:1.5px solid var(--tx); border-radius:2px; overflow:hidden; }
-.wa-split i:first-child{ background:var(--tx); }
-.wa-split i:first-child .lbl{ color:var(--g); }
 
 /* awards */
 .wa-awards{ margin:28px 0 0; flex:none; text-align:center; display:flex; flex-direction:column; align-items:center; }
@@ -127,15 +123,6 @@
 /* ── on screen: the player ── */
 .wa-slot{ position:relative; margin:0 auto; }
 .wa-scale{ --pad:0px; width:688px; transform-origin:top left; position:absolute; left:0; top:0; }
-.wa-player{ display:flex; flex-direction:column; gap:14px; }
-.wa-ticks{ display:flex; gap:3px; }
-.wa-ticks i{ flex:1; height:3px; border-radius:2px; background:var(--rule); }
-.wa-ticks i.on{ background:var(--ink); }
-.wa-stage{ position:relative; height:min(calc(100svh - 300px), 760px); min-height:420px; display:flex; justify-content:center; }
-.wa-tap{ position:absolute; top:0; bottom:0; border:0; background:none; cursor:pointer; padding:0; }
-.wa-tap--prev{ left:0; width:35%; }
-.wa-tap--next{ right:0; width:65%; }
-.wa-tap:disabled{ cursor:default; }
 
 /* ── Home: the Wrapped in season, three leaves fanned like magazines on a table ── */
 .hw-thumb{ position:relative; overflow:hidden; flex:none; border-radius:2px; }
@@ -165,21 +152,11 @@
 .wa-pile-cap{ display:flex; justify-content:space-between; gap:16px; padding:14px 0 18px; border-top:2px solid var(--tx); margin-top:4px; flex:none; }
 
 /* ratings: five-star covers under the bars */
-.wa-hists{ gap:22px; margin:40px 0 0; }
-.wa-hist-bar{ height:40px; }
-.wa-hist-n{ font-size:22px; }
 .wa-fives{ margin-top:auto; padding-top:32px; flex:none; }
 .wa-fives-row{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
 .wa-fives-row .wa-cov{ width:100%; aspect-ratio:2/3; }
 .wa-fives-more{ display:block; margin-top:10px; }
 
-/* formats: a ring */
-.wa-ringbox{ position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; padding:24px 0; }
-.wa-ringsvg{ height:100%; max-height:440px; width:auto; aspect-ratio:1; display:block; }
-.wa-ring{ fill:none; stroke-width:64; }
-.wa-ring--0{ stroke:#1B1917; } .wa-ring--1{ stroke:#FAF8F4; } .wa-ring--2{ stroke:#1E4645; }
-.wa-ringmid{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
-.wa-ringn{ font-family:var(--serif); font-weight:600; font-size:76px; line-height:1; color:var(--tx); }
 .wa-legend{ display:grid; gap:12px; flex:none; margin-bottom:8px; }
 .wa-legend div{ display:grid; grid-template-columns:24px auto 1fr; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--hair); }
 .wa-legend b{ font-family:var(--mono); font-weight:400; font-size:18px; color:var(--tx); text-align:right; min-width:0; overflow-wrap:anywhere; }
@@ -225,7 +202,6 @@
 .wa-signoff{ display:flex; align-items:center; gap:18px; color:var(--tx); flex:none; padding:8px 0 22px; }
 .wa-signoff .wa-signoff-t{ font-size:40px; line-height:1.1; }
 .wa-bars--tall{ flex:1 1 auto; height:auto; min-height:0; margin:44px 0 28px; }
-.wa-legend + .wa-rule{ margin:10px 0 20px; flex:none; }
 .wa-awards--many .wa-awt{ font-size:60px; }
 .wa-awards--many .wa-line{ font-size:26px; }
 .wa-awgrid{ display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:20px 16px; margin:auto 0; align-items:start; }
@@ -235,3 +211,151 @@
 .wa-awtile .lbl{ font-size:13px; }
 .wa-awtile-t{ font-family:var(--serif); font-size:19px; line-height:1.2; color:var(--tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wa-rule--c{ text-align:center; margin:0 0 20px; flex:none; }
+
+/* merged leaves */
+.wa-num--mid{ font-size:150px; }
+.wa-fmt{ flex:none; margin:18px 0 10px; }
+.wa-fmt .wa-k{ margin-bottom:12px; }
+.wa-fmt-bar{ display:flex; gap:4px; height:34px; }
+.wa-fmt-bar i{ display:block; min-width:6px; border:1.5px solid #1B1917; border-radius:3px; }
+.wa-fmt-keys{ display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px; }
+.wa-fmt-keys > span{ display:inline-flex; align-items:center; gap:10px; }
+.wa-fmt .wa-rule{ margin-top:12px; }
+.wa-judge{ flex:none; margin:22px 0 10px; padding-top:18px; border-top:1px solid var(--hair); }
+.wa-judge-t{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:14px; }
+.wa-judge-t .title{ font-size:34px; line-height:1.1; color:var(--tx); }
+.wa-judge .wa-hists{ gap:10px; margin:0; }
+.wa-judge .wa-hist-bar{ height:22px; }
+.wa-bars--mid{ height:310px; margin:40px 0 0; }
+.wa-k--gap{ margin:30px 0 14px; }
+.wa--rhythm .wa-track{ flex:0 1 auto; padding:0 0 12px; justify-content:flex-start; gap:6px; }
+.wa--rhythm .wa-lane{ flex:0 0 24px; }
+.wa--rhythm .wa-legend{ gap:0; }
+.wa--rhythm .wa-legend div{ padding:10px 0; }
+.wa-when{ display:flex; align-items:center; gap:24px; margin-top:auto; flex:none; }
+.wa-when .wa-clock{ width:300px; height:300px; flex:none; margin:0; max-height:none; }
+.wa-when-t{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+.wa-when-t .title{ font-size:52px; line-height:1.02; color:var(--tx); }
+.wa-when-l{ font-family:var(--serif); font-style:italic; font-size:24px; line-height:1.3; color:var(--tx); }
+.wa--writer .wa-rule{ margin:14px 0 auto; flex:none; }
+.wa--writer .wa-wotd{ margin-top:auto; }
+
+/* ── on screen: motion ──────────────────────────────────────────
+   Only inside the player (.wa-live); the export never carries the class, so
+   shared images stay still. Each leaf enters its own way and builds its own
+   picture: no two pages move alike. --i is set per item by wrapped/motion.ts. */
+.wa-live{ --e:cubic-bezier(.23,1,.32,1); --bounce:cubic-bezier(.34,1.56,.64,1); }
+.wa-hold .wa, .wa-hold .wa *, .wa-hold .wa *::after{ animation-play-state:paused !important; }
+
+@keyframes wa-m-fade{ from{ opacity:0; } }
+@keyframes wa-m-up{ from{ opacity:0; translate:0 36px; } }
+@keyframes wa-m-pop{ from{ opacity:0; translate:0 16px; scale:.92; } }
+@keyframes wa-m-big{ from{ opacity:0; scale:1.35; } }
+@keyframes wa-m-drop{ from{ opacity:0; translate:0 -320px; } }
+@keyframes wa-m-grow-x{ from{ scale:0 1; } }
+@keyframes wa-m-grow-y{ from{ scale:1 0; } }
+@keyframes wa-m-deal{ from{ opacity:0; translate:160px 30px; rotate:12deg; } }
+@keyframes wa-m-shelve{ from{ opacity:0; translate:-90px 0; } }
+@keyframes wa-m-flip{ from{ opacity:0; rotate:y 90deg; } }
+@keyframes wa-m-place{ from{ opacity:0; translate:0 120px; rotate:-7deg; } }
+@keyframes wa-m-stamp{ 0%{ opacity:0; scale:2.2; } 70%{ opacity:1; scale:.92; } }
+@keyframes wa-m-slap{ 0%{ opacity:0; scale:1.8; rotate:-16deg; } 60%{ opacity:1; scale:.93; rotate:3deg; } }
+@keyframes wa-m-spin{ from{ opacity:0; scale:.2; rotate:-200deg; } }
+@keyframes wa-m-tear{ 0%{ opacity:0; translate:0 -220px; } 70%{ opacity:1; translate:0 8px; } }
+@keyframes wa-m-wobble{ 0%{ opacity:0; scale:.4; } 30%{ opacity:1; scale:1.1; rotate:-12deg; } 50%{ rotate:10deg; } 70%{ rotate:-6deg; } 85%{ rotate:3deg; } }
+@keyframes wa-m-beat{ 0%{ opacity:0; scale:.3; } 30%{ opacity:1; scale:1.12; } 45%{ scale:.96; } 60%{ scale:1.1; } 80%{ scale:1; } }
+@keyframes wa-m-tag{ from{ opacity:0; translate:200px 0; rotate:20deg; } }
+@keyframes wa-m-shake{ 0%,100%{ translate:0 0; } 15%{ translate:-9px 3px; } 30%{ translate:8px -4px; } 45%{ translate:-6px 2px; } 60%{ translate:5px -1px; } 80%{ translate:-2px 0; } }
+@keyframes wa-m-sweep{ from{ background-size:0% 100%; } }
+@keyframes wa-m-draw{ from{ stroke-dashoffset:1; } }
+@keyframes wa-m-glow{ from{ background-color:transparent; } }
+@keyframes wa-m-breathe{ 50%{ opacity:.35; } }
+
+/* type: every page */
+.wa-live .wa-k{ animation:wa-m-up .5s var(--e) .15s both; }
+.wa-live .wa-awt, .wa-live .wa-backt, .wa-live .wa-t{ animation:wa-m-up .7s var(--e) .22s both; }
+.wa-live .wa-num{ animation:wa-m-big .8s cubic-bezier(.215,.61,.355,1) .1s both; }
+.wa-live .wa-line, .wa-live .wa-by, .wa-live .wa-rule, .wa-live .wa-bestline{ animation:wa-m-up .6s var(--e) .45s both; }
+.wa-live .wa-colo{ animation:wa-m-fade .6s ease-out .9s both; }
+
+/* open: the year lands huge, the covers cascade corner to corner */
+.wa-live .wa-year{ animation:wa-m-big 1s var(--e) .15s both; }
+.wa-live .wa-wall > *{ animation:wa-m-pop .5s var(--e) calc(.55s + var(--i, 0) * 45ms) both; }
+
+/* pages: the books drop onto the pile, the format bar fills in */
+.wa-live .wa-spine{ animation:wa-m-drop .55s var(--bounce) calc(.4s + var(--i, 0) * 55ms) both; }
+.wa-live .wa-fmt-bar > i{ transform-origin:left; animation:wa-m-grow-x .6s var(--e) calc(1.6s + var(--i, 0) * 120ms) both; }
+.wa-live .wa-pile-cap, .wa-live .wa-fmt-keys, .wa-live .wa-fmt > .wa-k{ animation:wa-m-fade .5s ease-out 1.5s both; }
+
+/* best: the cover is placed, Nº 1 is slapped on, the stars fill, the bars run */
+.wa-live .wa-hero-cov{ animation:wa-m-place .9s var(--e) .25s both; }
+.wa-live .wa-sticker--hero{ animation:wa-m-slap .55s var(--e) 1s both; }
+.wa-live .wa-rate .wa-stars svg{ animation:wa-m-stamp .4s var(--e) calc(1.2s + var(--i, 0) * 90ms) both; }
+.wa-live .wa-judge{ animation:wa-m-fade .5s ease-out 1.4s both; }
+.wa-live .wa-hist-bar i{ transform-origin:left; animation:wa-m-grow-x .8s var(--e) calc(1.55s + var(--i, 0) * 90ms) both; }
+
+/* rhythm: the months rise like an equaliser, then the reads race —
+   one speed for every bar, so the fastest read finishes first */
+.wa-live .wa-bar i{ transform-origin:bottom; animation:wa-m-grow-y .6s var(--bounce) calc(.45s + var(--i, 0) * 60ms) both; }
+.wa-live .wa-bar.is-peak i{ animation:wa-m-grow-y .6s var(--bounce) calc(.45s + var(--i, 0) * 60ms) both, wa-m-glow .4s ease-out 1.4s both; }
+.wa-live .wa-bar-n{ animation:wa-m-fade .3s ease-out calc(.8s + var(--i, 0) * 60ms) both; }
+.wa-live .wa-run{ transform-origin:left; animation:wa-m-grow-x calc(.25s + var(--r, 1) * 1.6s) linear 1.6s both; }
+.wa-live .wa-run-n{ animation:wa-m-fade .25s ease-out calc(1.85s + var(--r, 1) * 1.6s) both; }
+.wa-live .wa--rhythm .wa-legend > div{ animation:wa-m-up .5s var(--e) calc(3.3s + var(--i, 0) * 120ms) both; }
+
+/* awards: the rosette spins in, the winners turn over like cards */
+.wa-live .wa-awards .wa-sticker{ animation:wa-m-spin .9s var(--e) .2s both; }
+.wa-live .wa-awtile{ animation:wa-m-flip .6s var(--e) calc(.8s + var(--i, 0) * 110ms) both; }
+
+/* an award: the quote arrives word by word, its words get highlighted,
+   and each sticker lands in its own manner */
+.wa-live .wa-aw-book{ animation:wa-m-up .6s var(--e) .4s both; }
+.wa-live .wa-quote{ animation:none; }
+.wa-live .wa-qmark{ animation:wa-m-fade .5s ease-out .5s both; }
+.wa-live .wa-quote .wa-w{ display:inline-block; animation:wa-m-up .45s var(--e) calc(.6s + var(--i, 0) * 45ms) both; }
+.wa-live .wa-quote mark{ background:linear-gradient(var(--hl), var(--hl)) no-repeat 0 0 / 100% 100%; animation:wa-m-sweep .7s var(--e) calc(.9s + var(--n, 0) * 45ms) both; }
+.wa-live .wa-chip{ animation:wa-m-pop .4s var(--e) calc(1.8s + var(--i, 0) * 80ms) both; }
+.wa-live .wa--award .wa-aw-head .wa-sticker{ animation:wa-m-slap .55s var(--e) 1.3s both; }
+.wa-live .wa--sad .wa-aw-head .wa-sticker{ animation:wa-m-tear 1.1s cubic-bezier(.5,0,.75,0) 1s both; }
+.wa-live .wa--funny .wa-aw-head .wa-sticker, .wa-live .wa--hottake .wa-aw-head .wa-sticker{ animation:wa-m-wobble 1s ease-out 1.2s both; }
+.wa-live .wa--swoon .wa-aw-head .wa-sticker{ animation:wa-m-beat 1.1s ease-out 1.2s both; }
+.wa-live .wa--pretty .wa-aw-head .wa-sticker{ animation:wa-m-spin .9s var(--e) 1.2s both; }
+.wa-live .wa--brief .wa-aw-head .wa-sticker{ animation:wa-m-tag .6s var(--bounce) 1.1s both; }
+.wa-live .wa--brief .wa-quote .wa-w{ animation-duration:.2s; animation-delay:calc(.6s + var(--i, 0) * 160ms); }
+
+/* writer: the number counts, the word of the year lands, the rest scatter in,
+   and the clock's hours sweep round from midnight */
+.wa-live .wa-wotd{ animation:wa-m-fade .4s ease-out .9s both; }
+.wa-live .wa-wotd-w{ animation:wa-m-big .8s var(--e) 1s both; }
+.wa-live .wa-cloud > span{ display:inline-block; animation:wa-m-pop .5s var(--e) calc(1.4s + var(--i, 0) * 70ms) both; }
+.wa-live .wa-cloud > i{ animation:wa-m-fade .5s ease-out 1.6s both; }
+.wa-live .wa-clock path{ transform-box:view-box; transform-origin:50% 50%; animation:wa-m-pop .35s var(--e) calc(2s + var(--i, 0) * 45ms) both; }
+.wa-live .wa-when-t{ animation:wa-m-up .6s var(--e) 3.1s both; }
+
+/* people: their books are shelved one by one */
+.wa-live .wa-shelf > *{ animation:wa-m-shelve .55s var(--e) calc(.6s + var(--i, 0) * 90ms) both; }
+.wa-live .wa--people .wa-rows > div{ animation:wa-m-up .5s var(--e) calc(1.4s + var(--i, 0) * 90ms) both; }
+
+/* hopefuls: the picks are dealt like cards, then each is stamped */
+.wa-live .wa-hope{ animation:wa-m-deal .6s var(--e) calc(.5s + var(--i, 0) * 70ms) both; }
+.wa-live .wa-hope-tag{ animation:wa-m-stamp .35s var(--e) calc(1.6s + var(--i, 0) * 90ms) both; }
+
+/* close: the year at a glance ticks over, the sign-off turns */
+.wa-live .wa-glance > div{ animation:wa-m-up .5s var(--e) calc(.6s + var(--i, 0) * 110ms) both; }
+.wa-live .wa-signoff svg{ animation:wa-m-spin 1.1s var(--e) 1.6s both; }
+.wa-live .wa-signoff-t{ animation:wa-m-up .6s var(--e) 1.8s both; }
+
+@media (prefers-reduced-motion: reduce){
+  .wa-live .wa, .wa-live .wa *{ animation:none !important; }
+  .wa-live .wa{ animation:wa-m-fade .3s ease-out both !important; }
+}
+.wa-live .wa-sticker--tr{ animation:wa-m-slap .55s var(--e) 1.2s both; }
+
+.wa-live .wa-fmt .wa-rule{ animation-delay:2s; }
+.wa-live .wa-rule--c{ animation-delay:1.9s; }
+.wa-live .wa--writer .wa-rule{ animation-delay:3.3s; }
+.wa-live .wa-clock-face, .wa-live .wa-clock text{ animation:wa-m-fade .4s ease-out 1.9s both; }
+.wa-paused .wa-live, .wa-paused .wa-live *{ animation-play-state:paused !important; }
+.wa-sheet{ display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:16px; }
+.wa-sheet-cell{ position:relative; aspect-ratio:688 / 1248; }
+.wa-fitbox{ position:absolute; inset:0; display:flex; justify-content:center; }

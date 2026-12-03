@@ -28,6 +28,8 @@ export interface Award {
   quote: string
   /** the words that won it, as written */
   by: string[]
+  /** how many of them it won on (0 for the two prizes that are not word lists) */
+  score: number
 }
 
 /* Whole words and phrases only, never open-ended prefixes: a stem like "cry"
@@ -143,9 +145,11 @@ export function pressAwards(books: Review[]): Award[] {
   claims.sort((x, y) => y.score - x.score)
   const won = new Map<AwardId, Review>()
   const used = new Set<Review>()
+  const scores = new Map<AwardId, number>()
   for (const c of claims) {
     if (won.has(c.id) || used.has(c.b)) continue
     won.set(c.id, c.b)
+    scores.set(c.id, c.score)
     used.add(c.b)
   }
   /* two that are not word lists: the shortest review and the lowest rating */
@@ -166,7 +170,7 @@ export function pressAwards(books: Review[]): Award[] {
         ? { quote: esc(clip(b.body, 40)), by: [`${wordsOf(b.body)} words`] }
         : pull(b.body, re, (s) => (re ? count(re, s) : 0))
     const [title, sticker, rule] = TITLES[id]
-    return { id, title, sticker, rule, b, quote: q.quote, by: id === 'hottake' ? [`${b.rating} stars`, ...q.by.slice(0, 2)] : q.by }
+    return { id, title, sticker, rule, b, quote: q.quote, by: id === 'hottake' ? [`${b.rating} stars`, ...q.by.slice(0, 2)] : q.by, score: scores.get(id) ?? 0 }
   })
 }
 

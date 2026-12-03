@@ -7,7 +7,7 @@
 import 'fake-indexeddb/auto'
 import type { Review } from '../src/types'
 import { homeWrapYear, wrapOpen } from '../src/wrapped/season'
-import { leavesFor, yearStats } from '../src/wrapped/stats'
+import { AWARD_PAGES, leavesFor, yearStats } from '../src/wrapped/stats'
 import { pressAwards, writingHours } from '../src/wrapped/awards'
 import { renderAnnualLeaf } from '../src/cards/wrapped'
 import { AUTO_RATING } from '../src/import/goodreads'
@@ -59,7 +59,7 @@ eq(leavesFor(yearStats('2026', [r({ finished: '2025-12-31' })], [])).length, 0, 
 /* ── One book: nothing that needs two to mean something ── */
 {
   const one = yearStats('2026', [r({ rating: 4.5, formats: ['Ebook', 'Physical'], pages: 300 })], [], new Date('2027-01-02T12:00:00'))
-  eq(leavesFor(one).map((l) => l.id), ['open', 'pages', 'best', 'words', 'close'], 'Leaves for a one-book year')
+  eq(leavesFor(one).map((l) => l.id), ['open', 'pages', 'best', 'writer', 'close'], 'Leaves for a one-book year')
   eq(one.days, 365, 'Days in 2026, once it is over')
   eq(one.fastest, undefined, 'Fastest read with one book')
   eq(one.awards.length, 0, 'Awards with one review')
@@ -151,7 +151,7 @@ eq(yearStats('2026', [], [], new Date('2026-01-01T12:00:00')).days, 1, 'Days so 
   const hop = [{ month: '2026-03', title: rows[0].title, author: rows[0].author, createdAt: 1 }, { month: '2026-04', title: 'Unread', author: 'Nobody', createdAt: 1 }]
   const s = yearStats('2026', rows, hop as never)
   const refs = leavesFor(s)
-  const ORDER = ['open', 'pages', 'best', 'ratings', 'months', 'formats', 'awards', 'award', 'words', 'clock', 'pace', 'people', 'hopes', 'close']
+  const ORDER = ['open', 'pages', 'best', 'rhythm', 'awards', 'award', 'writer', 'people', 'hopes', 'close']
   const seen = refs.map((l) => ORDER.indexOf(l.id))
   if (seen.some((k, i) => k < 0 || (i > 0 && k < seen[i - 1]))) fail(`Leaves out of order: ${refs.map((l) => l.id).join(' ')}`)
   for (const id of ORDER) if (!refs.some((l) => l.id === id)) fail(`A full year is missing its "${id}" leaf.`)
@@ -165,12 +165,20 @@ eq(yearStats('2026', [], [], new Date('2026-01-01T12:00:00')).days, 1, 'Days so 
   })
 }
 
-/* ── Two ways read equally: name both, never pick one ── */
+/* ── Formats are shown as counts, never as a winner; awards are capped ── */
 {
-  const s = yearStats('2026', [r({ formats: ['Ebook'] }), r({ formats: ['Physical'] })], [])
-  const ref = leavesFor(s).find((l) => l.id === 'formats')!
+  const s = yearStats('2026', [r({ formats: ['Ebook'], pages: 100 }), r({ formats: ['Physical'], pages: 100 })], [])
+  const ref = leavesFor(s).find((l) => l.id === 'pages')!
   const html = renderAnnualLeaf(ref, s, 0, 1, {})
-  if (!html.includes('Neck and neck')) fail('A tie between formats is printed as a win.')
+  if (!html.includes('Ebook · 1') || !html.includes('Physical · 1')) fail('The pages leaf does not list every format with its count.')
+  const many = yearStats('2026', [
+    r({ body: `Gorgeous, lyrical, luminous, beautiful. ${NEUTRAL}` }), r({ body: `I cried, grief, heartbreaking, devastated. ${NEUTRAL}` }),
+    r({ body: `Hilarious, I laughed, so funny, witty. ${NEUTRAL}` }), r({ body: `Swoon, I melted, yearning, romance. ${NEUTRAL}` }),
+    r({ body: `Shocked, gasped, twist, jaw dropped. ${NEUTRAL}` }),
+  ], [])
+  const pages = leavesFor(many).filter((l) => l.id === 'award').length
+  if (many.awards.length > AWARD_PAGES && pages !== AWARD_PAGES) fail(`${many.awards.length} awards gave ${pages} award pages, want ${AWARD_PAGES}.`)
+  if (leavesFor(many).length > 12) fail(`A year runs to ${leavesFor(many).length} leaves; the cap is 12.`)
 }
 
 if (failures.length) {

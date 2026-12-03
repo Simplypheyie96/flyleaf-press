@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EXPORT_SHAPES, EXPORT_SHAPE_NAMES, SHAPE_W, type ExportShape } from '../types'
 import {
   canShareFiles, fileName, pixelSize, savesViaSystemSheet,
@@ -6,6 +6,16 @@ import {
 } from '../share/export'
 import { androidApp, storeApp } from '../native'
 import { UnlockSheet, LockIcon } from './UnlockSheet'
+import { canMakeVideo, sendVideo } from '../share/video'
+
+/** A card that can also go out as a video (the Wrapped): how to make it. */
+export interface VideoOption {
+  /** filename without the extension */
+  name: string
+  /** what the sheet is titled while the video is picked: it is all of it, not the page */
+  heading: string
+  make: (progress: (p: number) => void, signal: AbortSignal) => Promise<Blob>
+}
 
 /* One sheet for both ways out. Share and Save used to be two buttons on the
    page with a preview behind only one of them, so sharing — the thing the app
@@ -29,6 +39,7 @@ export function ExportSheet({
   exportImages,
   printPdf,
   locked,
+  video,
   onClose,
 }: {
   heading: string
@@ -54,8 +65,11 @@ export function ExportSheet({
   printPdf?: () => void
   /** store apps, before the unlock: why this card waits for it */
   locked?: string
+  /** offer the whole thing as a video as well as images */
+  video?: VideoOption
   onClose: () => void
 }) {
+  const [kind, setKind] = useState<'images' | 'video'>('images')
   const [unlocking, setUnlocking] = useState(false)
   /* desktop browsers mostly can't hand files to another app — Share stays
      visible there and says why, rather than vanishing */
@@ -178,12 +192,30 @@ export function ExportSheet({
       onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="share-sheet">
         <div className="share-sheet-top">
-          <div className="ui-lbl">Share · {heading}</div>
+          <div className="ui-lbl">Share · {kind === 'video' && video ? video.heading : heading}</div>
           <button className="btn btn--ghost btn--sm" onClick={onClose}>Close</button>
         </div>
 
         {picker}
 
+        {video && (
+          <div className="size-pick share-kind">
+            <button type="button" aria-pressed={kind === 'images'} onClick={() => setKind('images')}>
+              <span className="size-pick-n">{pages > 1 ? 'Images' : 'Image'}</span>
+              <span className="size-pick-px">{pages > 1 ? `${pages} PNGs` : 'This page, PNG'}</span>
+            </button>
+            <button type="button" aria-pressed={kind === 'video'} onClick={() => setKind('video')}>
+              <span className="size-pick-n">Video</span>
+              <span className="size-pick-px">All of it, MP4</span>
+            </button>
+          </div>
+        )}
+
+        {video && kind === 'video' && (
+          <VideoPanel video={video} locked={!!locked} onUnlock={() => setUnlocking(true)} />
+        )}
+
+        <div hidden={kind === 'video'}>
         <div className={`share-preview-wrap${building ? ' is-building' : ''}`} ref={wrapRef} aria-busy={building}>
           <div className="card-wrap share-preview-scale" ref={hostRef} />
           {building && <p className="share-building" role="status">Laying out the card…</p>}
@@ -263,14 +295,83 @@ export function ExportSheet({
           </p>
         )}
         </>}
+        {done && <p className="share-note" role="status">{done}</p>}
+        </div>
         {locked && (
           <p className="share-note">{locked}</p>
         )}
-        {done && <p className="share-note" role="status">{done}</p>}
       </div>
 
       {busy && <div className="busy">Preparing images…</div>}
       {unlocking && <UnlockSheet onClose={() => setUnlocking(false)} />}
+    </div>
+  )
+}
+
+/* The video: made the moment it is asked for (it takes a while, so it starts
+   at once and says how far along it is), then shown, then sent. */
+function VideoPanel({ video, locked, onUnlock }: { video: VideoOption; locked: boolean; onUnlock: () => void }) {
+  const [can, setCan] = useState<boolean | null>(null)
+  const [p, setP] = useState(0)
+  const [blob, setBlob] = useState<Blob | null>(null)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState('')
+  const [shareable] = useState(canShareFiles)
+  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : ''), [blob])
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
+  useEffect(() => {
+    let live = true
+    const stop = new AbortController()
+    canMakeVideo().then((ok) => {
+      if (!live) return
+      setCan(ok)
+      if (!ok) return
+      video.make((x) => live && setP(x), stop.signal)
+        .then((b) => live && setBlob(b))
+        .catch((e: Error) => { if (live && e.name !== 'AbortError') setErr(e.message || 'The video did not finish.') })
+    })
+    return () => { live = false; stop.abort() }
+  }, [video])
+
+  const send = async (mode: ExportMode) => {
+    if (!blob) return
+    setBusy(true)
+    setDone('')
+    try {
+      const r = await sendVideo(blob, video.name, mode)
+      if (r.ok) setDone(r.method === 'share' ? 'Shared.' : r.method === 'save' ? 'Sent to the share sheet.' : 'Saved — check your downloads.')
+    } catch (e) {
+      setDone((e as Error).message || 'That did not save. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (can === false) return <p className="share-note">This browser can’t make videos. Images still work.</p>
+  return (
+    <div className="share-video">
+      {url ? (
+        <video className="share-video-v" src={url} controls playsInline autoPlay muted loop />
+      ) : (
+        <div className="share-video-make" role="status">
+          <div className="share-video-bar"><i style={{ transform: `scaleX(${p})` }} /></div>
+          <p className="share-note">{err || (can === null ? 'Checking this device…' : `Making your video… ${Math.round(p * 100)}%. Keep this open while it’s made.`)}</p>
+        </div>
+      )}
+      {locked ? (
+        <div className="share-acts">
+          <button className="btn" onClick={onUnlock}><LockIcon /> Unlock to share</button>
+        </div>
+      ) : (
+        <div className="share-acts">
+          <button className="btn" onClick={() => send('share')} disabled={!blob || busy || !shareable}>Share</button>
+          <button className="btn btn--ghost" onClick={() => send('download')} disabled={!blob || busy}>
+            Save video
+          </button>
+        </div>
+      )}
+      {done && <p className="share-note" role="status">{done}</p>}
     </div>
   )
 }

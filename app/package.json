@@ -37,6 +37,7 @@
     "dexie": "^4.0.11",
     "dexie-react-hooks": "^1.1.7",
     "html-to-image": "^1.11.13",
+    "mediabunny": "^1.66.5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0"

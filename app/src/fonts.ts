@@ -220,15 +220,17 @@ async function embedFace(f: Face): Promise<string> {
 }
 
 /** @param hands the hands the pages use. Read off the DOM, so anything that is
-    not a real id (or is Kalam, whose faces are already shared) simply drops. */
-export function fontEmbedCss(hands: Iterable<string> = []): Promise<string> {
+    not a real id (or is Kalam, whose faces are already shared) simply drops.
+    @param chrome also embed Archivo: the Wrapped's interludes are set in it,
+    and the video rasterizes them (cards never use it, so PNGs leave it out). */
+export function fontEmbedCss(hands: Iterable<string> = [], chrome = false): Promise<string> {
   const extra = [...new Set(hands)]
     .filter((h): h is HandId => h in HANDS && HANDS[h as HandId].faces.length > 0)
     .sort()
-  const key = extra.join(',')
+  const key = extra.join(',') + (chrome ? '+chrome' : '')
   const hit = embedded.get(key)
   if (hit) return hit
-  const faces = [...CARD_FACES, ...extra.flatMap((h) => HANDS[h].faces)]
+  const faces = [...CARD_FACES, ...extra.flatMap((h) => HANDS[h].faces), ...(chrome ? CHROME_FACES : [])]
   const built = Promise.all(faces.map(embedFace))
     .then((rules) => rules.join('\n'))
     /* never cache a failure: the next share should try again */
