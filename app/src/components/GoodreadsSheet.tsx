@@ -16,9 +16,11 @@ import { backfillCovers, type Progress } from '../import/covers'
    and forty checkboxes was homework, not an interface; the rows it existed to
    flag (no rating, no date read) are instead counted out loud in the report,
    with exactly what gets filled in: an unrated book comes in rated 3 (the
-   middle of the scale, there to be corrected on its own page), an undated one
-   is dated today. Nothing is filled in silently — it is simply said once, for
-   the group, rather than asked forty times.
+   middle of the scale, there to be corrected on its own page). Nothing is
+   filled in silently — it is simply said once, for the group, rather than
+   asked forty times. The one exception is a book with no date read: it stays
+   out unless the reader brings that group in, because a made-up date would
+   put a book in the wrong month and the wrong Wrapped.
 
    The one grouped question stays: Goodreads records an EDITION word
    (Paperback, Kindle Edition, Audio CD) rather than a medium, and sometimes
@@ -31,9 +33,10 @@ import { backfillCovers, type Progress } from '../import/covers'
 
 type Stage = 'reading' | 'report' | 'importing' | 'done'
 
-/** Everything the scan will import, in one list. */
-function importable(scan: GrScan): GrBook[] {
-  return [...scan.ready, ...scan.needFormat, ...scan.unrated, ...scan.noDate]
+/** Everything the scan will import, in one list. Undated books only when the
+    reader chose to bring them in. */
+function importable(scan: GrScan, undated: boolean): GrBook[] {
+  return [...scan.ready, ...scan.needFormat, ...scan.unrated, ...(undated ? scan.noDate : [])]
 }
 
 export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => void }) {
@@ -47,6 +50,8 @@ export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => v
   /** what to do with books already on the shelf — leaving them is the default,
       because replacing is the choice that can change existing cards */
   const [dupes, setDupes] = useState<'keep' | 'replace'>('keep')
+  /** books with no date read: left out unless the reader says otherwise */
+  const [undated, setUndated] = useState(false)
   const [added, setAdded] = useState(0)
   const [replaced, setReplaced] = useState(0)
   const [cov, setCov] = useState<Progress | null>(null)
@@ -81,7 +86,8 @@ export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => v
     onClose()
   }
 
-  const picked: GrBook[] = scan ? importable(scan) : []
+  const picked: GrBook[] = scan ? importable(scan, undated) : []
+  const noAdded = scan ? scan.noDate.filter((b) => !b.added).length : 0
   const asksFormat = picked.some((b) => !b.formats.length)
   const willAdd = picked.length
   const willReplace = dupes === 'replace' ? (scan?.duplicates.length ?? 0) : 0
@@ -150,10 +156,13 @@ export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => v
               {' '}Nothing has been added yet.
             </p>
 
-            {(scan.beforeWindow > 0 || scan.otherShelves > 0) && (
+            {(scan.beforeWindow > 0 || scan.undatedBefore > 0 || scan.otherShelves > 0) && (
               <dl className="gr-tally">
                 {scan.beforeWindow > 0 && (
                   <Row n={scan.beforeWindow} what={`finished before ${FROM_YEAR} — the import takes ${FROM_YEAR} onward`} />
+                )}
+                {scan.undatedBefore > 0 && (
+                  <Row n={scan.undatedBefore} what={`with no date read, added to Goodreads before ${FROM_YEAR}, so left out with them`} />
                 )}
                 {scan.otherShelves > 0 && <Row n={scan.otherShelves} what="not on your read shelf" />}
               </dl>
@@ -169,9 +178,32 @@ export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => v
                   {willAdd} book{willAdd === 1 ? '' : 's'} to import.
                   {scan.unrated.length > 0 &&
                     ` ${scan.unrated.length} carr${scan.unrated.length === 1 ? 'ies' : 'y'} no rating and come${scan.unrated.length === 1 ? 's' : ''} in rated ${AUTO_RATING} — the middle of the scale, there to be corrected on the book's own page.`}
-                  {scan.noDate.length > 0 &&
-                    ` ${scan.noDate.length} carr${scan.noDate.length === 1 ? 'ies' : 'y'} no date read and come${scan.noDate.length === 1 ? 's' : ''} in dated today.`}
+                  {!scan.hasStarted &&
+                    ' Goodreads doesn’t export the date you started a book, so they come in without one; add it on a book’s page.'}
                 </p>
+              </div>
+            )}
+
+            {scan.noDate.length > 0 && (
+              <div className="gr-ask">
+                <div className="ui-lbl">No date read</div>
+                <p>
+                  {scan.noDate.length === 1
+                    ? 'One book has no date read in the file.'
+                    : `${scan.noDate.length} books have no date read in the file.`}
+                  {' '}Brought in, {scan.noDate.length === 1 ? 'it is' : 'they are'} dated the day
+                  {scan.noDate.length === 1 ? ' it was' : ' each was'} added on Goodreads
+                  {noAdded > 0 ? ` (today for ${noAdded === scan.noDate.length ? (noAdded === 1 ? 'it' : 'all of them') : noAdded}, which Goodreads kept no date for)` : ''},
+                  {' '}to be corrected on the book’s page.
+                </p>
+                <div className="fmt-pick">
+                  <button type="button" aria-pressed={!undated} onClick={() => setUndated(false)}>
+                    Leave them out
+                  </button>
+                  <button type="button" aria-pressed={undated} onClick={() => setUndated(true)}>
+                    Bring them in
+                  </button>
+                </div>
               </div>
             )}
 

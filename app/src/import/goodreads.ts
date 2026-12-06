@@ -72,12 +72,61 @@ function unarmour(v: string): string {
   return (m ? m[1] : v).trim()
 }
 
-/** `2026/03/14` → `2026-03-14`. Blank stays blank, and that is load-bearing:
-    see `noYear` below. */
-function isoDate(v: string): string {
-  const m = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(v.trim())
-  if (!m) return ''
-  return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+/** A real calendar day, or ''. */
+function ymd(y: number, m: number, d: number): string {
+  if (y < 100) y += 2000
+  if (m < 1 || m > 12 || d < 1 || d > new Date(y, m, 0).getDate()) return ''
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
+/** Any date a Goodreads export can arrive with → `2026-03-14`, or '' when it
+    is blank or unreadable (blank is load-bearing: an undated row is its own
+    case, never quietly dated). Goodreads itself writes `2026/03/14`; a file
+    opened and re-saved in Excel, Numbers or Sheets comes back as `3/14/2026`,
+    `14/03/2026`, `3/14/26` or `14 Mar 2026`, sometimes with a time after it.
+    `dayFirst` is decided once for the whole file (see `dayFirstIn`), because
+    `03/05/2026` alone cannot say which it is. */
+export function isoDate(v: string, dayFirst = false): string {
+  const t = v.trim().replace(/[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?\s*(am|pm)?Z?$/i, '').trim()
+  let m = /^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$/.exec(t)
+  if (m) return ymd(+m[1], +m[2], +m[3])
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(t)
+  if (m) return dayFirst ? ymd(+m[3], +m[2], +m[1]) : ymd(+m[3], +m[1], +m[2])
+  /* `14 Mar 2026`, `Mar 14, 2026`, `March 14 2026` */
+  const mon = (w: string) => MONTHS.indexOf(w.slice(0, 3).toLowerCase()) + 1
+  m = /^(\d{1,2})[\s-]+([a-z]+)\.?[\s,-]+(\d{4})$/i.exec(t)
+  if (m && mon(m[2])) return ymd(+m[3], mon(m[2]), +m[1])
+  m = /^([a-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(t)
+  if (m && mon(m[1])) return ymd(+m[3], mon(m[1]), +m[2])
+  return ''
+}
+
+/** Whether the file's numeric dates are day-first. A spreadsheet re-saves a
+    whole column in one locale, so one date whose first part is over 12
+    (`14/03/2026`) settles it for all of them; with no such date the file is
+    read month-first, the way Goodreads (a US service) and US Excel write it. */
+function dayFirstIn(values: string[]): boolean {
+  let day = false
+  let month = false
+  for (const v of values) {
+    const m = /^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}/.exec(v.trim())
+    if (!m) continue
+    if (+m[1] > 12) day = true
+    if (+m[2] > 12) month = true
+  }
+  return day && !month
+}
+
+/** A "Dates Read" cell, StoryGraph-style: `2026/01/05-2026/01/20`, or one
+    date. Splits on the dash BETWEEN two whole dates, never the dashes inside
+    an ISO one, so `2026-01-05-2026-01-20` and `1/5/2026 - 1/20/2026` both work. */
+function dateRange(v: string): string[] {
+  const t = v.trim()
+  if (!t) return []
+  const whole = /^(\d{4}[/.-]\d{1,2}[/.-]\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\s*(?:-|–|to)\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})$/.exec(t)
+  return whole ? [whole[1], whole[2]] : [t]
 }
 
 /** Goodreads reviews are HTML — `<br/>` for every break, and the occasional
@@ -135,9 +184,14 @@ export interface GrBook {
   author: string
   series?: string
   seriesNo?: string
-  /** ISO — or '' when the file carries no readable Date Read. Such a row can
-      still be imported, dated today, if the reader checks it in. */
+  /** ISO, or '' when the file carries no readable Date Read */
   finished: string
+  /** ISO, when the file has a start date (a Date Started column, or a Dates
+      Read range); a standard Goodreads export never does */
+  started?: string
+  /** ISO Date Added: when the book went on the Goodreads shelf. Only used to
+      date a row that has no Date Read, and only if the reader says so. */
+  added?: string
   /** 0 when Goodreads holds no rating. Whole stars only; this app's 0.25 steps
       are simply a finer instrument than the source has. */
   rating: number
@@ -165,11 +219,17 @@ export interface GrScan {
   duplicates: GrBook[]
   /** on the read shelf, dated, but finished before the window opens */
   beforeWindow: number
+  /** no Date Read, and added to Goodreads before the window opened, so read
+      before it too as far as the file can say; left out, and said so */
+  undatedBefore: number
+  /** whether any row carried a start date; a standard Goodreads export has none */
+  hasStarted: boolean
   /** to-read and currently-reading */
   otherShelves: number
-  /** no readable Date Read at all. Listed unchecked: checking one imports it
-      dated today — which is inside the window by construction — to be
-      corrected on the book's own page. */
+  /** no readable Date Read, added to Goodreads inside the window (or with no
+      Date Added either). Left out unless the reader brings them in, and then
+      dated the day they were added (today if the file has no Date Added),
+      which the sheet says before anything is written. */
   noDate: GrBook[]
   /** the format seen most often across the file, offered as the default answer
       for `needFormat` — a shelf that is 90% paperbacks is a decent prior for
@@ -194,6 +254,9 @@ export async function scanGoodreads(text: string): Promise<GrScan> {
   }
   const iShelf = col('Exclusive Shelf')
   const iRead = col('Date Read')
+  const iAdded = col('Date Added')
+  const iStarted = col('Date Started')
+  const iDates = col('Dates Read')
   const iRating = col('My Rating')
   const iBinding = col('Binding')
   const iPages = col('Number of Pages')
@@ -205,13 +268,19 @@ export async function scanGoodreads(text: string): Promise<GrScan> {
 
   const scan: GrScan = {
     total: 0, ready: [], needFormat: [], unrated: [], duplicates: [],
-    beforeWindow: 0, otherShelves: 0, noDate: [], commonFormat: 'Physical',
+    beforeWindow: 0, undatedBefore: 0, hasStarted: false, otherShelves: 0, noDate: [], commonFormat: 'Physical',
   }
+
+  const data = rows.slice(1)
+  const dayFirst = dayFirstIn(
+    data.flatMap((r) => [at(r, iRead), at(r, iAdded), at(r, iStarted), ...dateRange(at(r, iDates))])
+  )
+  const date = (v: string) => isoDate(v, dayFirst)
 
   const kept: GrBook[] = []
   const tally = new Map<FormatName, number>()
 
-  for (const r of rows.slice(1)) {
+  for (const r of data) {
     /* A trailing newline yields one empty row, and a row of nothing but commas
        is not a book either. */
     if (!r.length || !at(r, iTitle).trim()) continue
@@ -222,12 +291,19 @@ export async function scanGoodreads(text: string): Promise<GrScan> {
     const shelf = at(r, iShelf).trim().toLowerCase()
     if (iShelf >= 0 && shelf && shelf !== 'read') { scan.otherShelves++; continue }
 
-    const finished = isoDate(at(r, iRead))
-    /* The window is a hard wall: nothing finished before it comes in, checked
-       or not. An UNDATED row is different — the file simply does not say when
-       it was read, so it is kept and offered unchecked; importing it dates it
-       today, which is inside the window by construction. */
+    const span = dateRange(at(r, iDates)).map(date)
+    const finished = date(at(r, iRead)) || span[span.length - 1] || ''
+    let started = date(at(r, iStarted)) || (span.length > 1 ? span[0] : '')
+    /* a start after the finish is a typo, and a card that says so is worse than none */
+    if (started && finished && started > finished) started = ''
+    if (started) scan.hasStarted = true
+    const added = date(at(r, iAdded))
+    /* The window is a hard wall: nothing finished before it comes in. */
     if (finished && Number(finished.slice(0, 4)) < FROM_YEAR) { scan.beforeWindow++; continue }
+    /* An UNDATED row added to Goodreads before the window was, as far as the
+       file can say, read before it too: it was on the read shelf, or waiting
+       on another, before 2026. Counted, said on the sheet, left out. */
+    if (!finished && added && Number(added.slice(0, 4)) < FROM_YEAR) { scan.undatedBefore++; continue }
 
     const { title, series, seriesNo } = splitSeries(at(r, iTitle))
     const fmt = toFormat(at(r, iBinding))
@@ -240,6 +316,8 @@ export async function scanGoodreads(text: string): Promise<GrScan> {
       series,
       seriesNo,
       finished,
+      started: started || undefined,
+      added: added || undefined,
       rating: Number(at(r, iRating)) || 0,
       formats: fmt ? [fmt] : [],
       pages: Number.isFinite(pages) && pages > 0 ? pages : undefined,
@@ -300,8 +378,8 @@ export async function scanGoodreads(text: string): Promise<GrScan> {
     beside the checkbox, so nothing is filled in silently. */
 export const AUTO_RATING = 3
 
-/** Today, as the app's ISO date — what a checked-in undated book is stamped
-    with, which is inside the window by construction. */
+/** Today, as the app's ISO date: what an undated book the reader chose to
+    bring in is dated when the file has no Date Added for it either. */
 export function todayIso(): string {
   const t = new Date()
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
@@ -314,7 +392,9 @@ export function todayIso(): string {
  * out. Gaps are filled here, and only here, so a book the reader checked in
  * always arrives complete: a missing format takes `formats` (the sheet's one
  * question — and it is multi-select, because format is multi-select everywhere
- * in this app), a missing rating takes AUTO_RATING, a missing date takes today.
+ * in this app), a missing rating takes AUTO_RATING, and a missing Date Read (only
+ * on rows the reader chose to bring in, see `noDate`) takes the Date Added, or
+ * today when there is none. The sheet says all three before anything is written.
  */
 export function toReviews(books: GrBook[], formats: FormatName[]): Review[] {
   const now = Date.now()
@@ -325,7 +405,8 @@ export function toReviews(books: GrBook[], formats: FormatName[]): Review[] {
     author: b.author,
     series: b.series,
     seriesNo: b.seriesNo,
-    finished: b.finished || today,
+    finished: b.finished || b.added || today,
+    started: b.started,
     formats: b.formats.length ? b.formats : formats,
     rating: b.rating || AUTO_RATING,
     pages: b.pages,
@@ -377,6 +458,7 @@ export async function replaceDuplicates(dups: GrBook[]): Promise<number> {
     const patch: Partial<Review> = {}
     if (b.rating) patch.rating = b.rating
     if (b.finished) patch.finished = b.finished
+    if (b.started) patch.started = b.started
     if (b.body) patch.body = b.body
     if (b.formats.length) patch.formats = b.formats
     if (b.pages) patch.pages = b.pages
