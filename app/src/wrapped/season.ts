@@ -9,7 +9,15 @@
 
    It leaves Home after 15 January. From then on it is in Settings, for every
    year with a finished book, all year round. A year's Wrapped is never shown
-   anywhere before its own 20 December, so the reveal happens on Home. */
+   anywhere before its own 20 December, so the reveal happens on Home.
+
+   The launch: no Wrapped of any year is shown anywhere before 20 December
+   2026, the day the feature itself is revealed. Until then the code ships
+   (web and store builds) but every way in stays shut, past years included. */
+
+/** the day Wrapped is revealed at all, local midnight on the device */
+export const WRAP_LAUNCH = new Date(2026, 11, 20)
+const launched = (today: Date) => today.getTime() >= WRAP_LAUNCH.getTime()
 
 /** first day on Home: 20 December (month is 0-based) */
 export const WRAP_OPENS = { month: 11, day: 20 }
@@ -18,6 +26,7 @@ export const WRAP_CLOSES = { month: 0, day: 15 }
 
 /** The year whose Wrapped belongs on Home today, or null outside the season. */
 export function homeWrapYear(today: Date): number | null {
+  if (!launched(today)) return null
   const m = today.getMonth()
   const d = today.getDate()
   if (m === WRAP_OPENS.month && d >= WRAP_OPENS.day) return today.getFullYear()
@@ -29,6 +38,7 @@ export function homeWrapYear(today: Date): number | null {
     current one from 20 December. Settings lists only these, and /wrapped/:year
     sends anything else back to Home. */
 export function wrapOpen(year: number, today: Date): boolean {
+  if (!launched(today)) return false
   const y = today.getFullYear()
   return year < y || (year === y && today.getMonth() === WRAP_OPENS.month && today.getDate() >= WRAP_OPENS.day)
 }
