@@ -15,8 +15,10 @@ import { shareFiles, storeApp } from '../native'
 export const VW = 1080
 export const VH = 1920
 const FPS = 30
-/* the leaf on the frame: the same proportion the player gives it */
-const LW = 920
+/* the page's own colour fills the whole 9:16 frame, like any phone video; the
+   page sits on it as large as it goes while its masthead and colophon stay
+   clear of the edges (a phone's own bars cover the very top and bottom) */
+const LW = 1000
 const LX = (VW - LW) / 2
 
 export interface VideoScreen { html: string; int: boolean; leaf: number }
@@ -87,24 +89,29 @@ function stagesOf(wa: HTMLElement): (() => void)[] {
 
 /* ── timing ────────────────────────────────────────────────────── */
 
-/* about fifty seconds for a full year: short enough to post, long enough to read */
-const FADE = 0.22
-const DUR_PAGE = 2.1
-const DUR_INT = 1.3
-const MOVE = 0.4
-const END = 1
+/* paced to be read, not skimmed: a page holds long enough to read it through
+   once the last piece has landed */
+const FADE = 0.3
+const DUR_PAGE = 3.4
+const DUR_INT = 2.2
+const MOVE = 0.55
+const END = 2
+/* the shortest gap between two pieces landing, and the reading time after the last */
+const GAP = 0.4
+const READ_PAGE = 2.1
+const READ_INT = 1.3
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const easeIn = (t: number) => t * t * t
 
 interface Shot { stages: ImageBitmap[]; times: number[]; ground: string; dur: number; int: boolean; leaf: number }
 
-/* the stages land in the first half of a screen's time, the rest is for reading */
+/* the stages land in the first part of a screen's time, the rest is for reading */
 function plan(n: number, int: boolean): { times: number[]; dur: number } {
   const dur = int ? DUR_INT : DUR_PAGE
-  const span = dur * (int ? 0.6 : 0.45)
-  const gap = n > 1 ? Math.max(0.18, span / (n - 1)) : 0
-  return { times: Array.from({ length: n }, (_, i) => i * gap), dur: Math.max(dur, (n - 1) * gap + 0.6) }
+  const span = dur - (int ? READ_INT : READ_PAGE)
+  const gap = n > 1 ? Math.max(GAP, span / (n - 1)) : 0
+  return { times: Array.from({ length: n }, (_, i) => i * gap), dur: Math.max(dur, (n - 1) * gap + (int ? READ_INT : READ_PAGE)) }
 }
 
 /* ── the run ───────────────────────────────────────────────────── */
@@ -162,8 +169,9 @@ export async function makeWrappedVideo(screens: VideoScreen[], onProgress: (p: n
       g.save()
       g.globalAlpha = alpha
       g.translate(VW / 2 + x, VH / 2)
-      /* the slow push while a page holds; it carries on through the move out */
-      const push = 1 + 0.035 * Math.min(1, u / s.dur)
+      /* the slow push while a page holds; it carries on through the move out.
+         Small, because the page fills the frame and its margins are all there is */
+      const push = 1 + 0.02 * Math.min(1, u / s.dur)
       g.scale(scale * push, scale * push)
       g.translate(-VW / 2, -VH / 2)
       g.fillStyle = s.ground

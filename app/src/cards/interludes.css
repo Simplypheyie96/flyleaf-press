@@ -220,7 +220,7 @@
 
 /* ── loud: tap to turn it down ──────────────────────────────── */
 .wi--loud{ gap:40px; }
-.wi-loud{ font-size:150px !important; line-height:.86 !important; letter-spacing:-.045em; cursor:pointer; transform-origin:0 50%;
+.wi-loud{ font-size:140px !important; line-height:.86 !important; letter-spacing:-.045em; cursor:pointer; transform-origin:0 50%;
   scale:calc(1 - var(--v, 0) * .2); transition:scale .45s cubic-bezier(.34,1.56,.64,1); }
 @keyframes wi-shout{ 0%,100%{ translate:0 0; } 33%{ translate:-4px 3px; } 66%{ translate:4px -2px; } }
 .wa-live .wi-loud{ animation:wi-slam .5s cubic-bezier(.34,1.56,.64,1) .2s both, wi-shout .1s linear .8s infinite; }
