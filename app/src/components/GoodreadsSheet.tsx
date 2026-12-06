@@ -52,6 +52,7 @@ export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => v
   const [dupes, setDupes] = useState<'keep' | 'replace'>('keep')
   /** books with no date read: left out unless the reader says otherwise */
   const [undated, setUndated] = useState(false)
+  const [aboutStart, setAboutStart] = useState(false)
   const [added, setAdded] = useState(0)
   const [replaced, setReplaced] = useState(0)
   const [cov, setCov] = useState<Progress | null>(null)
@@ -178,9 +179,26 @@ export function GoodreadsSheet({ file, onClose }: { file: File; onClose: () => v
                   {willAdd} book{willAdd === 1 ? '' : 's'} to import.
                   {scan.unrated.length > 0 &&
                     ` ${scan.unrated.length} carr${scan.unrated.length === 1 ? 'ies' : 'y'} no rating and come${scan.unrated.length === 1 ? 's' : ''} in rated ${AUTO_RATING} — the middle of the scale, there to be corrected on the book's own page.`}
-                  {!scan.hasStarted &&
-                    ' Goodreads doesn’t export the date you started a book, so they come in without one; add it on a book’s page.'}
                 </p>
+                {/* folded by default: worth knowing, not worth the room */}
+                {!scan.hasStarted && (
+                  <>
+                    <button type="button" className="disclose" aria-expanded={aboutStart}
+                      onClick={() => setAboutStart((v) => !v)}>
+                      <span className="ui-lbl">Start dates</span>
+                      <span className="disclose-right">
+                        <span className="disclose-chev" aria-hidden="true">{aboutStart ? '▲' : '▼'}</span>
+                      </span>
+                    </button>
+                    {aboutStart && (
+                      <p>
+                        Goodreads keeps the day you started a book but leaves it out
+                        of its export, so these come in without one. Add it on a
+                        book’s page.
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             )}
 
