@@ -8,7 +8,7 @@ import type { Hopeful, Settings, StyleId } from '../types'
 import { STYLE_GROUNDS, liveStyle } from '../types'
 import { Face } from '../components/Face'
 import { InstallNotice } from '../components/InstallNotice'
-import { BRAND } from '../native'
+import { BRAND, storeApp } from '../native'
 import { StoryShare } from './HopefulsDetail'
 import { CarryOver, HopeRail, HopeRow, ReadingList, shiftMonth, useHopes } from '../components/Hopes'
 import { fmtRating, monthKey, monthName, currentMonthKey } from '../format'
@@ -88,7 +88,7 @@ export function Home({ settings }: { settings: Settings }) {
 
         {wrapOn && <HomeWrap year={wrapYear!} reviews={reviews} settings={settings} />}
 
-        <InstallNotice />
+        {!storeApp && <InstallNotice />}
 
         <div className="sec-h">
           <span className="ui-lbl">Reading now</span>

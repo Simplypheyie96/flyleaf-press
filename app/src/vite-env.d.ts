@@ -5,6 +5,8 @@
     so a bug report can say which build it came from. */
 declare const __APP_VERSION__: string
 declare const __APP_COMMIT__: string
+/** true in App Store / Google Play builds (VITE_STORE=1); undefined under tsx scripts */
+declare const __STORE__: boolean
 
 interface ImportMetaEnv {
   /** Google OAuth client ID. Public by design — a client ID is not a

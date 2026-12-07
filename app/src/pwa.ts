@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { registerSW } from 'virtual:pwa-register'
+import { storeApp } from './native'
 
 /* Installing the app, and asking whether there's a newer one.
 
@@ -41,20 +42,23 @@ export function isIOS(): boolean {
   )
 }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  /* preventDefault stops Chrome's own mini-infobar, which is the trade: we
-     take responsibility for offering the install ourselves, in Settings and
-     on the home page, instead of letting the browser pick the moment. */
-  e.preventDefault()
-  deferred = e as InstallPrompt
-  announce()
-})
+/* web only: the store apps install from the store */
+if (!storeApp) {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    /* preventDefault stops Chrome's own mini-infobar, which is the trade: we
+       take responsibility for offering the install ourselves, in Settings and
+       on the home page, instead of letting the browser pick the moment. */
+    e.preventDefault()
+    deferred = e as InstallPrompt
+    announce()
+  })
 
-window.addEventListener('appinstalled', () => {
-  deferred = null
-  installed = true
-  announce()
-})
+  window.addEventListener('appinstalled', () => {
+    deferred = null
+    installed = true
+    announce()
+  })
+}
 
 /** Show the browser's install dialog. Resolves once the user has answered. */
 export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {

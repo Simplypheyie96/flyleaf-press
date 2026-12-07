@@ -10,7 +10,11 @@
 const platform = (globalThis as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.()
 export const iosApp = platform === 'ios'
 export const androidApp = platform === 'android'
-export const storeApp = iosApp || androidApp
+/* A build-time constant in store builds, so the bundler deletes every web-only
+   branch (Drive, web sign-in, install prompts, the Flyleaf web apps) instead of
+   shipping it hidden. The web build keeps the runtime check. */
+const STORE_BUILD = typeof __STORE__ === 'boolean' && __STORE__
+export const storeApp = STORE_BUILD || iosApp || androidApp
 export const STORE = androidApp ? 'Google Play' : 'the App Store'
 /* The store apps are Bookprint; the web keeps the Flyleaf Press name and rosette. */
 export const BRAND = storeApp ? 'Bookprint' : 'Flyleaf Press'

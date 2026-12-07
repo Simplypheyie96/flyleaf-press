@@ -22,7 +22,7 @@ import { db } from '../db'
 import { SYNCED, exportForCloud, mergeLibrary } from './backup'
 import { deleteAccount, drop, fetchMedia, optedIn, peek, pull, push, sendMedia, SYNC_EVENT } from './cloud'
 import { deviceName } from './device'
-import { SERVICE } from '../native'
+import { SERVICE, storeApp } from '../native'
 import { dropLibraries, findLibrary, readLibrary } from './drive'
 import { optedIn as usedDriveFlag, signIn as driveSignIn, signOut as driveSignOut, silentToken } from './google'
 
@@ -272,7 +272,7 @@ export async function clearAccount(): Promise<void> {
 /** Did this device ever sync through Google Drive, with the copy not yet
     removed? */
 export function usedDrive(): boolean {
-  return usedDriveFlag()
+  return !storeApp && usedDriveFlag()
 }
 
 /** Has that copy already been brought in here? */
@@ -287,6 +287,7 @@ export function broughtInDrive(): boolean {
     follows. The Drive copy itself is left alone; removing it is forgetDrive.
     Null when that Drive held no library. */
 export async function fromDrive(): Promise<{ added: number; updated: number } | null> {
+  if (storeApp) return null   // web only: the store apps never had a Drive copy
   await driveSignIn()
   const file = await findLibrary(await silentToken())
   if (!file) return null
@@ -301,6 +302,7 @@ export async function fromDrive(): Promise<{ added: number; updated: number } | 
     folder has no row in Drive's own list, so this is the only way to remove
     it. Returns how many files went. */
 export async function forgetDrive(): Promise<number> {
+  if (storeApp) return 0
   await driveSignIn()
   try {
     return await dropLibraries(await silentToken())

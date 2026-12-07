@@ -17,7 +17,7 @@
    document per reader, merged on the devices, never read on the server. */
 
 import { loadScript } from './google'
-import { SERVICE, appleCode } from '../native'
+import { SERVICE, appleCode, storeApp } from '../native'
 
 const API = import.meta.env.VITE_FLYLEAF_API || 'https://api.flyleaf.cc'
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
@@ -94,6 +94,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 /** Google's own button, drawn into `el`. Its press opens Google's chooser; the
     answer is exchanged for a Flyleaf session before `done` hears about it. */
 export async function googleButton(el: HTMLElement, done: (email: string) => void, fail: (message: string) => void) {
+  if (storeApp) return   // web only: the store apps sign in natively (native.ts)
   await loadScript()
   const gis = window.google?.accounts?.id
   if (!gis) throw new Error('Could not reach Google. Check your connection and try again.')

@@ -17,7 +17,12 @@
 
 /** the day Wrapped is revealed at all, local midnight on the device */
 export const WRAP_LAUNCH = new Date(2026, 11, 20)
-const launched = (today: Date) => today.getTime() >= WRAP_LAUNCH.getTime()
+/* Store builds have no launch date and no closed season in Settings: App Review
+   (guideline 5.6) must be able to open everything the app ships and the Unlock
+   sells, so there every year with a finished book, this one included, opens
+   from Settings any day. Home's seasonal card is the same everywhere. */
+const STORE_BUILD = typeof __STORE__ === 'boolean' && __STORE__
+const launched = (today: Date) => STORE_BUILD || today.getTime() >= WRAP_LAUNCH.getTime()
 
 /** first day on Home: 20 December (month is 0-based) */
 export const WRAP_OPENS = { month: 11, day: 20 }
@@ -40,5 +45,6 @@ export function homeWrapYear(today: Date): number | null {
 export function wrapOpen(year: number, today: Date): boolean {
   if (!launched(today)) return false
   const y = today.getFullYear()
+  if (STORE_BUILD) return year <= y
   return year < y || (year === y && today.getMonth() === WRAP_OPENS.month && today.getDate() >= WRAP_OPENS.day)
 }
