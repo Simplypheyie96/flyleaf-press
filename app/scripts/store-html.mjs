@@ -12,6 +12,6 @@ const web = [
 ]
 let html = readFileSync('dist/index.html', 'utf8')
 for (const re of web) html = html.replace(re, '')
-html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${name}</title>`)
+html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${name}</title>`).replace(/(id="splash-name"[^>]*>)[^<]*/, `$1${name}`)
 writeFileSync('dist/index.html', html)
 for (const f of readdirSync('dist')) if (/^(sw\.js|workbox-.*\.js|registerSW\.js|manifest\.webmanifest|site\.webmanifest|robots\.txt|sitemap.*\.xml|google.*\.html|BingSiteAuth\.xml|_headers|_redirects)$/.test(f)) rmSync(`dist/${f}`)
