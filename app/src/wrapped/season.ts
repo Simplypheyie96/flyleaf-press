@@ -31,6 +31,8 @@ export const WRAP_CLOSES = { month: 0, day: 15 }
 
 /** The year whose Wrapped belongs on Home today, or null outside the season. */
 export function homeWrapYear(today: Date): number | null {
+  // Store apps: no seasonal Home card. Wrapped is always in Settings › Wrapped, so nothing appears on a date.
+  if (STORE_BUILD) return null
   if (!launched(today)) return null
   const m = today.getMonth()
   const d = today.getDate()

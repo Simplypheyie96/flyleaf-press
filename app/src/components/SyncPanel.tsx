@@ -277,7 +277,7 @@ export function SyncPanel() {
 
       {/* Only on a device that synced through Google Drive before the account
           existed, and only until that copy is removed. */}
-      {drive && !storeApp && (
+      {!__STORE__ && drive && !storeApp && (
         <div className="set-row set-row--stack">
           <div className="set-row-txt">
             <div className="ui-lbl">The old Google Drive copy</div>
@@ -336,7 +336,7 @@ export function SyncPanel() {
           onCancel={() => setSure(null)}
         />
       )}
-      {sure === 'drive' && (
+      {!__STORE__ && sure === 'drive' && (
         <Confirm
           title="Remove the Google Drive copy?"
           body="This opens Google to confirm the account, then deletes the old copy in your Google Drive. Nothing here or in your Flyleaf account is touched."

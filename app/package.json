@@ -9,9 +9,9 @@
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
     "check:sync": "tsx scripts/sync-check.ts",
-    "ios": "node scripts/store-build-check.mjs && VITE_STORE=1 VITE_GOOGLE_IOS=997776608568-kuivngcs8lrae63a447tve70dkvsk6mv.apps.googleusercontent.com npm run build && npx cap sync ios",
+    "ios": "node scripts/store-build-check.mjs && VITE_STORE=1 VITE_GOOGLE_IOS=997776608568-kuivngcs8lrae63a447tve70dkvsk6mv.apps.googleusercontent.com npm run build && node scripts/store-html.mjs \"Bookprint\" && npx cap sync ios",
     "ios:open": "npx cap open ios",
-    "android": "VITE_STORE=1 npm run build && npx cap sync android",
+    "android": "VITE_STORE=1 npm run build && node scripts/store-html.mjs \"Bookprint\" && npx cap sync android",
     "android:bundle": "npm run android && cd android && ./gradlew bundleRelease",
     "check:unlock": "tsx scripts/unlock-check.ts",
     "check:wrapped": "tsx --import ./scripts/asset-stub.mjs scripts/wrapped-check.ts"
