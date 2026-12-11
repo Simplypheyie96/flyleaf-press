@@ -552,7 +552,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           </p>
           <p>
             {storeApp
-              ? 'Your library lives on this device, and the app counts nothing. Nothing leaves unless you send it: Export library writes the whole shelf to one file.'
+              ? 'Your library lives on this device, and the app counts nothing. Nothing leaves unless you send it: Export library writes the whole shelf to one file, and if you sign in to sync across devices, a copy is kept on Flyleaf’s servers at Cloudflare, private to your account, until you remove it.'
               : 'Your library lives on this device, in this browser, and the host counts page views and nothing else. Nothing leaves unless you send it: Export library writes the whole shelf to one file, and if you sign in to sync across devices, a copy is kept on Flyleaf’s servers at Cloudflare, private to your account, until you remove it.'}
           </p>
           <p>
