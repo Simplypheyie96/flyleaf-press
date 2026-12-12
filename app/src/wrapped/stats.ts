@@ -1,6 +1,6 @@
 import type { FormatName, Hopeful, Review } from '../types'
 import { FORMAT_NAMES } from '../types'
-import { flat } from '../hopefuls'
+import { sameBook } from '../hopefuls'
 import { paragraphs } from '../format'
 import { pressAwards, wordsOfYear, writingHours, type Award, type WordsOfYear } from './awards'
 
@@ -110,8 +110,7 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
   /* A hopeful counts as read when a review of the same book exists at all —
      the same content match the hopefuls list uses, never an id. */
   const picked = hopefuls.filter((h) => h.month.startsWith(year))
-  const readKeys = new Set(all.map((r) => `${flat(r.title)}|${flat(r.author)}`))
-  const isRead = (h: Hopeful) => readKeys.has(`${flat(h.title)}|${flat(h.author)}`)
+  const isRead = (h: Hopeful) => all.some((r) => sameBook(h, r))
 
   return {
     year,

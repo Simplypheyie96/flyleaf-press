@@ -11,6 +11,22 @@ import type { Candidate } from './catalog'
     long before they disagree about the book. */
 export const flat = (s: string) => (s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
 
+/* The people on a credit line, each flattened. Catalogues pad it with
+   narrators and co-authors ("Nora Roberts, Angela Dawe"), so a review signed
+   "Nora Roberts" must still match. */
+const people = (s: string) => flat(s).split(/\s*(?:,|&|;|\band\b)\s*/).filter(Boolean)
+
+/** Same book: same title, and the same ISBN or at least one shared name. */
+export const sameBook = (
+  a: { title: string; author: string; isbn?: string },
+  b: { title: string; author: string; isbn?: string },
+) => {
+  if (flat(a.title) !== flat(b.title)) return false
+  if (a.isbn && a.isbn === b.isbn) return true
+  const theirs = people(b.author)
+  return people(a.author).some((n) => theirs.includes(n))
+}
+
 /* A hopeful stops being a hopeful when the book gets read, and a review can be
    written from anywhere — so the match is on content, not on an id: title and
    author, flattened, exactly as the sync fold and the Goodreads import match.
@@ -32,7 +48,7 @@ export function useReviewed(rows: Hopeful[] | undefined) {
     const mine = await db.reviews.where('title').anyOf(hits).toArray()
     for (const h of want) {
       if (h.id == null) continue
-      const hit = mine.find((r) => flat(r.title) === flat(h.title) && flat(r.author) === flat(h.author))
+      const hit = mine.find((r) => sameBook(h, r))
       if (hit?.id != null) found.set(h.id, hit.id)
     }
     return found
