@@ -16,6 +16,21 @@ export const flat = (s: string) => (s ?? '').trim().toLowerCase().replace(/\s+/g
    "Nora Roberts" must still match. */
 const people = (s: string) => flat(s).split(/\s*(?:,|&|;|\band\b)\s*/).filter(Boolean)
 
+/* A review only crosses a hopeful off if it was finished once the book was on
+   a list: from the day it was added or the first of its month, whichever came
+   first. An older review of the same book is a past read, and a reread has to
+   be startable. Undated reviews (old imports) never count. */
+const day = (t: number) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+export const readFor = (h: Hopeful, r: { title: string; author: string; isbn?: string; finished?: string }) => {
+  if (!r.finished || !sameBook(h, r)) return false
+  // createdAt is a real time on every saved hopeful; demo rows carry an order index
+  const from = h.createdAt > 1e12 ? [`${h.month}-01`, day(h.createdAt)].sort()[0] : `${h.month}-01`
+  return r.finished >= from
+}
+
 /** Same book: same title, and the same ISBN or at least one shared name. */
 export const sameBook = (
   a: { title: string; author: string; isbn?: string },
@@ -36,7 +51,7 @@ export const sameBook = (
    body and cover data URL to read two fields off each row. Returns hopeful id →
    review id. */
 export function useReviewed(rows: Hopeful[] | undefined) {
-  const stamp = (rows ?? []).map((h) => `${h.id}:${flat(h.title)}|${flat(h.author)}`).join('~')
+  const stamp = (rows ?? []).map((h) => `${h.id}:${h.month}:${flat(h.title)}|${flat(h.author)}`).join('~')
   return useLiveQuery(async () => {
     const found = new Map<number, number>()
     const want = rows ?? []
@@ -48,7 +63,7 @@ export function useReviewed(rows: Hopeful[] | undefined) {
     const mine = await db.reviews.where('title').anyOf(hits).toArray()
     for (const h of want) {
       if (h.id == null) continue
-      const hit = mine.find((r) => sameBook(h, r))
+      const hit = mine.find((r) => readFor(h, r))
       if (hit?.id != null) found.set(h.id, hit.id)
     }
     return found
