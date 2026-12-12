@@ -129,7 +129,7 @@ export function UnlockSheet({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </div>
-        <h2 className="unlock-title" id="unlock-title">Every book you love, printed twenty ways.</h2>
+        <h2 className="unlock-title" id="unlock-title">{unlocked ? 'Everything is unlocked. Thank you.' : 'Every book you love, printed twenty ways.'}</h2>
         <p className="unlock-lede">
           {unlocked
             ? 'Every style, collage, PDF and plate is yours, on this device and your next one.'
