@@ -4,9 +4,8 @@ import type { StyleId } from './types'
 
 /* The store apps' one purchase. Free: write and share reviews in two card
    styles. The unlock adds every style, month and year collages, PDF and image
-   plates — bought once, kept for good, restored on a new phone. Supporter, an
-   older second price for the same unlock, still counts for whoever owns it but
-   is no longer sold: after the unlock, thanks come as tips instead.
+   plates — bought once, kept for good, restored on a new phone. After the
+   unlock, thanks come as tips instead.
 
    The web app sells nothing (its tip jar stays), so off the store apps
    everything is open and none of this is consulted.
@@ -21,7 +20,6 @@ import type { StyleId } from './types'
 export const FREE_STYLES: readonly StyleId[] = ['archive', 'masthead']
 export const PRODUCTS = {
   unlock: 'com.feyidesigns.press.unlock',
-  supporter: 'com.feyidesigns.press.supporter',
 } as const
 export type Product = keyof typeof PRODUCTS
 const OURS: string[] = Object.values(PRODUCTS)

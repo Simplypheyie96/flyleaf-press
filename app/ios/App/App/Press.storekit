@@ -28,21 +28,6 @@
       "type": "NonConsumable"
     },
     {
-      "displayPrice": "7.99",
-      "familyShareable": true,
-      "internalID": "B0C4D002",
-      "localizations": [
-        {
-          "description": "The same unlock, paying a little more to keep the app going.",
-          "displayName": "Supporter",
-          "locale": "en_US"
-        }
-      ],
-      "productID": "com.feyidesigns.press.supporter",
-      "referenceName": "supporter",
-      "type": "NonConsumable"
-    },
-    {
       "displayPrice": "0.99",
       "familyShareable": true,
       "internalID": "7000000001",
