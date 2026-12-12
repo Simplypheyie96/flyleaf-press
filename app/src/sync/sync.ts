@@ -173,10 +173,18 @@ async function run(): Promise<SyncResult> {
        device's side of it. This is the line that makes overwriting safe.
        Covers travel once each, by their hash, ahead of the library that
        points at them. */
+    /* The signature is taken HERE, before the export, so an edit made while the
+       export and upload are in flight is not recorded as sent: the next sync
+       sees it as this device's news and sends it. */
+    const sent = await signature()
     const { blob, media } = await exportForCloud()
     await sendMedia(media)
     const written = await push(blob, remote?.rev ?? 0, deviceName())
-    if (written) return settle(written, result)
+    if (written) {
+      const settled = await settle(written, result, sent)
+      if ((await signature()) !== sent) touched() // something changed mid-upload: go again once it settles
+      return settled
+    }
 
     /* Another device wrote in between. Take its whole revision, merge it, and
        try again on top of it: nothing is overwritten, ever. */
@@ -185,8 +193,8 @@ async function run(): Promise<SyncResult> {
   throw new Error(`Another device kept writing at the same moment. ${SERVICE} will try again by itself.`)
 }
 
-async function settle(remote: { rev: number; at: number } | null, result: SyncResult): Promise<SyncResult> {
-  write(MARK_KEY, `${remote?.rev ?? 0}:${remote?.at ?? 0} ${await signature()}`)
+async function settle(remote: { rev: number; at: number } | null, result: SyncResult, sent?: string): Promise<SyncResult> {
+  write(MARK_KEY, `${remote?.rev ?? 0}:${remote?.at ?? 0} ${sent ?? (await signature())}`)
   write(SYNCED_AT_KEY, String(Date.now()))
   /* Whatever was written while signed out has now been up and merged, so it
      is no longer a reason to stop and ask anybody anything. */

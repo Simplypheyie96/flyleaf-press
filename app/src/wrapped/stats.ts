@@ -107,8 +107,8 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
   const longestReview = counted.reduce<{ b: Review; words: number } | undefined>(
     (w, c) => (c.words > 0 && (!w || c.words > w.words) ? c : w), undefined)
 
-  /* A hopeful counts as read when a review of the same book exists at all —
-     the same content match the hopefuls list uses, never an id. */
+  /* A hopeful counts as read by the same rule the hopefuls list uses
+     (readFor): a review of the same book, finished once it was listed. */
   const picked = hopefuls.filter((h) => h.month.startsWith(year))
   const isRead = (h: Hopeful) => all.some((r) => readFor(h, r))
 

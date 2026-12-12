@@ -16,19 +16,42 @@ export const flat = (s: string) => (s ?? '').trim().toLowerCase().replace(/\s+/g
    "Nora Roberts" must still match. */
 const people = (s: string) => flat(s).split(/\s*(?:,|&|;|\band\b)\s*/).filter(Boolean)
 
-/* A review only crosses a hopeful off if it was finished once the book was on
-   a list: from the day it was added or the first of its month, whichever came
-   first. An older review of the same book is a past read, and a reread has to
-   be startable. Undated reviews (old imports) never count. */
+/* A review only crosses a hopeful off if it is about THIS read:
+   - a book in hand: a review written in the app after it was started, whatever
+     finish date it carries (a book started on the 22nd can be logged as
+     finished on the 21st). Reviews with no write time of their own (Goodreads
+     imports are stamped at import) count from the start DAY by finish date.
+     So finishing a book and starting it again puts it back in Reading now;
+   - a book never started: finished from the day it was added or the first of
+     its month, whichever came first.
+   An older review of the same book is a past read, and a reread has to be
+   startable. A review with no finish date never counts by date (the Goodreads
+   import gives an undated read its shelf date, or the import day). */
 const day = (t: number) => {
   const d = new Date(t)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
-export const readFor = (h: Hopeful, r: { title: string; author: string; isbn?: string; finished?: string }) => {
-  if (!r.finished || !sameBook(h, r)) return false
-  // createdAt is a real time on every saved hopeful; demo rows carry an order index
-  const from = h.createdAt > 1e12 ? [`${h.month}-01`, day(h.createdAt)].sort()[0] : `${h.month}-01`
+// createdAt and startedAt are real times on every saved row; demo rows carry an order index
+const real = (t?: number) => t != null && t > 1e12
+type ReviewLike = { title: string; author: string; isbn?: string; finished?: string; createdAt?: number; source?: string }
+export const readFor = (h: Hopeful, r: ReviewLike) => {
+  if (!sameBook(h, r)) return false
+  if (real(h.startedAt)) {
+    if (r.source !== 'goodreads' && real(r.createdAt)) return r.createdAt! >= h.startedAt!
+    return !!r.finished && r.finished >= day(h.startedAt!)
+  }
+  if (!r.finished) return false
+  const from = real(h.createdAt) ? [`${h.month}-01`, day(h.createdAt)].sort()[0] : `${h.month}-01`
   return r.finished >= from
+}
+
+/** Every review whose title flattens onto this one, read through the title
+    index so no other row's body or cover is loaded. */
+export async function reviewsTitled(title: string) {
+  const want = flat(title)
+  const keys = (await db.reviews.orderBy('title').keys()) as string[]
+  const hits = [...new Set(keys.filter((t) => flat(t) === want))]
+  return hits.length ? db.reviews.where('title').anyOf(hits).toArray() : []
 }
 
 /** Same book: same title, and the same ISBN or at least one shared name. */
@@ -51,7 +74,7 @@ export const sameBook = (
    body and cover data URL to read two fields off each row. Returns hopeful id →
    review id. */
 export function useReviewed(rows: Hopeful[] | undefined) {
-  const stamp = (rows ?? []).map((h) => `${h.id}:${h.month}:${flat(h.title)}|${flat(h.author)}`).join('~')
+  const stamp = (rows ?? []).map((h) => `${h.id}:${h.month}:${h.createdAt}:${h.startedAt ?? ''}:${h.isbn ?? ''}:${flat(h.title)}|${flat(h.author)}`).join('~')
   return useLiveQuery(async () => {
     const found = new Map<number, number>()
     const want = rows ?? []

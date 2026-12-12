@@ -191,6 +191,23 @@ export interface MergeResult {
   removed: number
 }
 
+/* A newer copy is the whole row, but JSON drops a field that was cleared (set
+   to undefined) on the way, so a clear arrives as an ABSENT field. Only fields
+   the app lets a reader clear on purpose travel as clears: Stop reading on a
+   hopeful; series, series number, start date, pages, tags and the hand (back to
+   Kalam) in the review editor. Anything else that is merely missing from the
+   newer copy (a cover whose download failed on that device, an ISBN or the
+   catalogue's cover list) is kept here, as it always was. Dexie deletes a key
+   updated to undefined. */
+const REVIEW_CLEARS = ['series', 'seriesNo', 'started', 'pages', 'tags', 'hand']
+const HOPEFUL_CLEARS = ['startedAt']
+
+function replacing<T extends object>(existing: T, incoming: object, clears: string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...incoming }
+  for (const k of clears) if (k in existing && !(k in out)) out[k] = undefined
+  return out
+}
+
 /**
  * Fold another library into this one. It cannot lose work: a row is only ever
  * replaced by a copy of ITSELF that was written later, and never by less than
@@ -204,6 +221,7 @@ export interface MergeResult {
 export async function mergeLibrary(
   text: string,
   how: { media?: (hash: string) => Promise<Blob> } = {},
+  again = false,
 ): Promise<MergeResult> {
   let data: LibraryFile
   try {
@@ -215,21 +233,21 @@ export async function mergeLibrary(
     throw new Error('That file isn’t a Flyleaf Press or Bookprint library.')
   }
 
-  const [mine, myGraves] = await Promise.all([db.reviews.toArray(), db.graves.toArray()])
-  const here = new Map(mine.map((r) => [fingerprint(r), r]))
-
   /* Both sides' headstones, latest wins — so a review deleted on the phone and
      then deliberately written again on the laptop survives, because the second
      writing is newer than the burial. */
-  const graves = new Map<string, number>()
-  for (const g of [...myGraves, ...(data.graves ?? [])]) {
-    graves.set(g.key, Math.max(graves.get(g.key) ?? 0, g.at))
+  const headstones = (mineGraves: Grave[]) => {
+    const graves = new Map<string, number>()
+    for (const g of [...mineGraves, ...(data.graves ?? [])]) {
+      graves.set(g.key, Math.max(graves.get(g.key) ?? 0, g.at))
+    }
+    return graves
   }
 
-  const result: MergeResult = { added: 0, updated: 0, removed: 0 }
-
-  /* Images by reference come down only for rows that are actually written
-     here, and each image once. */
+  /* PHASE 1, network: images by reference come down first, each once, and only
+     for rows this device looks set to write. Nothing is written yet, so a reader
+     editing or deleting while covers download is not overwritten: phase 2 looks
+     at the rows again once the covers are in. */
   const fetched = new Map<string, Promise<string>>()
   const inflate = <T extends Review | Hopeful>(row: T) =>
     images(row, async (s) => {
@@ -239,76 +257,139 @@ export async function mergeLibrary(
       if (!fetched.has(hash)) fetched.set(hash, how.media(hash).then(dataUrl))
       return fetched.get(hash)!
     })
-
-  /* Numbering stays local. `no` is the Nº printed on the colophon, and cards
-     have already been shared carrying it — renumbering the shelf to agree with
-     another device would rewrite a number somebody has handed out. So an
-     arriving review takes the next free number HERE, and the two devices can
-     hold the same book under different numbers. That is a visible divergence
-     and it is the smaller one. */
-  let nextNo = mine.reduce((m, r) => Math.max(m, r.no ?? 0), 0)
-
-  for (const raw of data.reviews) {
-    if (!raw?.title || !raw.finished || typeof raw.rating !== 'number') continue
-    const key = fingerprint(raw)
-    const stamp = stampOf(raw)
-    const buried = graves.get(key)
-    if (buried !== undefined && buried >= stamp) continue
-
-    const existing = here.get(key)
-    if (!existing) {
-      const { id: _drop, ...rest } = await inflate(raw)
-      await db.reviews.add({ ...rest, no: ++nextNo } as Review)
-      result.added++
-      continue
+  const ready = new Map<object, Review | Hopeful>()
+  {
+    const [mine, myHopefuls, myGraves] = await Promise.all([db.reviews.toArray(), db.hopefuls.toArray(), db.graves.toArray()])
+    const graves = headstones(myGraves)
+    const stamps = new Map<string, number>()
+    for (const r of mine) stamps.set(fingerprint(r), stampOf(r))
+    for (const h of myHopefuls) stamps.set(hopefulPrint(h), stampOf(h))
+    const wanted = (key: string, raw: Review | Hopeful) => {
+      const stamp = stampOf(raw)
+      const buried = graves.get(key)
+      if (buried !== undefined && buried >= stamp) return false
+      const have = stamps.get(key)
+      return have === undefined || stamp > have
     }
-    if (stamp > stampOf(existing)) {
-      const { id: _drop, no: _keepNo, ...rest } = await inflate(raw)
-      await db.reviews.update(existing.id as number, rest as Partial<Review>)
+    for (const raw of data.reviews) {
+      if (!raw?.title || !raw.finished || typeof raw.rating !== 'number') continue
+      if (wanted(fingerprint(raw), raw)) ready.set(raw, await inflate(raw))
+    }
+    for (const raw of data.hopefuls ?? []) {
+      if (!raw?.title || !raw.month) continue
+      if (wanted(hopefulPrint(raw), raw)) ready.set(raw, await inflate(raw))
+    }
+  }
+  /* A row phase 1 did not prepare is only needed now if this device changed
+     under it meanwhile. Use it as it came if it carries no image by reference;
+     otherwise skip it here and run the merge once more straight after, when
+     phase 1 will fetch its cover — never write a `media:` ref into a cover. */
+  let skipped = 0
+  const prepared = <T extends Review | Hopeful>(raw: T): T | undefined => {
+    const got = ready.get(raw)
+    if (got) return got as T
+    const refs = (raw.cover?.startsWith(REF) ? 1 : 0) + ((raw as Review).plates ?? []).filter((p) => p.image?.startsWith(REF)).length
+    if (!refs) return raw
+    skipped++
+    return undefined
+  }
+
+  const result: MergeResult = { added: 0, updated: 0, removed: 0 }
+
+  /* PHASE 2, one transaction: every decision is made against the rows as they
+     are now, and nothing else can write in between. */
+  await db.transaction('rw', [db.reviews, db.hopefuls, db.graves], async () => {
+    const [mine, myGraves] = await Promise.all([db.reviews.toArray(), db.graves.toArray()])
+    const here = new Map(mine.map((r) => [fingerprint(r), r]))
+    const graves = headstones(myGraves)
+
+    /* Numbering stays local. `no` is the Nº printed on the colophon, and cards
+       have already been shared carrying it — renumbering the shelf to agree with
+       another device would rewrite a number somebody has handed out. So an
+       arriving review takes the next free number HERE, and the two devices can
+       hold the same book under different numbers. That is a visible divergence
+       and it is the smaller one. */
+    let nextNo = mine.reduce((m, r) => Math.max(m, r.no ?? 0), 0)
+
+    for (const raw of data.reviews) {
+      if (!raw?.title || !raw.finished || typeof raw.rating !== 'number') continue
+      const key = fingerprint(raw)
+      const stamp = stampOf(raw)
+      const buried = graves.get(key)
+      if (buried !== undefined && buried >= stamp) continue
+
+      const existing = here.get(key)
+      if (existing && stamp <= stampOf(existing)) continue
+      const full = prepared(raw)
+      if (!full) continue
+      if (!existing) {
+        const { id: _drop, ...rest } = full
+        const row = { ...rest, no: ++nextNo } as Review
+        row.id = (await db.reviews.add(row)) as number
+        here.set(key, row) // a second copy in the same file is then an update, not a duplicate
+        result.added++
+        continue
+      }
+      const { id: _drop, no: _keepNo, ...rest } = full
+      const row = replacing(existing, rest, REVIEW_CLEARS) as Partial<Review>
+      await db.reviews.update(existing.id as number, row)
+      here.set(key, { ...existing, ...row } as Review)
       result.updated++
     }
-  }
 
-  /* Deletions made elsewhere, applied here. Only for rows this device has not
-     touched since — an edit that postdates the burial means it was written
-     again on purpose. */
-  for (const [key, at] of graves) {
-    const row = here.get(key)
-    if (row && stampOf(row) <= at) {
-      await db.reviews.delete(row.id as number)
-      result.removed++
+    /* Deletions made elsewhere, applied here. Only for rows this device has not
+       touched since — an edit that postdates the burial means it was written
+       again on purpose. `here` holds each row as this merge left it. */
+    for (const [key, at] of graves) {
+      const row = here.get(key)
+      if (row?.id != null && stampOf(row) <= at) {
+        await db.reviews.delete(row.id)
+        result.removed++
+      }
     }
-  }
 
-  /* Hopefuls, by the same rules: a row is only replaced by a later copy of
-     itself, and only a later headstone removes one. */
-  const myHopefuls = await db.hopefuls.toArray()
-  const hopefulsHere = new Map(myHopefuls.map((h) => [hopefulPrint(h), h]))
-  for (const raw of data.hopefuls ?? []) {
-    if (!raw?.title || !raw.month) continue
-    const key = hopefulPrint(raw)
-    const stamp = stampOf(raw)
-    const buried = graves.get(key)
-    if (buried !== undefined && buried >= stamp) continue
-    const existing = hopefulsHere.get(key)
-    if (!existing) {
-      const { id: _drop, ...rest } = await inflate(raw)
-      await db.hopefuls.add(rest as Hopeful)
-      hopefulsHere.set(key, rest as Hopeful)
-    } else if (stamp > stampOf(existing)) {
-      const { id: _drop, ...rest } = await inflate(raw)
-      await db.hopefuls.update(existing.id as number, rest)
+    /* Hopefuls, by the same rules: a row is only replaced by a later copy of
+       itself, and only a later headstone removes one. */
+    const myHopefuls = await db.hopefuls.toArray()
+    const hopefulsHere = new Map(myHopefuls.map((h) => [hopefulPrint(h), h]))
+    for (const raw of data.hopefuls ?? []) {
+      if (!raw?.title || !raw.month) continue
+      const key = hopefulPrint(raw)
+      const stamp = stampOf(raw)
+      const buried = graves.get(key)
+      if (buried !== undefined && buried >= stamp) continue
+      const existing = hopefulsHere.get(key)
+      if (existing && stamp <= stampOf(existing)) continue
+      const full = prepared(raw)
+      if (!full) continue
+      const { id: _drop, ...rest } = full
+      if (!existing) {
+        const row = rest as Hopeful
+        row.id = (await db.hopefuls.add(row)) as number
+        hopefulsHere.set(key, row)
+      } else {
+        const row = replacing(existing, rest, HOPEFUL_CLEARS) as Partial<Hopeful>
+        await db.hopefuls.update(existing.id as number, row)
+        hopefulsHere.set(key, { ...existing, ...row } as Hopeful)
+      }
     }
-  }
-  for (const [key, at] of graves) {
-    const row = hopefulsHere.get(key)
-    if (row?.id != null && stampOf(row) <= at) await db.hopefuls.delete(row.id)
-  }
+    for (const [key, at] of graves) {
+      const row = hopefulsHere.get(key)
+      if (row?.id != null && stampOf(row) <= at) await db.hopefuls.delete(row.id)
+    }
 
-  /* Headstones travel on, so a third device still holding the review learns
-     about the deletion too. */
-  if (graves.size) {
-    await db.graves.bulkPut([...graves].map(([key, at]) => ({ key, at })))
+    /* Headstones travel on, so a third device still holding the review learns
+       about the deletion too. */
+    if (graves.size) {
+      await db.graves.bulkPut([...graves].map(([key, at]) => ({ key, at })))
+    }
+  })
+
+  if (skipped && !again) {
+    const more = await mergeLibrary(text, how, true)
+    result.added += more.added
+    result.updated += more.updated
+    result.removed += more.removed
   }
 
   /* The name and face come across ONLY onto a device that has none of its

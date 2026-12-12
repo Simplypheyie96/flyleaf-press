@@ -8,7 +8,7 @@
 
 import 'fake-indexeddb/auto'
 import { SETTINGS_DEFAULTS, db } from '../src/db'
-import { NOT_ROWS, SYNCED, deleteEverything, exportForCloud, exportLibrary, mergeLibrary } from '../src/sync/backup'
+import { NOT_ROWS, SYNCED, deleteEverything, dropHopeful, exportForCloud, exportLibrary, fingerprint, hopefulPrint, mergeLibrary } from '../src/sync/backup'
 import type { Hopeful, Review } from '../src/types'
 
 type Synced = (typeof SYNCED)[number]
@@ -26,7 +26,7 @@ const FIXTURES: Record<Synced, () => Record<string, unknown>> = {
   }),
   hopefuls: (): Hopeful => ({
     month: '2026-10', title: 'Circe', author: 'Madeline Miller', series: 'S', isbn: '9780316556347',
-    cover: 'data:image/png;base64,AAAA', covers: ['https://x/c.jpg'], pages: 393, createdAt: 1000, editedAt: 2000,
+    cover: 'data:image/png;base64,AAAA', covers: ['https://x/c.jpg'], pages: 393, startedAt: 1500, createdAt: 1000, editedAt: 2000,
   }),
 }
 
@@ -90,6 +90,97 @@ await mergeLibrary(edited)
 if ((await db.reviews.toArray())[0]?.body !== 'edited') fail('An edited review did not reach the other device.')
 if ((await db.hopefuls.toArray())[0]?.cover !== 'data:edited') fail('An edited hopeful did not reach the other device.')
 
+/* 4b. A cleared field is an edit too. JSON drops an undefined key on the way,
+   so the newer copy arrives WITHOUT the field: Stop reading (startedAt), a
+   removed start date or series must clear on the other device, not survive
+   from its older copy. Clears through Dexie the way the app does. The review's
+   local number must stay. */
+await wipe()
+await mergeLibrary(phone)
+await db.hopefuls.toCollection().modify((h: Hopeful) => { delete h.startedAt; h.editedAt = 9000 })
+await db.reviews.toCollection().modify((r: Review) => { delete r.started; delete r.series; r.editedAt = 9000 })
+const cleared = await asText()
+await wipe()
+await mergeLibrary(phone)
+const noBefore = (await db.reviews.toArray())[0]?.no
+await mergeLibrary(cleared)
+{
+  const h = (await db.hopefuls.toArray())[0]
+  const r = (await db.reviews.toArray())[0]
+  if (h?.startedAt !== undefined) fail('Stop reading on one device left the book in Reading now on the other.')
+  if (r?.started !== undefined || r?.series !== undefined) fail('A field cleared on a review came back from the other device.')
+  if (r?.no !== noBefore || r?.no == null) fail('Merging a newer review changed or dropped its local number.')
+  if (h?.title !== 'Circe' || r?.title !== 'Piranesi') fail('Clearing a field took the rest of the row with it.')
+}
+
+/* 4c. Deleted, then written again: the other device still holds the old copy.
+   The newer copy beats the headstone, so it must arrive — and must not be
+   deleted by the same merge that brought it (the headstone pass once read
+   the row as it was before the update). Both tables. */
+await wipe()
+await mergeLibrary(phone)
+const rewritten = JSON.parse(phone) as { reviews: Review[]; hopefuls: Hopeful[]; graves: { key: string; at: number }[] }
+rewritten.reviews = rewritten.reviews.map((r) => ({ ...r, body: 'written again', editedAt: 9000 }))
+rewritten.hopefuls = rewritten.hopefuls.map((h) => ({ ...h, startedAt: 8500, editedAt: 9000 }))
+{
+  const [r] = await db.reviews.toArray()
+  const [h] = await db.hopefuls.toArray()
+  rewritten.graves = [{ key: fingerprint(r), at: 5000 }, { key: hopefulPrint(h), at: 5000 }]
+}
+const back = await mergeLibrary(JSON.stringify(rewritten))
+{
+  const rs = await db.reviews.toArray()
+  const hs = await db.hopefuls.toArray()
+  if (rs.length !== 1 || rs[0].body !== 'written again') fail(`A review deleted and written again was lost on the other device (${rs.length} rows, removed ${back.removed}).`)
+  if (hs.length !== 1 || hs[0].startedAt !== 8500) fail(`A hopeful removed and added again was lost on the other device (${hs.length} rows).`)
+}
+
+/* 4d. The same row twice in one file (a device that already held a duplicate)
+   lands once, and the newer of the two wins. */
+await wipe()
+{
+  const twice = JSON.parse(phone) as { reviews: Review[]; hopefuls: Hopeful[] }
+  twice.reviews = [twice.reviews[0], { ...twice.reviews[0], body: 'later', editedAt: 9000 }]
+  twice.hopefuls = [twice.hopefuls[0], { ...twice.hopefuls[0], pages: 999, editedAt: 9000 }]
+  await mergeLibrary(JSON.stringify(twice))
+  const rs = await db.reviews.toArray()
+  const hs = await db.hopefuls.toArray()
+  if (rs.length !== 1 || rs[0].body !== 'later') fail(`A review listed twice in one file landed as ${rs.length} rows, or the older copy won.`)
+  if (hs.length !== 1 || hs[0].pages !== 999) fail(`A hopeful listed twice in one file landed as ${hs.length} rows, or the older copy won.`)
+}
+
+/* 4e. A newer copy from an old or hand-made file that lacks a required field
+   (body, formats, plates) clears optional fields it no longer carries, but never
+   leaves a review with no body or no formats. */
+await wipe()
+await mergeLibrary(phone)
+{
+  const thin = JSON.parse(phone) as { reviews: Record<string, unknown>[] }
+  const { body: _b, formats: _f, plates: _p, series: _s, ...rest } = thin.reviews[0]
+  thin.reviews = [{ ...rest, editedAt: 9000 }]
+  await mergeLibrary(JSON.stringify(thin))
+  const [r] = await db.reviews.toArray()
+  if (!r?.body || !Array.isArray(r.formats) || !Array.isArray(r.plates)) fail('A newer copy missing required fields left a review with no body, formats or plates.')
+  if (r?.series !== undefined) fail('A newer copy that dropped an optional field (series) did not clear it.')
+}
+
+/* 4f. A newer copy that merely lacks a cover (its download failed on that
+   device) keeps this device's cover and cover list: only fields the app lets a
+   reader clear on purpose travel as clears. Both tables. */
+await wipe()
+await mergeLibrary(phone)
+{
+  const bare = JSON.parse(phone) as { reviews: Record<string, unknown>[]; hopefuls: Record<string, unknown>[] }
+  bare.reviews = bare.reviews.map(({ cover: _c, covers: _l, isbn: _i, ...r }) => ({ ...r, editedAt: 9000 }))
+  bare.hopefuls = bare.hopefuls.map(({ cover: _c, covers: _l, isbn: _i, ...h }) => ({ ...h, editedAt: 9000 }))
+  await mergeLibrary(JSON.stringify(bare))
+  const [r] = await db.reviews.toArray()
+  const [h] = await db.hopefuls.toArray()
+  if (!r?.cover || !r.covers?.length || !r.isbn) fail('A newer review copy with no cover wiped the cover, cover list or ISBN here.')
+  if (!h?.cover || !h.covers?.length || !h.isbn) fail('A newer hopeful copy with no cover wiped the cover, cover list or ISBN here.')
+  if (r?.editedAt !== 9000) fail('The newer review copy did not win.')
+}
+
 /* 5. A deletion reaches the other device, and a stale copy cannot undo it.
    Goes through deleteEverything — the path Delete everything takes — so a synced
    table it forgets fails here, and so does a preference it leaves behind. */
@@ -132,6 +223,58 @@ for (const name of SYNCED) {
   const want = FIXTURES[name]() as Review & Hopeful
   if (row?.cover !== want.cover) fail(`A "${name}" cover did not come back whole through the account.`)
   if (name === 'reviews' && row?.plates?.[0]?.image !== want.plates[0].image) fail('A plate image did not come back whole through the account.')
+}
+
+/* 7. Covers download before anything is written. A reader who edits or deletes
+   while they come down keeps that edit and that deletion: the merge must look
+   at the rows as they are once the covers are in, not as they were when it
+   started. */
+await wipe()
+for (const name of SYNCED) await db.table(name).add({ ...FIXTURES[name](), body: 'from the other device', editedAt: 9000 })
+const later = await exportForCloud()
+const laterDoc = await later.blob.text()
+await wipe()
+for (const name of SYNCED) await db.table(name).add(FIXTURES[name]())
+let interrupted = false
+await mergeLibrary(laterDoc, {
+  media: async (hash) => {
+    if (!interrupted) {
+      interrupted = true
+      await db.reviews.toCollection().modify({ body: 'edited here meanwhile', editedAt: Date.now() })
+      await dropHopeful((await db.hopefuls.toArray())[0])
+    }
+    return later.media.get(hash)!
+  },
+})
+if ((await db.reviews.toArray())[0]?.body !== 'edited here meanwhile') fail('An edit made while covers were downloading was overwritten by the merge.')
+if ((await db.hopefuls.count()) !== 0) fail('A hopeful removed while covers were downloading came back.')
+
+/* 8. A row this device held a newer copy of when the merge started, but lost
+   while covers came down (removed without a headstone), is fetched and
+   written in the same sync — not skipped until the other device writes again. */
+await wipe()
+{
+  const other = FIXTURES.reviews() as Review
+  await db.reviews.add({ ...other, title: 'Second Book', editedAt: 9000 })
+  await db.reviews.add({ ...other, editedAt: 9000 })
+  const remote = await exportForCloud()
+  const remoteDoc = await remote.blob.text()
+  await wipe()
+  await db.reviews.add({ ...other, body: 'newer here', editedAt: 10000 })
+  let once = false
+  await mergeLibrary(remoteDoc, {
+    media: async (hash) => {
+      if (!once) {
+        once = true
+        await db.reviews.where('title').equals('Piranesi').delete()
+      }
+      return remote.media.get(hash)!
+    },
+  })
+  const rows = await db.reviews.toArray()
+  const piranesi = rows.find((r) => r.title === 'Piranesi')
+  if (!piranesi) fail('A row lost locally while covers came down was skipped instead of fetched in the same sync.')
+  else if (piranesi.cover !== other.cover) fail('A row fetched on the second pass came back without its cover.')
 }
 
 if (failures.length) {

@@ -1558,7 +1558,7 @@ button.cover-tile{ padding:0; border:0; background:none; font:inherit; text-alig
 .hero-read-day{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
 .hero-read-t{ margin-top:6px; font-family:var(--serif); font-weight:600; font-size:19px; line-height:1.2; }
 .hero-read-a{ margin-top:4px; font-size:13px; opacity:.75; }
-.hero-read-txt{ min-width:0; padding-right:22px; display:flex; flex-direction:column; align-items:flex-start; }
+.hero-read-txt{ min-width:0; padding-right:26px; display:flex; flex-direction:column; align-items:flex-start; }
 .hero-read-go{ margin-top:auto; padding-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
 .hero-read-go .btn{ height:36px; padding:0 18px; }
 .hero-pills{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;

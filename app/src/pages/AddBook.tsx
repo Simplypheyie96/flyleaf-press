@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { searchBooks, isIsbn, coverToDataUrl, type SearchResult, type Candidate } from '../catalog'
 import { db } from '../db'
 import { currentMonthKey } from '../format'
+import { readFor, reviewsTitled, sameBook } from '../hopefuls'
 
 /* how long to sit still before asking three catalogues anything. Long enough
    that ordinary typing doesn't fire a request per keystroke, short enough that
@@ -51,12 +52,46 @@ export function AddBook() {
     return () => clearTimeout(t)
   }, [q])
 
+  const picking = useRef(false)
   const pick = async (c: Candidate) => {
     if (!reading) return nav('/write', { state: { candidate: c } })
-    const cover = c.covers[0] ? await coverToDataUrl(c.covers[0]) : undefined
+    /* one pick at a time: a second tap while the cover loads would pass the
+       twin checks too and add the book twice */
+    if (picking.current) return
+    picking.current = true
+    try {
+      await startReading(c)
+    } finally {
+      picking.current = false
+    }
+  }
+  const startReading = async (c: Candidate) => {
     const now = Date.now()
+    const month = currentMonthKey()
+    const reviews = await reviewsTitled(c.title)
+    /* Already in hand and not yet reviewed, from any month: it is already under
+       Reading now, so there is nothing to add and its day count stays. */
+    const inHand = await db.hopefuls.filter((h) => !!h.startedAt && sameBook(h, c)).toArray()
+    if (inHand.some((h) => !reviews.some((r) => readFor(h, r)))) return nav('/')
+    /* On this month's list: start that row instead of adding a twin. A twin
+       shares its headstone, so removing one would later delete the other on
+       every device, and another device would fold the pair into one. A row
+       read since it was last started is a new read from now. */
+    const onList = async () => (await db.hopefuls.where('month').equals(month).toArray()).find((h) => sameBook(h, c))
+    const twin = await onList()
+    if (twin) {
+      await db.hopefuls.update(twin.id!, { startedAt: now, editedAt: now })
+      return nav('/')
+    }
+    const cover = c.covers[0] ? await coverToDataUrl(c.covers[0]) : undefined
+    /* a sync can land while the cover downloads: look once more before adding */
+    const late = await onList()
+    if (late) {
+      await db.hopefuls.update(late.id!, { startedAt: now, editedAt: now })
+      return nav('/')
+    }
     await db.hopefuls.add({
-      month: currentMonthKey(), title: c.title, author: c.author, series: c.series, isbn: c.isbn,
+      month, title: c.title, author: c.author, series: c.series, isbn: c.isbn,
       cover, covers: c.covers, pages: c.pages, startedAt: now, createdAt: now,
     })
     nav('/')

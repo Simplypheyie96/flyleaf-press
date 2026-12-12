@@ -114,7 +114,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
               names={STYLE_NAMES}
               grounds={STYLE_GROUNDS}
               value={rec.style}
-              onChange={(style: StyleId) => db.reviews.update(rec.id!, { style })}
+              onChange={(style: StyleId) => db.reviews.update(rec.id!, { style, editedAt: Date.now() })}
               free={unlocked ? undefined : styleFree}
             />
           }
