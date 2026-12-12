@@ -154,7 +154,7 @@ eq(yearStats('2026', [], [], new Date('2026-01-01T12:00:00')).days, 1, 'Days so 
     r({ finished: `2026-${m}-12`, started: `2026-${m}-0${1 + (k % 9)}`, pages: 200 + k * 30, rating: 1 + (k % 5), formats: k % 3 ? ['Ebook'] : ['Physical', 'Audiobook'], author: k % 4 ? `A${k}` : 'Same Author', tags: ['x'] }),
     r({ finished: `2026-${m}-20`, body: k % 2 ? `Gorgeous, lyrical, luminous. I cried, grief and heartbreak. ${NEUTRAL}` : 'Short.', createdAt: new Date(2026, k, 20, 22).getTime() }),
   ])
-  const hop = [{ month: '2026-03', title: rows[0].title, author: rows[0].author, createdAt: 1 }, { month: '2026-04', title: 'Unread', author: 'Nobody', createdAt: 1 }]
+  const hop = [{ month: '2026-01', title: rows[0].title, author: rows[0].author, createdAt: 1 }, { month: '2026-04', title: 'Unread', author: 'Nobody', createdAt: 1 }]
   const s = yearStats('2026', rows, hop as never)
   const refs = leavesFor(s)
   const ORDER = ['open', 'pages', 'best', 'rhythm', 'awards', 'award', 'writer', 'people', 'hopes', 'close']
