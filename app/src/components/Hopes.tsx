@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { CoverModal } from './CoverModal'
+import { Confirm } from './Confirm'
 import { dropHopeful, moveHopefuls } from '../sync/backup'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
@@ -91,14 +92,15 @@ export function BookDrawer({ h, sub, acts, onClose }: { h: Hopeful; sub?: string
 export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
   const nav = useNavigate()
   const [id, setId] = useState(books[0].id)
+  const [asking, setAsking] = useState<Hopeful | null>(null)
   const h = books.find((b) => b.id === id) ?? books[0]
   return (
     <>
       <div className="hero-read">
-        <button type="button" className="hero-read-x" aria-label="Stop reading" title="Stop reading"
-          onClick={() => db.hopefuls.update(h.id!, { startedAt: undefined, editedAt: Date.now() })}>
-          {/* Remix close-line */}
-          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z" /></svg>
+        <button type="button" className="hero-read-x" aria-label="Remove from Reading now" title="Remove from Reading now"
+          onClick={() => setAsking(h)}>
+          {/* Remix delete-bin-line */}
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 6H22V8H20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V8H2V6H7V3C7 2.44772 7.44772 2 8 2H16C16.5523 2 17 2.44772 17 3V6ZM18 8H6V20H18V8ZM9 11H11V17H9V11ZM13 11H15V17H13V11ZM9 4V6H15V4H9Z" /></svg>
         </button>
         {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
         <div className="hero-read-txt">
@@ -111,6 +113,18 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           </div>
         </div>
       </div>
+      {asking && (
+        <Confirm
+          title={`Remove ${asking.title} from Reading now?`}
+          body={`It stays on your ${monthName(asking.month)} hopefuls list.`}
+          action="Remove"
+          onConfirm={() => {
+            db.hopefuls.update(asking.id!, { startedAt: undefined, editedAt: Date.now() })
+            setAsking(null)
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
       {books.length > 1 && (
         <div className="hero-pills" role="radiogroup" aria-label="Books in hand">
           {books.map((b) => (
