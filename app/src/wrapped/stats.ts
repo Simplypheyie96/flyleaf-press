@@ -77,7 +77,7 @@ function daysOf(year: string, today: Date): number {
 }
 
 export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], today = new Date()): YearStats {
-  const books = all.filter((r) => r.finished.startsWith(year)).sort((a, b) => a.finished.localeCompare(b.finished))
+  const books = all.filter((r) => !r.dnf && r.finished.startsWith(year)).sort((a, b) => a.finished.localeCompare(b.finished))
   const paged = books.filter((b) => b.pages)
   const byPages = [...paged].sort((a, b) => b.pages! - a.pages!)
   const rated = books.filter((b) => b.rating > 0)

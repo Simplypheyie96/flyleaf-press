@@ -45,8 +45,8 @@ export function Home({ settings }: { settings: Settings }) {
 
   const nowKey = currentMonthKey()
   const year = new Date().getFullYear()
-  const thisMonth = reviews.filter((r) => monthKey(r.finished) === nowKey)
-  const thisYear = reviews.filter((r) => r.finished.startsWith(String(year)))
+  const thisMonth = reviews.filter((r) => !r.dnf && monthKey(r.finished) === nowKey)
+  const thisYear = reviews.filter((r) => !r.dnf && r.finished.startsWith(String(year)))
   const avg = reviews.length
     ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 4) / 4
     : 0

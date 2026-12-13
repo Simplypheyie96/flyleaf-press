@@ -69,6 +69,7 @@ export function Write() {
   const [started, setStarted] = useState('')
   const [finished, setFinished] = useState(todayIso())
   const [formats, setFormats] = useState<FormatName[]>([])
+  const [dnf, setDnf] = useState(false)
   /* 0 is "not yet rated". A form that starts at 3.5 invents an opinion and
      then prints it on the card as though it were yours. */
   const [rating, setRating] = useState(0)
@@ -185,7 +186,7 @@ export function Write() {
       setPages(r.pages ? String(r.pages) : '')
       setTags(r.tags ?? [])
       setStarted(r.started ?? ''); setFinished(r.finished)
-      setFormats(r.formats); setRating(r.rating)
+      setFormats(r.formats); setRating(r.rating); setDnf(!!r.dnf)
       setBody(r.body); setStyle(r.style); setHand(liveHand(r.hand)); setPlates(r.plates)
       if (r.cover) { setUploadedCover(r.cover); setCoverIdx('upload') }
       const kept = r.covers ?? []
@@ -250,6 +251,7 @@ export function Write() {
         covers: covers.length ? covers : undefined,
         isbn: existing?.isbn ?? candidate?.isbn,
         pages: Number(pages) > 0 ? Number(pages) : undefined,
+        dnf: dnf || undefined,
         tags: tags.length ? tags : undefined,
         body: body.trim(),
         plates: plates.map((p) => ({ ...p, caption: p.caption.trim() })),
@@ -384,7 +386,13 @@ export function Write() {
           <h2 className="ui-lbl form-sec-h">The reading</h2>
           <div className="date-row">
             <DateField id="w-started" label="Date started" value={started} onChange={setStarted} />
-            <DateField id="w-finished" label="Date finished" value={finished} onChange={setFinished} />
+            <DateField id="w-finished" label={dnf ? 'Date stopped' : 'Date finished'} value={finished} onChange={setFinished} />
+          </div>
+          <div className="field">
+            <div className="fmt-pick">
+              <button type="button" aria-pressed={dnf} onClick={() => setDnf(!dnf)}>Didn't finish</button>
+            </div>
+            {dnf && <p className="field-hint">The review stays. The book is left out of your year and Wrapped.</p>}
           </div>
           <div className="field">
             <span className="ui-lbl">Rating</span>

@@ -185,6 +185,12 @@ export interface Review {
    */
   pages?: number
   /**
+   * Didn't finish: the review stands, but the book is not counted as read —
+   * left out of the year's totals, the month collages and Wrapped. `finished`
+   * is then the day the reader stopped. Absent means finished.
+   */
+  dnf?: boolean
+  /**
    * What the book is about, in the catalogues' own words — filled from Open
    * Library's subjects, Apple's genres and Google's categories at the moment
    * the book is added, canonicalised by `src/tags.ts`, and editable like the

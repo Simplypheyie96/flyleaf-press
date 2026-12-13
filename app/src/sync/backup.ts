@@ -199,7 +199,7 @@ export interface MergeResult {
    newer copy (a cover whose download failed on that device, an ISBN or the
    catalogue's cover list) is kept here, as it always was. Dexie deletes a key
    updated to undefined. */
-const REVIEW_CLEARS = ['series', 'seriesNo', 'started', 'pages', 'tags', 'hand']
+const REVIEW_CLEARS = ['series', 'seriesNo', 'started', 'pages', 'tags', 'hand', 'dnf']
 const HOPEFUL_CLEARS = ['startedAt']
 
 function replacing<T extends object>(existing: T, incoming: object, clears: string[]): Record<string, unknown> {

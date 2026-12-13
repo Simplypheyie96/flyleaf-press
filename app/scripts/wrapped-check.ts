@@ -72,6 +72,10 @@ eq(leavesFor(yearStats('2026', [r({ finished: '2025-12-31' })], [])).length, 0, 
 }
 
 /* ── Days: leap years, and a year still running ── */
+{
+  const dnf = yearStats('2026', [r({ pages: 300 }), r({ pages: 250, dnf: true })], [])
+  eq(dnf.books.length, 1, "A didn't-finish review is left out of the year's books")
+}
 eq(yearStats('2028', [], [], new Date('2029-01-05T12:00:00')).days, 366, 'Days in leap year 2028')
 eq(yearStats('2026', [], [], new Date('2026-03-01T12:00:00')).days, 60, 'Days so far on 1 Mar 2026')
 eq(yearStats('2026', [], [], new Date('2026-01-01T12:00:00')).days, 1, 'Days so far on 1 Jan')

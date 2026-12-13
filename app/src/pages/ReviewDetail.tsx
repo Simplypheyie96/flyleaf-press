@@ -82,7 +82,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
         <header className="app-head">
           <div className="head-id">
             <h1>{rec.title}</h1>
-            <span className="ui-lbl">{rec.author} · Review Nº {rec.no}</span>
+            <span className="ui-lbl">{rec.author} · Review Nº {rec.no}{rec.dnf ? ' · Didn\'t finish' : ''}</span>
           </div>
           <span>
             <Link to="/shelf" style={{ color: 'inherit', textDecoration: 'none' }}>← Shelf</Link>

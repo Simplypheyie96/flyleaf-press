@@ -72,11 +72,12 @@ export function Months() {
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
   if (!reviews) return null
 
-  const months = group(reviews, monthKey, monthName)
+  const read = reviews.filter((r) => !r.dnf)
+  const months = group(read, monthKey, monthName)
   /* A year is only worth offering once it holds more than one month —
      otherwise January's collage and 2026's collage are the same set of books
      under two names, and the page reads as though it is padding itself. */
-  const years = group(reviews, yearKey, (k) => k)
+  const years = group(read, yearKey, (k) => k)
     .filter((y) => months.filter((m) => m.key.startsWith(y.key)).length > 1)
   const tabbed = years.length > 0
   /* The Years button leaves when the last qualifying year does; the tab must too. */

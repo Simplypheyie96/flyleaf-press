@@ -42,7 +42,7 @@ export function MonthDetail({ settings }: { settings: Settings }) {
   const unlocked = useUnlocked()
 
   const books = useLiveQuery(
-    () => db.reviews.orderBy('finished').toArray((all) => all.filter((r) => keyOf(r.finished) === key)),
+    () => db.reviews.orderBy('finished').toArray((all) => all.filter((r) => !r.dnf && keyOf(r.finished) === key)),
     [key, isYear]
   )
 
