@@ -10,6 +10,9 @@ import { escapeHtml, fmtRating, paragraphs, prettyDate } from '../format'
 import { handVars } from '../fonts'
 import { ART, BRAND, MRZ_BRAND, cancel, mark, patch, pclip, staple, starSvg } from './assets'
 
+/* a review marked Didn't finish prints the day the reader stopped */
+const finLabel = (rec: { dnf?: boolean }) => (rec.dnf ? 'Stopped' : 'Finished')
+
 function starRow(r: number, size: number): string {
   let out = ''
   for (let i = 0; i < 5; i++) out += starSvg(Math.max(0, Math.min(1, r - i)), size)
@@ -116,7 +119,7 @@ function archive(rec: Review): string {
     <div class="s1-rail">
       ${cover(rec, 's1-cover')}
       ${meta('Started', prettyDate(rec.started))}
-      ${meta('Finished', prettyDate(rec.finished))}
+      ${meta(finLabel(rec), prettyDate(rec.finished))}
       ${pagesMeta(rec)}
       <div><div class="lbl">Format</div><div style="margin-top:9px">${fmtLine(rec, true)}</div></div>
       ${rec.series ? meta('Series', `${escapeHtml(rec.series)}${rec.seriesNo ? '<br>' + escapeHtml(rec.seriesNo) : ''}`) : ''}
@@ -159,7 +162,7 @@ function masthead(rec: Review): string {
       <div class="s2-meta">
         <div class="s2-meta-row">
           ${meta('Started', prettyDate(rec.started))}
-          ${meta('Finished', prettyDate(rec.finished))}
+          ${meta(finLabel(rec), prettyDate(rec.finished))}
           ${pagesMeta(rec)}
         </div>
         <div><div class="lbl">Format</div><div style="margin-top:8px">${fmtLine(rec)}</div></div>
@@ -197,7 +200,7 @@ function catalogue(rec: Review): string {
       <div class="s3-tbl">
         <div class="s3-rate-row">${ratingBlock(rec.rating, 22)}</div>
         <div class="s3-row"><span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span></div>
-        <div class="s3-row"><span class="lbl">Finished</span><span class="val">${prettyDate(rec.finished)}</span></div>
+        <div class="s3-row"><span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span></div>
         ${rec.pages ? `<div class="s3-row"><span class="lbl">Pages</span><span class="val">${rec.pages}</span></div>` : ''}
         ${rec.series ? `<div class="s3-row"><span class="lbl">Series</span><span class="val">${seriesLine(rec)}</span></div>` : ''}
         <div class="s3-row"><span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}</div>
@@ -234,7 +237,7 @@ function scrapbook(rec: Review): string {
       <div class="s4-meta">
         <div class="s4-meta-row">
           ${meta('Started', prettyDate(rec.started))}
-          ${meta('Finished', prettyDate(rec.finished))}
+          ${meta(finLabel(rec), prettyDate(rec.finished))}
           ${pagesMeta(rec)}
           ${rec.series ? meta('Series', seriesLine(rec)) : ''}
         </div>
@@ -264,7 +267,7 @@ function fieldnotes(rec: Review): string {
       <div class="s5-detail">
         <div class="s5-grid">
           <span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span>
-          <span class="lbl">Finished</span><span class="val">${prettyDate(rec.finished)}</span>
+          <span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span>
           ${rec.pages ? `<span class="lbl">Pages</span><span class="val">${rec.pages}</span>` : ''}
           <span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}
           ${rec.tags?.length ? `<span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span>` : ''}
@@ -303,7 +306,7 @@ function jacket(rec: Review): string {
         <div class="s6-rate">${ratingBlock(rec.rating, 22)}</div>
         <div class="s6-grid">
           <span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span>
-          <span class="lbl">Finished</span><span class="val">${prettyDate(rec.finished)}</span>
+          <span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span>
           ${rec.pages ? `<span class="lbl">Pages</span><span class="val">${rec.pages}</span>` : ''}
           ${rec.series ? `<span class="lbl">Series</span><span class="val">${seriesLine(rec)}</span>` : ''}
           <span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}
@@ -341,7 +344,7 @@ function airmail(rec: Review): string {
         <div class="by">${escapeHtml(rec.author)}</div>
         <div class="s7-addr">
           <div><span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span></div>
-          <div><span class="lbl">Finished</span><span class="val">${prettyDate(rec.finished)}</span></div>
+          <div><span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span></div>
           ${rec.pages ? `<div><span class="lbl">Pages</span><span class="val">${rec.pages}</span></div>` : ''}
           ${rec.series ? `<div><span class="lbl">Series</span><span class="val">${seriesLine(rec)}</span></div>` : ''}
           ${rec.tags?.length ? `<div><span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span></div>` : ''}
@@ -395,7 +398,7 @@ function herbarium(rec: Review): string {
       </div>
       <div class="hb-det-grid">
         ${meta('Started', prettyDate(rec.started))}
-        ${meta('Finished', prettyDate(rec.finished))}
+        ${meta(finLabel(rec), prettyDate(rec.finished))}
         ${pagesMeta(rec)}
         ${meta('Rating', `${fmtRating(rec.rating)} / 5`)}
         ${tagsMeta(rec, 'ct-tags')}
@@ -431,7 +434,7 @@ function broadside(rec: Review): string {
       <div class="bs-rate">${ratingBlock(rec.rating, 22)}</div>
       <div class="bs-facts">
         ${meta('Started', prettyDate(rec.started))}
-        ${meta('Finished', prettyDate(rec.finished))}
+        ${meta(finLabel(rec), prettyDate(rec.finished))}
         ${pagesMeta(rec)}
         ${rec.series ? meta('Series', seriesLine(rec)) : ''}
         ${tagsMeta(rec, 'ct-tags')}
@@ -598,7 +601,7 @@ function specimen(rec: Review): string {
       <div class="ts-table">
         ${row('Author', escapeHtml(rec.author))}
         ${row('Started', prettyDate(rec.started))}
-        ${row('Finished', prettyDate(rec.finished))}
+        ${row(finLabel(rec), prettyDate(rec.finished))}
         ${rec.pages ? row('Pages', String(rec.pages)) : ''}
         ${rec.series ? row('Series', seriesLine(rec)) : ''}
         ${rec.tags?.length ? row('Tags', tagsText(rec)) : ''}
@@ -632,7 +635,7 @@ function facts(rec: Review, cls: string, { dates = true, author = true } = {}): 
   return [
     author ? fact(cls, 'Author', escapeHtml(rec.author)) : '',
     dates ? fact(cls, 'Started', prettyDate(rec.started)) : '',
-    dates ? fact(cls, 'Finished', prettyDate(rec.finished)) : '',
+    dates ? fact(cls, finLabel(rec), prettyDate(rec.finished)) : '',
     rec.pages ? fact(cls, 'Pages', String(rec.pages)) : '',
     rec.series ? fact(cls, 'Series', seriesLine(rec)) : '',
     rec.tags?.length ? fact(cls, 'Tags', tagsText(rec)) : '',
@@ -715,7 +718,7 @@ function library(rec: Review): string {
     </div>
     <div class="lb-reg">
       ${stampD('Started', rec.started, -2.5)}
-      ${stampD('Finished', rec.finished, 1.8)}
+      ${stampD(finLabel(rec), rec.finished, 1.8)}
     </div>
     <div class="lb-row">
       <span class="lbl">Format</span>
@@ -750,7 +753,7 @@ function trading(rec: Review): string {
       <div class="tc-tiles">
         ${rec.pages ? tile('Pages', String(rec.pages)) : ''}
         ${tile('Started', escapeHtml(prettyDate(rec.started)))}
-        ${tile('Finished', escapeHtml(prettyDate(rec.finished)))}
+        ${tile(finLabel(rec), escapeHtml(prettyDate(rec.finished)))}
       </div>
       <div class="tc-row">
         <span class="lbl">Rating</span>${starRow(rec.rating, 17)}
@@ -812,7 +815,7 @@ function booth(rec: Review): string {
 function bingo(rec: Review): string {
   const half: [string, string][] = [
     ['Started', escapeHtml(prettyDate(rec.started))],
-    ['Finished', escapeHtml(prettyDate(rec.finished))],
+    [finLabel(rec), escapeHtml(prettyDate(rec.finished))],
   ]
   if (rec.pages) half.push(['Pages', String(rec.pages)])
   half.push(['Rating', `<span class="r-num">${fmtRating(rec.rating)}</span> / 5`])

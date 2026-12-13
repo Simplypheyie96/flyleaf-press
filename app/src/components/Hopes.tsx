@@ -21,7 +21,7 @@ export function useHopes() {
   return {
     all,
     isRead,
-    reading: all.filter((h) => h.startedAt && !isRead(h)).sort((a, b) => b.startedAt! - a.startedAt!),
+    reading: all.filter((h) => h.startedAt && !h.dnfAt && !isRead(h)).sort((a, b) => b.startedAt! - a.startedAt!),
     ofMonth: (m: string) => all.filter((h) => h.month === m),
   }
 }
@@ -93,6 +93,8 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
   const nav = useNavigate()
   const [id, setId] = useState(books[0].id)
   const [asking, setAsking] = useState<Hopeful | null>(null)
+  const [menu, setMenu] = useState(false)
+  const [dnfAsk, setDnfAsk] = useState<Hopeful | null>(null)
   const h = books.find((b) => b.id === id) ?? books[0]
   return (
     <>
@@ -102,10 +104,12 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           {/* Remix delete-bin-line */}
           <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 6H22V8H20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V8H2V6H7V3C7 2.44772 7.44772 2 8 2H16C16.5523 2 17 2.44772 17 3V6ZM18 8H6V20H18V8ZM9 11H11V17H9V11ZM13 11H15V17H13V11ZM9 4V6H15V4H9Z" /></svg>
         </button>
-        {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
+        <button type="button" className="hero-read-open" aria-label={`${h.title}: options`} onClick={() => setMenu(true)}>
+          {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
+        </button>
         <div className="hero-read-txt">
           <div className="hero-read-day">Day {dayOf(h.startedAt!)}</div>
-          <div className="hero-read-t">{h.title}</div>
+          <button type="button" className="hero-read-open hero-read-t" tabIndex={-1} onClick={() => setMenu(true)}>{h.title}</button>
           <div className="hero-read-a">{h.author}</div>
           <div className="hero-read-go">
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => nav('/write', { state: writeState(h) })}>Review it</button>
@@ -113,6 +117,30 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           </div>
         </div>
       </div>
+      {menu && (
+        <BookDrawer
+          h={h}
+          sub={`Day ${dayOf(h.startedAt!)}`}
+          acts={[
+            { label: 'Review it', onClick: () => nav('/write', { state: writeState(h) }) },
+            { label: "Didn't finish", onClick: () => setDnfAsk(h) },
+            { label: 'Share', onClick: () => onShare(h) },
+            { label: 'Remove from Reading now', danger: true, onClick: () => setAsking(h) },
+          ]}
+          onClose={() => setMenu(false)}
+        />
+      )}
+      {dnfAsk && (
+        <BookDrawer
+          h={dnfAsk}
+          sub="Didn't finish. Write a review anyway?"
+          acts={[
+            { label: 'Write a review', onClick: () => nav('/write', { state: writeState(dnfAsk, { dnf: true }) }) },
+            { label: 'Not now', onClick: () => db.hopefuls.update(dnfAsk.id!, { dnfAt: Date.now(), editedAt: Date.now() }) },
+          ]}
+          onClose={() => setDnfAsk(null)}
+        />
+      )}
       {asking && (
         <Confirm
           title={`Remove ${asking.title} from Reading now?`}

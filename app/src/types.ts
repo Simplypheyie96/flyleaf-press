@@ -251,6 +251,9 @@ export interface Hopeful {
   pages?: number
   /** set when the book is picked up — it then shows under Reading now on Home */
   startedAt?: number
+  /** set when the reader stopped without finishing and wrote no review —
+   *  it leaves Reading now and is not counted as read */
+  dnfAt?: number
   /** decides the order on the card — first added, first printed */
   createdAt: number
   editedAt?: number

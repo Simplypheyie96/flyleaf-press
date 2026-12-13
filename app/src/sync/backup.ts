@@ -200,7 +200,7 @@ export interface MergeResult {
    catalogue's cover list) is kept here, as it always was. Dexie deletes a key
    updated to undefined. */
 const REVIEW_CLEARS = ['series', 'seriesNo', 'started', 'pages', 'tags', 'hand', 'dnf']
-const HOPEFUL_CLEARS = ['startedAt']
+const HOPEFUL_CLEARS = ['startedAt', 'dnfAt']
 
 function replacing<T extends object>(existing: T, incoming: object, clears: string[]): Record<string, unknown> {
   const out: Record<string, unknown> = { ...incoming }

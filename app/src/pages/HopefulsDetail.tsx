@@ -401,10 +401,12 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
                           <button
                             type="button"
                             className="btn btn--ghost btn--sm"
-                            aria-pressed={!!h.startedAt}
-                            onClick={() => db.hopefuls.update(h.id!, { startedAt: h.startedAt ? undefined : Date.now(), editedAt: Date.now() })}
+                            aria-pressed={!!h.startedAt || !!h.dnfAt}
+                            onClick={() => db.hopefuls.update(h.id!, h.dnfAt
+                              ? { dnfAt: undefined, editedAt: Date.now() }
+                              : { startedAt: h.startedAt ? undefined : Date.now(), editedAt: Date.now() })}
                           >
-                            {h.startedAt ? 'Reading' : 'Start'}
+                            {h.dnfAt ? "Didn't finish" : h.startedAt ? 'Reading' : 'Start'}
                           </button>
                         )}
                         {/* A Share here is not the hopefuls card — that is

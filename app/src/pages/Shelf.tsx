@@ -58,7 +58,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   if (!reviews || !hopes) return null
   const counts: Record<Tab, number> = {
     reviews: reviews.length,
-    hopefuls: hopes.all.filter((h) => !hopes.isRead(h)).length,
+    hopefuls: hopes.all.filter((h) => !hopes.isRead(h) && !h.dnfAt).length,
   }
 
   const view = settings.shelfView

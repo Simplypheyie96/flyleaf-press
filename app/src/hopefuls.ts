@@ -97,7 +97,9 @@ export function useReviewed(rows: Hopeful[] | undefined) {
 /* Route state that opens the editor on its second step, filled in, with the
    cover already chosen. The id deliberately does NOT travel: saving a review
    never removes a hopeful — it is matched by content instead. */
-export const writeState = (h: Hopeful) => ({
+export const writeState = (h: Hopeful, o: { dnf?: boolean } = {}) => ({
+  started: h.startedAt ? new Date(h.startedAt - new Date(h.startedAt).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : undefined,
+  dnf: o.dnf || !!h.dnfAt,
   candidate: {
     title: h.title,
     author: h.author,

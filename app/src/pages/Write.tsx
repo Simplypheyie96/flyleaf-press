@@ -44,7 +44,7 @@ export function Write() {
      Reviewing from the shelf never did that, so the same act had two
      different outcomes depending on which button you started from. */
   const sent = location.state as
-    { candidate?: Candidate; cover?: string } | null
+    { candidate?: Candidate; cover?: string; started?: string; dnf?: boolean } | null
   const candidate = sent?.candidate
   const held = sent?.cover
 
@@ -66,10 +66,10 @@ export function Write() {
      page count, and empty is a perfectly good answer. */
   const [tags, setTags] = useState<string[]>(candidate?.tags ?? [])
   const [tagDraft, setTagDraft] = useState('')
-  const [started, setStarted] = useState('')
+  const [started, setStarted] = useState(sent?.started ?? '')
   const [finished, setFinished] = useState(todayIso())
   const [formats, setFormats] = useState<FormatName[]>([])
-  const [dnf, setDnf] = useState(false)
+  const [dnf, setDnf] = useState(!!sent?.dnf)
   /* 0 is "not yet rated". A form that starts at 3.5 invents an opinion and
      then prints it on the card as though it were yours. */
   const [rating, setRating] = useState(0)
@@ -384,15 +384,17 @@ export function Write() {
 
         <section className="form-sec">
           <h2 className="ui-lbl form-sec-h">The reading</h2>
+          {/* the whole row is the switch's label, so it is a full-width target */}
+          <label className="dnf-row">
+            <span>
+              <span className="ui-lbl" id="w-dnf-l">Didn't finish</span>
+              {dnf && <p className="field-hint">Kept as a review, left out of your year and Wrapped.</p>}
+            </span>
+            <button type="button" className="toggle" role="switch" aria-checked={dnf} aria-labelledby="w-dnf-l" onClick={() => setDnf(!dnf)} />
+          </label>
           <div className="date-row">
             <DateField id="w-started" label="Date started" value={started} onChange={setStarted} />
             <DateField id="w-finished" label={dnf ? 'Date stopped' : 'Date finished'} value={finished} onChange={setFinished} />
-          </div>
-          <div className="field">
-            <div className="fmt-pick">
-              <button type="button" aria-pressed={dnf} onClick={() => setDnf(!dnf)}>Didn't finish</button>
-            </div>
-            {dnf && <p className="field-hint">The review stays. The book is left out of your year and Wrapped.</p>}
           </div>
           <div className="field">
             <span className="ui-lbl">Rating</span>
