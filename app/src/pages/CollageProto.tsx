@@ -156,7 +156,6 @@ function YearWall({ months, years }: { months: M[]; years: string[] }) {
       {withArrows ? arrows('cl-arrows--banner') : (
         <div className="cl-banner-h"><span className="cl-poster-y">{y}</span><span className="lib-a">{sum(y)}</span></div>
       )}
-      <Link to={`/collage/${y}`} className="cl-banner-strip" aria-label={`Open the ${y} card`}>{rows(y).slice(0, 8).map((r) => <Cv key={r.id} r={r} />)}</Link>
       {shareable(y) && (
         <Link className="cl-banner-share" to={`/collage/${y}`} state={{ share: true }}><ShareIcon /> Share {y}</Link>
       )}
@@ -190,7 +189,6 @@ function YearWall({ months, years }: { months: M[]; years: string[] }) {
       <div className="cl-wall">
         {shareable(year) && (
           <div className="cl-thumb cl-yeartile">
-            <Link to={`/collage/${year}`} className="cl-sheet cl-sheet--year" aria-label={`Open the ${year} card`}>{rows(year).slice(0, 8).map((r) => <Cv key={r.id} r={r} />)}</Link>
             <span className="cl-yeartile-f">
               <span><span className="cl-thumb-t">The whole of {year}</span><span className="lib-a" style={{ display: 'block' }}>{plural(rows(year).length, 'book')} on one card</span></span>
               <Link className="cl-share-ic" to={`/collage/${year}`} state={{ share: true }} aria-label={`Share the ${year} card`}><ShareIcon /></Link>
