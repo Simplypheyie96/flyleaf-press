@@ -177,7 +177,7 @@ export function Months() {
         )}
         </>}
       </div>
-      {view === 'A' && <Switcher param="years" options={YEAR_SHAPES} current={new URLSearchParams(location.search).get('years') ?? '1'} />}
+      {view === 'A' && new URLSearchParams(location.search).has('years') && <Switcher param="years" options={YEAR_SHAPES} current={new URLSearchParams(location.search).get('years') ?? '1'} />}
       {view && view !== 'A' && <Switcher param="view" options={COLLAGE_VIEWS} current={view} />}
     </div>
   )

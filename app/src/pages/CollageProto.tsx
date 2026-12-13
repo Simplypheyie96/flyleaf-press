@@ -128,6 +128,7 @@ export const YEAR_SHAPES = [
 export function useYearShape() {
   const [p] = useSearchParams()
   const v = p.get('years')
+  /* picked: 1 (year tile with a full Share button) */
   return YEAR_SHAPES.some((x) => x.key === v) ? v! : '1'
 }
 const SHARE = 'M13.1202 17.0228L8.92129 14.7324C8.19135 15.5125 7.15261 16 6 16C3.79086 16 2 14.2091 2 12C2 9.79086 3.79086 8 6 8C7.15255 8 8.19125 8.48746 8.92118 9.26746L13.1202 6.97713C13.0417 6.66441 13 6.33707 13 6C13 3.79086 14.7909 2 17 2C19.2091 2 21 3.79086 21 6C21 8.20914 19.2091 10 17 10C15.8474 10 14.8087 9.51251 14.0787 8.73246L9.87977 11.0228C9.9583 11.3355 10 11.6629 10 12C10 12.3371 9.95831 12.6644 9.87981 12.9771L14.0788 15.2675C14.8087 14.4875 15.8474 14 17 14C19.2091 14 21 15.7909 21 18C21 20.2091 19.2091 22 17 22C14.7909 22 13 20.2091 13 18C13 17.6629 13.0417 17.3355 13.1202 17.0228ZM6 14C7.10457 14 8 13.1046 8 12C8 10.8954 7.10457 10 6 10C4.89543 10 4 10.8954 4 12C4 13.1046 4.89543 14 6 14ZM17 8C18.1046 8 19 7.10457 19 6C19 4.89543 18.1046 4 17 4C15.8954 4 15 4.89543 15 6C15 7.10457 15.8954 8 17 8ZM17 20C18.1046 20 19 19.1046 19 18C19 16.8954 18.1046 16 17 16C15.8954 16 15 16.8954 15 18C15 19.1046 15.8954 20 17 20Z'
@@ -188,11 +189,10 @@ function YearWall({ months, years }: { months: M[]; years: string[] }) {
       {arrows()}
       <div className="cl-wall">
         {shareable(year) && (
-          <div className="cl-thumb cl-yeartile">
-            <span className="cl-yeartile-f">
-              <span><span className="cl-thumb-t">The whole of {year}</span><span className="lib-a" style={{ display: 'block' }}>{plural(rows(year).length, 'book')} on one card</span></span>
-              <Link className="cl-share-ic" to={`/collage/${year}`} state={{ share: true }} aria-label={`Share the ${year} card`}><ShareIcon /></Link>
-            </span>
+          <div className="cl-yeartile">
+            <span className="cl-thumb-t">The whole of {year}</span>
+            <span className="lib-a">{plural(rows(year).length, 'book')} on one card</span>
+            <Link className="btn cl-year-share" to={`/collage/${year}`} state={{ share: true }}><ShareIcon /> Share {year}</Link>
           </div>
         )}
         {inY(year).map((m) => <Thumb key={m.key} m={m} short />)}
