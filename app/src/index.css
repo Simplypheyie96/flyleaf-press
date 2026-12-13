@@ -1712,7 +1712,46 @@ button.hero-read-open:not(.hero-read-t){ font:inherit; margin:0; }
 .pf-switch{
   position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + env(safe-area-inset-bottom)); z-index:90;
   display:flex; align-items:center; gap:6px; padding:4px; border-radius:999px;
-  background:#ff3b6b; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.35); font:600 12px/1 var(--sans); white-space:nowrap;
+  background:#c8174a; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.35); font:600 12px/1 var(--sans); white-space:nowrap;
 }
 .pf-switch span{ padding:0 6px; }
 .pf-switch button{ width:36px; height:36px; display:grid; place-items:center; border:0; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
+/* folded month: up to three tiny covers, overlapping, no taller than the month's name */
+.pf-fold-h{ grid-template-columns:auto 1fr auto auto; }
+.pf-fan img, .pf-fan-miss{ width:20px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 1.5px var(--paper); }
+.pf-fan-miss{ display:block; background:var(--rule); }
+.pf-fan > * + *{ margin-left:-8px; }
+/* the Shelf's cards front (prototype) */
+.hub-back{ display:inline-flex; align-items:center; gap:2px; min-height:44px; margin:-8px 0 4px -6px; padding:0 6px; background:none; border:0; color:var(--ink-soft); font:inherit; font-size:13px; cursor:pointer; }
+.hub-back svg{ font-size:18px; }
+.hub-card{ display:flex; text-align:left; cursor:pointer; color:var(--ink); font:inherit; background:var(--card-w); border:1px solid var(--rule); border-radius:var(--r-md); }
+.hub-txt{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.hub-t{ font-family:var(--serif); font-weight:600; font-size:19px; letter-spacing:-.01em; }
+.hub-n{ font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
+.hub-line{ font-size:13px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hub-big{ font-family:var(--serif); font-weight:600; font-size:34px; line-height:1; font-variant-numeric:tabular-nums; }
+.hub-arrow{ font-size:20px; color:var(--ink-soft); flex:none; }
+.hub-miss{ display:block; background:var(--rule); }
+.hub1{ display:flex; flex-direction:column; gap:12px; }
+.hub1-card{ align-items:center; gap:14px; padding:16px; min-height:96px; }
+.hub1-card .hub-txt{ flex:1; }
+.hub1-fan{ display:flex; flex:none; }
+.hub1-fan img, .hub1-fan .hub-miss{ width:40px; aspect-ratio:2/3; object-fit:cover; border-radius:3px; box-shadow:0 0 0 2px var(--card-w); }
+.hub1-fan > * + *{ margin-left:-16px; }
+.hub2{ display:flex; flex-direction:column; gap:12px; }
+.hub2-lead{ flex-direction:column; gap:16px; padding:16px; }
+.hub2-row{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.hub2-row img, .hub2-row .hub-miss{ width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:3px; }
+.hub2-foot{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.hub2-pair{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hub2-small{ flex-direction:column; gap:6px; padding:16px; min-height:150px; }
+.hub2-mini{ display:flex; margin-top:auto; padding-top:8px; }
+.hub2-mini img, .hub2-mini .hub-miss{ width:28px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 2px var(--card-w); }
+.hub2-mini > * + *{ margin-left:-10px; }
+.hub3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.hub3-tile{ flex-direction:column; gap:4px; padding:10px; }
+.hub3-mosaic{ display:grid; grid-template-columns:1fr 1fr; gap:3px; aspect-ratio:4/5; margin-bottom:8px; overflow:hidden; border-radius:4px; }
+.hub3-mosaic img, .hub3-mosaic .hub-miss{ width:100%; height:100%; object-fit:cover; }
+.hub3-empty{ grid-column:1 / -1; align-self:center; text-align:center; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
+.hub3-tile .hub-t{ font-size:15px; line-height:1.2; }
+@media (min-width:560px){ .hub3-tile .hub-t{ font-size:18px; } }
