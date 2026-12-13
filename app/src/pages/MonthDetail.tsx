@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import type { Settings, StyleId, ExportShape } from '../types'
@@ -38,7 +38,9 @@ export function MonthDetail({ settings }: { settings: Settings }) {
      columns, and a reader who wants their year as a ledger should get one. */
   /* one way out — the sheet shows the collage, its shape, and both
      destinations */
-  const [sharing, setSharing] = useState(false)
+  /* arriving from a "Share" button opens the share sheet straight away */
+  const arrived = useLocation().state as { share?: boolean } | null
+  const [sharing, setSharing] = useState(!!arrived?.share)
   const unlocked = useUnlocked()
 
   const books = useLiveQuery(

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CollageViews, COLLAGE_VIEWS, YEAR_NAVS, useCollageView } from './CollageProto'
+import { CollageViews, COLLAGE_VIEWS, useCollageView } from './CollageProto'
 import { Switcher } from './ShelfProto'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -177,7 +177,6 @@ export function Months() {
         )}
         </>}
       </div>
-      {view === 'A' && <Switcher param="years" options={YEAR_NAVS} current={new URLSearchParams(location.search).get('years') ?? '1'} />}
       {view && view !== 'A' && <Switcher param="view" options={COLLAGE_VIEWS} current={view} />}
     </div>
   )

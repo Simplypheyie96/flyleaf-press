@@ -1893,3 +1893,5 @@ button.hero-read-open.hero-read-t{ padding:11px 0; margin:-5px 0 -11px; }
 .cl-ycard-y{ font-family:var(--serif); font-weight:600; font-size:18px; }
 .cl-yeartile{ grid-column:1 / -1; }
 .cl-sheet--year{ grid-template-columns:repeat(8,1fr); aspect-ratio:auto; background:#221E1B; }
+.cl-year-acts{ display:grid; grid-template-columns:1fr auto; gap:10px; margin:10px 0 18px; }
+.cl-sheet--y{ background:#221E1B; }
