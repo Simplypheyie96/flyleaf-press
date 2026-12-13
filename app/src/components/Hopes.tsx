@@ -90,38 +90,20 @@ export function BookDrawer({ h, sub, acts, onClose }: { h: Hopeful; sub?: string
 
 /* Books in hand are not one more row of covers: the latest sits large on an
    ink panel with its Review button in front of it; any others wait as pills. */
-export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
+/* Everything a book in hand can do — its options, the Didn't finish question,
+   Remove or Delete — shared by Home's card and the Reading now shelf. */
+function useReadingActions(onShare: (h: Hopeful) => void) {
   const nav = useNavigate()
-  const [id, setId] = useState(books[0].id)
-  const [menu, setMenu] = useState(false)
+  const [menuFor, setMenuFor] = useState<Hopeful | null>(null)
   const [dnfAsk, setDnfAsk] = useState<Hopeful | null>(null)
   const [binFor, setBinFor] = useState<Hopeful | null>(null)
   const [deleting, setDeleting] = useState<Hopeful | null>(null)
   /* back to the month's hopefuls, to read later; nothing is lost, so no confirm */
   const shelve = (b: Hopeful) => db.hopefuls.update(b.id!, { startedAt: undefined, editedAt: Date.now() })
-  const h = books.find((b) => b.id === id) ?? books[0]
-  return (
+  const h = menuFor
+  const sheets = (
     <>
-      <div className="hero-read">
-        <button type="button" className="hero-read-x" aria-label="Remove or delete" title="Remove or delete"
-          onClick={() => setBinFor(h)}>
-          {/* Remix delete-bin-line */}
-          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 6H22V8H20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V8H2V6H7V3C7 2.44772 7.44772 2 8 2H16C16.5523 2 17 2.44772 17 3V6ZM18 8H6V20H18V8ZM9 11H11V17H9V11ZM13 11H15V17H13V11ZM9 4V6H15V4H9Z" /></svg>
-        </button>
-        <button type="button" className="hero-read-open" aria-label={`${h.title}: options`} onClick={() => setMenu(true)}>
-          {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
-        </button>
-        <div className="hero-read-txt">
-          <div className="hero-read-day">Day {dayOf(h.startedAt!)}</div>
-          <button type="button" className="hero-read-open hero-read-t" tabIndex={-1} onClick={() => setMenu(true)}>{h.title}</button>
-          <div className="hero-read-a">{h.author}</div>
-          <div className="hero-read-go">
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => nav('/write', { state: writeState(h) })}>Review it</button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onShare(h)}>Share</button>
-          </div>
-        </div>
-      </div>
-      {menu && (
+      {h && (
         <BookDrawer
           h={h}
           sub={`Day ${dayOf(h.startedAt!)}`}
@@ -132,7 +114,7 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
             { label: 'Remove from Reading now', onClick: () => shelve(h) },
             { label: `Delete from ${BRAND}`, danger: true, onClick: () => setDeleting(h) },
           ]}
-          onClose={() => setMenu(false)}
+          onClose={() => setMenuFor(null)}
         />
       )}
       {dnfAsk && (
@@ -165,6 +147,37 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           onCancel={() => setDeleting(null)}
         />
       )}
+    </>
+  )
+  return { openMenu: setMenuFor, openBin: setBinFor, review: (b: Hopeful) => nav('/write', { state: writeState(b) }), sheets }
+}
+
+export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
+  const [id, setId] = useState(books[0].id)
+  const act = useReadingActions(onShare)
+  const h = books.find((b) => b.id === id) ?? books[0]
+  return (
+    <>
+      <div className="hero-read">
+        <button type="button" className="hero-read-x" aria-label="Remove or delete" title="Remove or delete"
+          onClick={() => act.openBin(h)}>
+          {/* Remix delete-bin-line */}
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 6H22V8H20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V8H2V6H7V3C7 2.44772 7.44772 2 8 2H16C16.5523 2 17 2.44772 17 3V6ZM18 8H6V20H18V8ZM9 11H11V17H9V11ZM13 11H15V17H13V11ZM9 4V6H15V4H9Z" /></svg>
+        </button>
+        <button type="button" className="hero-read-open" aria-label={`${h.title}: options`} onClick={() => act.openMenu(h)}>
+          {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
+        </button>
+        <div className="hero-read-txt">
+          <div className="hero-read-day">Day {dayOf(h.startedAt!)}</div>
+          <button type="button" className="hero-read-open hero-read-t" tabIndex={-1} onClick={() => act.openMenu(h)}>{h.title}</button>
+          <div className="hero-read-a">{h.author}</div>
+          <div className="hero-read-go">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => act.review(h)}>Review it</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onShare(h)}>Share</button>
+          </div>
+        </div>
+      </div>
+      {act.sheets}
       {books.length > 1 && (
         <div className="hero-pills" role="radiogroup" aria-label="Books in hand">
           {books.map((b) => (
@@ -175,6 +188,38 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           ))}
         </div>
       )}
+    </>
+  )
+}
+
+/* The Reading now shelf has room: every book in hand is its own row. */
+export function ReadingRows({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
+  const act = useReadingActions(onShare)
+  return (
+    <>
+      <div className="read-rows">
+        {books.map((b) => (
+          <div key={b.id} className="read-row">
+            <button type="button" className="read-row-open" aria-label={`${b.title}: options`} onClick={() => act.openMenu(b)}>
+              {b.cover ? <img className="lib-cover" src={b.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
+              <span className="read-row-txt">
+                <span className="ui-lbl">Day {dayOf(b.startedAt!)}</span>
+                <span className="lib-t">{b.title}</span>
+                <span className="lib-a">{b.author}</span>
+              </span>
+            </button>
+            <div className="read-row-acts">
+              <button type="button" className="btn btn--sm" onClick={() => act.review(b)}>Review it</button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => onShare(b)}>Share</button>
+              <button type="button" className="btn btn--ghost btn--sm read-row-more" aria-label={`More for ${b.title}`} onClick={() => act.openMenu(b)}>
+                {/* Remix more-line */}
+                <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {act.sheets}
     </>
   )
 }

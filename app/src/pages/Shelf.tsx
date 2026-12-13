@@ -9,7 +9,7 @@ import type { Settings, ShelfView, Review } from '../types'
 import { STYLE_GROUNDS } from '../types'
 import { fmtRating, monthKey, monthName } from '../format'
 import { Select } from '../components/Select'
-import { HopeRow, hopeMonths, useHopes, ReadingList } from '../components/Hopes'
+import { HopeRow, hopeMonths, useHopes, ReadingRows } from '../components/Hopes'
 import { StoryShare } from './HopefulsDetail'
 import type { Hopeful, StyleId } from '../types'
 import { liveStyle } from '../types'
@@ -218,7 +218,7 @@ export function Shelf({ settings }: { settings: Settings }) {
         {inHub && <ShelfHub look={look} style={cardStyle} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
         {isDnf && <DnfList items={dnf} />}
         {isReading && (hopes.reading.length
-          ? <ReadingList books={hopes.reading} onShare={setSharing} />
+          ? <ReadingRows books={hopes.reading} onShare={setSharing} />
           : <p className="mo-note">Nothing in your hands. Start a hopeful and it waits here.</p>)}
 
         {!cards && <div className="seg seg--full" role="tablist" aria-label="Shelf">

@@ -1899,3 +1899,27 @@ button.hero-read-open.hero-read-t{ padding:11px 0; margin:-5px 0 -11px; }
 .cl-sheet--year{ grid-template-columns:repeat(8,1fr); aspect-ratio:auto; background:#221E1B; }
 .cl-year-acts{ display:grid; grid-template-columns:1fr auto; gap:10px; margin:10px 0 18px; }
 .cl-sheet--y{ background:#221E1B; }
+/* Collage without tabs (prototype ?years=1|2|3) */
+.cl-yeartile-f{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.cl-share-ic{ flex:none; width:44px; height:44px; display:grid; place-items:center; border-radius:999px; background:var(--ink); color:var(--paper); font-size:18px; }
+a.cl-sheet{ text-decoration:none; }
+.cl-banner{ display:flex; flex-direction:column; gap:14px; padding:16px; margin:4px 0 18px; border-radius:var(--r-md); background:#221E1B; color:#F4EEDF; }
+.cl-banner .lib-a{ color:rgba(244,238,223,.72); }
+.cl-banner-h{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.cl-arrows--banner{ margin:0; }
+.cl-arrows--banner button{ background:transparent; border-color:rgba(244,238,223,.28); color:#F4EEDF; }
+.cl-banner-strip{ display:grid; grid-template-columns:repeat(8,1fr); gap:4px; }
+.cl-banner-strip img, .cl-banner-strip .cl-miss{ width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:2px; }
+.cl-banner-share{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border-radius:999px; background:#F4EEDF; color:#221E1B; text-decoration:none; font-weight:500; font-size:14px; }
+.cl-tl + .cl-tl{ margin-top:34px; }
+.cl-tl{ scroll-margin-top:72px; }
+.cl-tl .cl-banner{ scroll-margin-top:72px; }
+/* Reading now shelf: a row per book in hand */
+.read-rows{ display:flex; flex-direction:column; }
+.read-row{ display:flex; flex-direction:column; gap:12px; padding:16px 0; border-bottom:1px solid var(--rule); }
+.read-row:last-child{ border-bottom:0; }
+.read-row-open{ display:grid; grid-template-columns:64px 1fr; gap:0 16px; align-items:center; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.read-row-open .lib-cover, .read-row-open .lib-cover-miss{ width:64px; }
+.read-row-txt{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.read-row-acts{ display:flex; gap:8px; padding-left:80px; }
+.read-row-more{ width:44px; padding:0; font-size:18px; }
