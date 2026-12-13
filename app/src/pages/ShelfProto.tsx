@@ -265,9 +265,11 @@ export function ShelfHub({ look, doors, open }: { look: Look; doors: Door[]; ope
 export function DoorHero({ door }: { door: Door }) {
   return (
     <header className={`door door--${door.id} door-hero`} style={doorStyle(door.id)}>
-      <Sticker id={door.id} size={84} />
-      <h1>{door.label}</h1>
-      <span className="door-n">{countLine(door)}</span>
+      <Sticker id={door.id} size={40} />
+      <span className="door-txt">
+        <h1>{door.label}</h1>
+        <span className="door-n">{countLine(door)}</span>
+      </span>
     </header>
   )
 }

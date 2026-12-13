@@ -1690,6 +1690,8 @@ button.hero-read-open:not(.hero-read-t){ font:inherit; margin:0; }
 .pf-page .lib-dot{ display:none; }
 .pf-folds, .pf-strips{ display:flex; flex-direction:column; }
 .pf-fold, .pf-strip{ border-bottom:1px solid var(--rule); }
+/* the year below draws its own line; two would stack */
+.pf-fold:last-child, .pf-strip:last-child{ border-bottom:0; }
 .pf-fold-h, .pf-strip-h{
   width:100%; display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:4px 12px;
   min-height:56px; padding:12px 0; background:none; border:0; color:var(--ink); font:inherit; text-align:left; cursor:pointer;
@@ -1775,5 +1777,6 @@ button.hero-read-open:not(.hero-read-t){ font:inherit; margin:0; }
 .hub3-tile .door-covers img:nth-child(3){ display:none; }
 @media (min-width:560px){ .hub3-tile .door-t{ font-size:19px; } .hub3-tile .door-covers img{ width:56px; } }
 /* the list's header: the card's print, its sticker large */
-.door-hero{ flex-direction:column; align-items:center; text-align:center; cursor:default; gap:6px; padding:24px 16px; margin-bottom:24px; }
-.door-hero h1{ margin:8px 0 0; font-family:var(--serif); font-weight:600; font-size:34px; line-height:1.1; letter-spacing:-.015em; color:var(--door-tx); }
+.door-hero{ flex-direction:row; align-items:center; gap:14px; cursor:default; padding:14px 16px; margin-bottom:20px; }
+.door-hero .door-txt{ gap:2px; }
+.door-hero h1{ margin:0; font-family:var(--serif); font-weight:600; font-size:24px; line-height:1.15; letter-spacing:-.01em; color:var(--door-tx); }
