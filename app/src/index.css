@@ -1678,3 +1678,41 @@ button.cover-tile{ padding:0; border:0; background:none; font:inherit; text-alig
 /* the book on Reading now opens its options */
 .hero-read-open{ background:none; border:0; padding:0; color:inherit; text-align:left; cursor:pointer; }
 button.hero-read-open:not(.hero-read-t){ font:inherit; margin:0; }
+/* ── PROTOTYPE (proto/shelf-fold) — shelf month variants. Never merge. ── */
+.pf-page .shelf-search{ display:flex; gap:8px; align-items:center; }
+.pf-page .shelf-search input[type="search"]{ flex:1; min-width:0; }
+.pf-tools-btn{
+  flex:none; width:40px; height:40px; display:grid; place-items:center; cursor:pointer;
+  border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); color:var(--ink); font-size:18px;
+}
+.pf-tools-btn[aria-expanded="true"]{ background:var(--ink); color:var(--accent-fg); border-color:var(--ink); }
+/* plain rows: one hairline between books instead of a box around each */
+.pf-page .lib{ gap:0; }
+.pf-page .lib-row{ background:none; border:0; border-radius:0; border-bottom:1px solid var(--rule); padding:12px 0; }
+.pf-page .lib-row:last-child{ border-bottom:0; }
+.pf-page .lib-row:hover{ transform:none; }
+.pf-page .lib-dot{ display:none; }
+.pf-folds, .pf-strips{ display:flex; flex-direction:column; }
+.pf-fold, .pf-strip{ border-bottom:1px solid var(--rule); }
+.pf-fold-h, .pf-strip-h{
+  width:100%; display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:4px 12px;
+  min-height:56px; padding:12px 0; background:none; border:0; color:var(--ink); font:inherit; text-align:left; cursor:pointer;
+}
+.pf-strip-h{ grid-template-columns:1fr auto; }
+.pf-fold-name{ font-family:var(--serif); font-weight:600; font-size:17px; letter-spacing:-.01em; }
+.pf-fold-meta{ font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.pf-chev{ font-size:18px; color:var(--ink-soft); transition:transform 200ms var(--ease); }
+.pf-chev.is-open{ transform:rotate(180deg); }
+.pf-fold-body{ padding-bottom:16px; }
+.pf-collage{ display:inline-block; margin-top:12px; text-decoration:none; color:var(--ink-soft); }
+.pf-strip-covers{ grid-column:1 / -1; display:flex; gap:6px; align-items:center; margin-top:4px; }
+.pf-strip-covers img, .pf-strip-miss{ width:30px; aspect-ratio:2/3; object-fit:cover; border-radius:3px; background:var(--rule); }
+.pf-strip-more{ font-size:11.5px; color:var(--ink-soft); margin-left:2px; }
+.pf-years{ margin-bottom:4px; }
+.pf-switch{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + env(safe-area-inset-bottom)); z-index:90;
+  display:flex; align-items:center; gap:6px; padding:4px; border-radius:999px;
+  background:#ff3b6b; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.35); font:600 12px/1 var(--sans); white-space:nowrap;
+}
+.pf-switch span{ padding:0 6px; }
+.pf-switch button{ width:36px; height:36px; display:grid; place-items:center; border:0; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
