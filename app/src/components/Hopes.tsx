@@ -9,6 +9,7 @@ import { db } from '../db'
 import type { Hopeful } from '../types'
 import { currentMonthKey, monthName } from '../format'
 import { dayOf, useReviewed, writeState } from '../hopefuls'
+import { BRAND } from '../native'
 
 /* The two things the Shelf tabs and Home both show from the hopefuls table:
    the books in hand, and a month's list as one card. */
@@ -92,15 +93,18 @@ export function BookDrawer({ h, sub, acts, onClose }: { h: Hopeful; sub?: string
 export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
   const nav = useNavigate()
   const [id, setId] = useState(books[0].id)
-  const [asking, setAsking] = useState<Hopeful | null>(null)
   const [menu, setMenu] = useState(false)
   const [dnfAsk, setDnfAsk] = useState<Hopeful | null>(null)
+  const [binFor, setBinFor] = useState<Hopeful | null>(null)
+  const [deleting, setDeleting] = useState<Hopeful | null>(null)
+  /* back to the month's hopefuls, to read later; nothing is lost, so no confirm */
+  const shelve = (b: Hopeful) => db.hopefuls.update(b.id!, { startedAt: undefined, editedAt: Date.now() })
   const h = books.find((b) => b.id === id) ?? books[0]
   return (
     <>
       <div className="hero-read">
-        <button type="button" className="hero-read-x" aria-label="Remove from Reading now" title="Remove from Reading now"
-          onClick={() => setAsking(h)}>
+        <button type="button" className="hero-read-x" aria-label="Remove or delete" title="Remove or delete"
+          onClick={() => setBinFor(h)}>
           {/* Remix delete-bin-line */}
           <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 6H22V8H20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V8H2V6H7V3C7 2.44772 7.44772 2 8 2H16C16.5523 2 17 2.44772 17 3V6ZM18 8H6V20H18V8ZM9 11H11V17H9V11ZM13 11H15V17H13V11ZM9 4V6H15V4H9Z" /></svg>
         </button>
@@ -125,7 +129,8 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
             { label: 'Review it', onClick: () => nav('/write', { state: writeState(h) }) },
             { label: "Didn't finish", onClick: () => setDnfAsk(h) },
             { label: 'Share', onClick: () => onShare(h) },
-            { label: 'Remove from Reading now', danger: true, onClick: () => setAsking(h) },
+            { label: 'Remove from Reading now', onClick: () => shelve(h) },
+            { label: `Delete from ${BRAND}`, danger: true, onClick: () => setDeleting(h) },
           ]}
           onClose={() => setMenu(false)}
         />
@@ -141,16 +146,23 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           onClose={() => setDnfAsk(null)}
         />
       )}
-      {asking && (
+      {binFor && (
+        <BookDrawer
+          h={binFor}
+          acts={[
+            { label: 'Remove from Reading now', onClick: () => shelve(binFor) },
+            { label: `Delete from ${BRAND}`, danger: true, onClick: () => setDeleting(binFor) },
+          ]}
+          onClose={() => setBinFor(null)}
+        />
+      )}
+      {deleting && (
         <Confirm
-          title={`Remove ${asking.title} from Reading now?`}
-          body={`It stays on your ${monthName(asking.month)} hopefuls list.`}
-          action="Remove"
-          onConfirm={() => {
-            db.hopefuls.update(asking.id!, { startedAt: undefined, editedAt: Date.now() })
-            setAsking(null)
-          }}
-          onCancel={() => setAsking(null)}
+          title={`Delete ${deleting.title}?`}
+          body={`It comes off Reading now and your ${monthName(deleting.month)} hopefuls, on every device. This can't be undone.`}
+          action="Delete"
+          onConfirm={() => { dropHopeful(deleting); setDeleting(null) }}
+          onCancel={() => setDeleting(null)}
         />
       )}
       {books.length > 1 && (
