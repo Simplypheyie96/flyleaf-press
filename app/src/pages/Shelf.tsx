@@ -1,4 +1,4 @@
-import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, CARDS, useCards, ShelfHub, DnfList, dnfItems, type Door } from './ShelfProto'
+import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, ShelfHub, DnfList, dnfItems, LookPick, DoorHero, type Door } from './ShelfProto'
 import { currentMonthKey } from '../format'
 import { useState } from 'react'
 import { RestoreNotice } from '../components/RestoreNotice'
@@ -57,7 +57,8 @@ export function Shelf({ settings }: { settings: Settings }) {
   const [params, setParams] = useSearchParams()
   const tab: Tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'reviews'
   const hopes = useHopes()
-  const cards = useCards()
+  /* PROTOTYPE: the cards front is on in dev unless ?cards=0 */
+  const cards = import.meta.env.DEV && params.get('cards') !== '0'
   const variant = useVariant() ?? (cards ? 'A' : null)
   const rawTab = params.get('tab')
   const [tools, setTools] = useState(false)
@@ -77,6 +78,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   ]
   const door = doors.find((d) => d.id === rawTab)
   const keep = (extra: Record<string, string>) => { const n = new URLSearchParams(params); n.delete('tab'); for (const [k, v] of Object.entries(extra)) n.set(k, v); return n }
+  const look = settings.shelfLook ?? 'stack'
   const counts: Record<Tab, number> = {
     reviews: reviews.length,
     hopefuls: hopes.all.filter((h) => !hopes.isRead(h) && !h.dnfAt).length,
@@ -196,14 +198,16 @@ export function Shelf({ settings }: { settings: Settings }) {
             Shelf
           </button>
         )}
-        <header className="app-head">
-          <h1>{cards && door ? door.label : 'Shelf'}</h1>
-          {!variant && <span>{tab === 'hopefuls'
+        {cards && door && <DoorHero door={door} />}
+        {!(cards && door) && <header className="app-head">
+          <h1>Shelf</h1>
+          {inHub && <LookPick look={look} onLook={(shelfLook) => db.settings.put({ ...settings, shelfLook })} />}
+          {!variant && !cards && <span>{tab === 'hopefuls'
             ? `${hopes.all.length} hopeful${hopes.all.length === 1 ? '' : 's'}`
             : `${reviews.length} review${reviews.length === 1 ? '' : 's'}`}</span>}
-        </header>
+        </header>}
 
-        {inHub && <ShelfHub cards={cards!} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
+        {inHub && <ShelfHub look={look} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
         {isDnf && <DnfList items={dnf} />}
 
         {!cards && <div className="seg seg--full" role="tablist" aria-label="Shelf">
@@ -217,7 +221,7 @@ export function Shelf({ settings }: { settings: Settings }) {
 
         {!inHub && !isDnf && tab === 'hopefuls' && (
           <>
-            <p className="mo-note">Books you mean to read, listed by the month you mean to read them.</p>
+            {!cards && <p className="mo-note">Books you mean to read, listed by the month you mean to read them.</p>}
             <div className="field">
               <HopeYears hopes={hopes} />
             </div>
@@ -332,7 +336,6 @@ export function Shelf({ settings }: { settings: Settings }) {
         ))}
         </>}
       </div>
-      {inHub && <Switcher param="cards" options={CARDS} current={cards!} />}
       {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}
     </div>
   )

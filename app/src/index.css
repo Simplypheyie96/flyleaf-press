@@ -1717,37 +1717,63 @@ button.hero-read-open:not(.hero-read-t){ font:inherit; margin:0; }
 .pf-fan img, .pf-fan-miss{ width:20px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 1.5px var(--paper); }
 .pf-fan-miss{ display:block; background:var(--rule); }
 .pf-fan > * + *{ margin-left:-8px; }
-/* the Shelf's cards front (prototype) */
-.hub-back{ display:inline-flex; align-items:center; gap:2px; min-height:44px; margin:-8px 0 4px -6px; padding:0 6px; background:none; border:0; color:var(--ink-soft); font:inherit; font-size:13px; cursor:pointer; }
+/* the Shelf's cards front (prototype). Printed grounds from the card palette:
+   they keep their colour in dark mode, like the review cards. */
+.hub-back{ display:inline-flex; align-items:center; gap:2px; min-height:44px; margin:-8px 0 8px -6px; padding:0 6px; background:none; border:0; color:var(--ink-soft); font:inherit; font-size:13px; cursor:pointer; }
 .hub-back svg{ font-size:18px; }
-.hub-card{ display:flex; text-align:left; cursor:pointer; color:var(--ink); font:inherit; background:var(--card-w); border:1px solid var(--rule); border-radius:var(--r-md); }
-.hub-txt{ display:flex; flex-direction:column; gap:4px; min-width:0; }
-.hub-t{ font-family:var(--serif); font-weight:600; font-size:19px; letter-spacing:-.01em; }
-.hub-n{ font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
-.hub-line{ font-size:13px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.hub-big{ font-family:var(--serif); font-weight:600; font-size:34px; line-height:1; font-variant-numeric:tabular-nums; }
-.hub-arrow{ font-size:20px; color:var(--ink-soft); flex:none; }
-.hub-miss{ display:block; background:var(--rule); }
+.look-pick{ margin-left:auto; align-self:center; }
+.app-head:has(.look-pick){ align-items:center; }
+.look-pick button{ width:40px; min-height:36px; display:grid; place-items:center; font-size:17px; padding:0; }
+.door{
+  --door-tx:#1B1917; --door-meta:rgba(27,25,23,.72);
+  position:relative; overflow:hidden; display:flex; text-align:left; cursor:pointer; font:inherit;
+  color:var(--door-tx); background-color:var(--door-bg); background-size:150px 150px;
+  border:1px solid rgba(27,25,23,.14); border-radius:var(--r-md);
+}
+.door--reviews{ --door-bg:#DCA94C; }
+.door--hopefuls{ --door-bg:#DAE4EE; }
+.door--dnf{ --door-bg:#F3D9DD; }
+.door-sticker{ flex:none; position:relative; z-index:1; }
+.door-txt{ position:relative; z-index:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
+.door-t{ font-family:var(--serif); font-weight:600; font-size:21px; line-height:1.15; letter-spacing:-.01em; }
+.door-n{ font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--door-meta); }
+.door-line{ font-size:13px; color:var(--door-meta); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+/* covers lean in from the right edge and are cut by it */
+.door-covers{ position:absolute; right:-10px; bottom:-22px; display:flex; align-items:flex-end; pointer-events:none; }
+.door-covers img{ width:62px; aspect-ratio:2/3; object-fit:cover; border-radius:3px; box-shadow:0 0 0 2px #fff, 0 0 0 3px rgba(27,25,23,.18); }
+.door-covers img:nth-child(1){ transform:rotate(-12deg) translateY(6px); }
+.door-covers img:nth-child(2){ transform:rotate(-2deg); margin-left:-22px; }
+.door-covers img:nth-child(3){ transform:rotate(9deg) translateY(4px); margin-left:-22px; }
+/* stack */
 .hub1{ display:flex; flex-direction:column; gap:12px; }
-.hub1-card{ align-items:center; gap:14px; padding:16px; min-height:96px; }
-.hub1-card .hub-txt{ flex:1; }
-.hub1-fan{ display:flex; flex:none; }
-.hub1-fan img, .hub1-fan .hub-miss{ width:40px; aspect-ratio:2/3; object-fit:cover; border-radius:3px; box-shadow:0 0 0 2px var(--card-w); }
-.hub1-fan > * + *{ margin-left:-16px; }
+.hub1-card{ align-items:center; gap:14px; padding:18px 16px; min-height:118px; }
+.hub1-card .door-txt{ max-width:calc(100% - 150px); }
+.hub1-card .door-covers{ right:-26px; }
+/* feature + pair */
 .hub2{ display:flex; flex-direction:column; gap:12px; }
-.hub2-lead{ flex-direction:column; gap:16px; padding:16px; }
-.hub2-row{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
-.hub2-row img, .hub2-row .hub-miss{ width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:3px; }
-.hub2-foot{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.hub2-lead{ flex-direction:column; align-items:flex-start; gap:14px; padding:18px; min-height:190px; }
+.hub2-lead .door-t{ font-size:28px; }
+.hub2-lead .door-txt{ margin-top:auto; max-width:48%; }
+.hub2-lead .door-covers img{ width:78px; }
+.hub2-lead .door-covers img + img{ margin-left:-30px; }
 .hub2-pair{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.hub2-small{ flex-direction:column; gap:6px; padding:16px; min-height:150px; }
-.hub2-mini{ display:flex; margin-top:auto; padding-top:8px; }
-.hub2-mini img, .hub2-mini .hub-miss{ width:28px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 2px var(--card-w); }
-.hub2-mini > * + *{ margin-left:-10px; }
+.hub2-small{ flex-direction:column; align-items:flex-start; gap:10px; padding:14px; min-height:170px; }
+.hub2-small .door-t{ font-size:18px; }
+.hub2-small .door-covers{ right:-10px; bottom:-16px; }
+.hub2-small .door-covers img{ width:50px; }
+.hub2-small .door-covers img + img{ margin-left:-18px; }
+.hub2-small .door-covers img:nth-child(3){ display:none; }
+/* tiles */
 .hub3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.hub3-tile{ flex-direction:column; gap:4px; padding:10px; }
-.hub3-mosaic{ display:grid; grid-template-columns:1fr 1fr; gap:3px; aspect-ratio:4/5; margin-bottom:8px; overflow:hidden; border-radius:4px; }
-.hub3-mosaic img, .hub3-mosaic .hub-miss{ width:100%; height:100%; object-fit:cover; }
-.hub3-empty{ grid-column:1 / -1; align-self:center; text-align:center; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
-.hub3-tile .hub-t{ font-size:15px; line-height:1.2; }
-@media (min-width:560px){ .hub3-tile .hub-t{ font-size:18px; } }
+.hub3-tile{ flex-direction:column; align-items:flex-start; gap:8px; padding:12px; aspect-ratio:3/5.4; }
+.hub3-tile .door-txt{ margin-top:auto; }
+.hub3-tile .door-t{ font-size:15px; }
+.hub3-tile .door-n{ font-size:10.5px; letter-spacing:.08em; }
+.hub3-tile .door-covers{ right:-12px; bottom:auto; top:32%; }
+.hub3-tile .door-covers img{ width:40px; }
+.hub3-tile .door-covers img + img{ margin-left:-16px; }
+.hub3-tile .door-covers img:nth-child(3){ display:none; }
+@media (min-width:560px){ .hub3-tile .door-t{ font-size:19px; } .hub3-tile .door-covers img{ width:56px; } }
+/* the list's header: the card's print, its sticker large */
+.door-hero{ flex-direction:column; align-items:center; text-align:center; cursor:default; gap:6px; padding:24px 16px; margin-bottom:24px; }
+.door-hero h1{ margin:8px 0 0; font-family:var(--serif); font-weight:600; font-size:34px; line-height:1.1; letter-spacing:-.015em; color:var(--door-tx); }

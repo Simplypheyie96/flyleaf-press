@@ -127,80 +127,148 @@ function IndexMonthsYear({ groups, rowsView }: P) {
   )
 }
 
-export const CARDS = [
-  { key: '1', name: 'Stacked doors' },
-  { key: '2', name: 'Feature + pair' },
-  { key: '3', name: 'Three tiles' },
-] as const
-export type CardsKey = (typeof CARDS)[number]['key']
-export function useCards(): CardsKey | null {
-  const [p] = useSearchParams()
-  if (!import.meta.env.DEV) return null
-  const v = p.get('cards')
-  return CARDS.some((x) => x.key === v) ? (v as CardsKey) : null
+/* ── Each shelf's identity: a printed ground, a drawn die-cut sticker and a
+   faint pattern of its own shape. Printed palette, so it stays put in dark mode. */
+const SHAPES = {
+  /* a pencil, for writing reviews */
+  reviews: { outline: 'M6 26H46L58 32L46 38H6Z', rot: -35, parts: [
+    ['M6 26H15V38H6Z', '#F3B6BF'], ['M15 26H19V38H15Z', '#B9B1A4'], ['M19 26H46V38H19Z', '#F6EBD9'],
+    ['M46 26L58 32L46 38Z', '#E8C9A0'], ['M53.5 29.7L58 32L53.5 34.3Z', '#221E1B'],
+  ] },
+  /* a star, for books you're hoping to read */
+  hopefuls: { outline: 'M32 7L38.5 24.1L56.7 25L42.5 36.4L47.3 54L32 44L16.7 54L21.5 36.4L7.3 25L25.5 24.1Z', rot: -8, parts: [
+    ['M32 7L38.5 24.1L56.7 25L42.5 36.4L47.3 54L32 44L16.7 54L21.5 36.4L7.3 25L25.5 24.1Z', '#C08D22'],
+  ] },
+  /* a bookmark, left where you stopped */
+  dnf: { outline: 'M20 6H44V58L32 47L20 58Z', rot: 8, parts: [['M20 6H44V58L32 47L20 58Z', '#C2410C']] },
+} as const
+export type DoorId = keyof typeof SHAPES
+
+export function Sticker({ id, size = 56 }: { id: DoorId; size?: number }) {
+  const sh = SHAPES[id]
+  return (
+    <svg className="door-sticker" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <g transform={`rotate(${sh.rot} 32 32)`}>
+        <path d={sh.outline} fill="#fff" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
+        {sh.parts.map(([d, c], i) => <path key={i} d={d} fill={c} />)}
+        <path d={sh.outline} fill="none" stroke="#1B1917" strokeWidth="1.3" strokeLinejoin="round" />
+      </g>
+    </svg>
+  )
 }
-
-export type Door = { id: 'reviews' | 'hopefuls' | 'dnf'; label: string; count: number; covers: (string | undefined)[]; line?: string }
-
-const Cov = ({ src }: { src?: string }) => src ? <img src={src} alt="" loading="lazy" /> : <span className="hub-miss" />
-const Arrow = () => (
-  /* Remix arrow-right-s-line */
-  <svg className="hub-arrow" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
+/* the shape's outline, small and faint, scattered */
+const patCache: Partial<Record<DoorId, string>> = {}
+export function doorPattern(id: DoorId) {
+  if (patCache[id]) return patCache[id]!
+  const o = SHAPES[id].outline
+  const one = (x: number, y: number, k: number, r: number) =>
+    `<path transform='translate(${x} ${y}) rotate(${r} 32 32) scale(${k})' d='${o}' vector-effect='non-scaling-stroke'/>`
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='rgba(27,25,23,.14)' stroke-width='1.2' stroke-linejoin='round'>${one(8, 10, .42, -20)}${one(92, 52, .32, 25)}${one(30, 100, .36, 10)}</svg>`
+  return (patCache[id] = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`)
+}
+/* real covers, tilted and cropped by the card's edge */
+export const TiltCovers = ({ covers }: { covers: (string | undefined)[] }) => (
+  <span className="door-covers" aria-hidden="true">
+    {covers.filter(Boolean).slice(0, 3).map((c, i) => <img key={i} src={c} alt="" loading="lazy" />)}
+  </span>
 )
+
+export type Door = { id: DoorId; label: string; count: number; covers: (string | undefined)[]; line?: string }
+
 const countLine = (d: Door) => d.count ? plural(d.count, 'book') : 'None yet'
 
 /* The Shelf's front: one card per kind of book; each opens its own list. */
-export function ShelfHub({ cards, doors, open }: { cards: CardsKey; doors: Door[]; open: (id: Door['id']) => void }) {
-  if (cards === '1') return (
-    <div className="hub1">
-      {doors.map((d) => (
-        <button key={d.id} type="button" className="hub-card hub1-card" onClick={() => open(d.id)}>
-          <span className="hub-txt">
-            <span className="hub-t">{d.label}</span>
-            <span className="hub-n">{countLine(d)}</span>
-            {d.line && <span className="hub-line">{d.line}</span>}
-          </span>
-          <span className="hub1-fan" aria-hidden="true">{d.covers.slice(0, 3).map((c, i) => <Cov key={i} src={c} />)}</span>
-          <Arrow />
+export const LOOKS = [
+  { id: 'stack', label: 'Stack', d: 'M19 11V5H5V11H19ZM19 13H5V19H19V13ZM4 3H20C20.5523 3 21 3.44772 21 4V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V4C3 3.44772 3.44772 3 4 3Z' },
+  { id: 'feature', label: 'Feature', d: 'M22 20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20ZM11 15H4V19H11V15ZM20 11H13V19H20V11ZM11 5H4V13H11V5ZM20 5H13V9H20V5Z' },
+  { id: 'tiles', label: 'Tiles', d: 'M11 5H5V19H11V5ZM13 5V19H19V5H13ZM4 3H20C20.5523 3 21 3.44772 21 4V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V4C3 3.44772 3.44772 3 4 3Z' },
+] as const
+export type Look = (typeof LOOKS)[number]['id']
+
+/* how the front is laid out is the reader's choice; the icons are Remix layout glyphs */
+export function LookPick({ look, onLook }: { look: Look; onLook: (l: Look) => void }) {
+  return (
+    <div className="seg look-pick" role="radiogroup" aria-label="Shelf look">
+      {LOOKS.map((l) => (
+        <button key={l.id} type="button" role="radio" aria-checked={look === l.id} aria-label={l.label} title={l.label} onClick={() => onLook(l.id)}>
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d={l.d} /></svg>
         </button>
       ))}
     </div>
   )
-  if (cards === '2') {
+}
+
+const doorStyle = (id: DoorId) => ({ backgroundImage: doorPattern(id) })
+
+/* The Shelf's front: one printed card per kind of book; each opens its own list. */
+export function ShelfHub({ look, doors, open }: { look: Look; doors: Door[]; open: (id: Door['id']) => void }) {
+  if (look === 'feature') {
     const [lead, ...rest] = doors
     return (
       <div className="hub2">
-        <button type="button" className="hub-card hub2-lead" onClick={() => open(lead.id)}>
-          <span className="hub2-row" aria-hidden="true">{lead.covers.slice(0, 5).map((c, i) => <Cov key={i} src={c} />)}</span>
-          <span className="hub2-foot">
-            <span className="hub-txt"><span className="hub-t">{lead.label}</span>{lead.line && <span className="hub-line">{lead.line}</span>}</span>
-            <span className="hub-big">{lead.count}</span>
+        <button type="button" className={`door door--${lead.id} hub2-lead`} style={doorStyle(lead.id)} onClick={() => open(lead.id)}>
+          <Sticker id={lead.id} size={52} />
+          <span className="door-txt">
+            <span className="door-t">{lead.label}</span>
+            <span className="door-n">{countLine(lead)}</span>
+            {lead.line && <span className="door-line">{lead.line}</span>}
           </span>
+          <TiltCovers covers={lead.covers} />
         </button>
         <div className="hub2-pair">
           {rest.map((d) => (
-            <button key={d.id} type="button" className="hub-card hub2-small" onClick={() => open(d.id)}>
-              <span className="hub-big">{d.count || '–'}</span>
-              <span className="hub-t">{d.label}</span>
-              <span className="hub2-mini" aria-hidden="true">{d.covers.slice(0, 3).map((c, i) => <Cov key={i} src={c} />)}</span>
+            <button key={d.id} type="button" className={`door door--${d.id} hub2-small`} style={doorStyle(d.id)} onClick={() => open(d.id)}>
+              <Sticker id={d.id} size={40} />
+              <span className="door-txt">
+                <span className="door-t">{d.label}</span>
+                <span className="door-n">{countLine(d)}</span>
+              </span>
+              <TiltCovers covers={d.covers} />
             </button>
           ))}
         </div>
       </div>
     )
   }
-  return (
+  if (look === 'tiles') return (
     <div className="hub3">
       {doors.map((d) => (
-        <button key={d.id} type="button" className="hub-card hub3-tile" onClick={() => open(d.id)}>
-          <span className="hub3-mosaic" aria-hidden="true">
-            {d.covers.length ? d.covers.slice(0, 4).map((c, i) => <Cov key={i} src={c} />) : <span className="hub3-empty">None yet</span>}
+        <button key={d.id} type="button" className={`door door--${d.id} hub3-tile`} style={doorStyle(d.id)} onClick={() => open(d.id)}>
+          <Sticker id={d.id} size={44} />
+          <TiltCovers covers={d.covers} />
+          <span className="door-txt">
+            <span className="door-t">{d.label}</span>
+            <span className="door-n">{countLine(d)}</span>
           </span>
-          <span className="hub-t">{d.label}</span>
-          <span className="hub-n">{d.count ? plural(d.count, 'book') : '0 books'}</span>
         </button>
       ))}
     </div>
+  )
+  return (
+    <div className="hub1">
+      {doors.map((d) => (
+        <button key={d.id} type="button" className={`door door--${d.id} hub1-card`} style={doorStyle(d.id)} onClick={() => open(d.id)}>
+          <Sticker id={d.id} size={44} />
+          <span className="door-txt">
+            <span className="door-t">{d.label}</span>
+            <span className="door-n">{countLine(d)}</span>
+            {d.line && <span className="door-line">{d.line}</span>}
+          </span>
+          <TiltCovers covers={d.covers} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/* opening a card: the list sits under a header in that card's own print */
+export function DoorHero({ door }: { door: Door }) {
+  return (
+    <header className={`door door--${door.id} door-hero`} style={doorStyle(door.id)}>
+      <Sticker id={door.id} size={84} />
+      <h1>{door.label}</h1>
+      <span className="door-n">{countLine(door)}</span>
+    </header>
   )
 }
 
