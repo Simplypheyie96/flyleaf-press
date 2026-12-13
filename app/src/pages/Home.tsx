@@ -10,6 +10,8 @@ import { Face } from '../components/Face'
 import { InstallNotice } from '../components/InstallNotice'
 import { BRAND, storeApp } from '../native'
 import { StoryShare } from './HopefulsDetail'
+import { HomeHopes, HOPE_VIEWS, useHopeView } from './HomeProto'
+import { Switcher } from './ShelfProto'
 import { CarryOver, HopeRail, HopeRow, ReadingList, shiftMonth, useHopes } from '../components/Hopes'
 import { fmtRating, monthKey, monthName, currentMonthKey } from '../format'
 import calendar from '../assets/emoji/tear-off-calendar.svg'
@@ -34,6 +36,7 @@ function partOfDay(): string {
 export function Home({ settings }: { settings: Settings }) {
   const reviews = useLiveQuery(() => db.reviews.orderBy('finished').reverse().toArray(), [])
   const hopes = useHopes()
+  const hopeView = useHopeView()
   const [sharing, setSharing] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!reviews || !hopes) return null
@@ -102,6 +105,7 @@ export function Home({ settings }: { settings: Settings }) {
           </div>
         )}
 
+        {hopeView ? <HomeHopes view={hopeView} hopes={hopes} month={nowKey} /> : <>
         <div className="sec-h">
           <span className="ui-lbl">Hopefuls · {monthName(nowKey)}</span>
           <Link className="ui-lbl" to={`/hopefuls/${nowKey}`}>Open list →</Link>
@@ -112,6 +116,7 @@ export function Home({ settings }: { settings: Settings }) {
         ) : (
           <div className="field"><div className="mo-list"><HopeRow k={nowKey} hopes={hopes} /></div></div>
         )}
+        </>}
         {/* last month's leftovers, once the month has turned */}
         <CarryOver month={shiftMonth(nowKey, -1)} />
 
@@ -169,6 +174,7 @@ export function Home({ settings }: { settings: Settings }) {
       {sharing && (
         <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />
       )}
+      {hopeView && <Switcher param="hopes" options={HOPE_VIEWS} current={hopeView} />}
     </div>
   )
 }

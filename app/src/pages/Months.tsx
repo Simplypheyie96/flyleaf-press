@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { CollageViews, COLLAGE_VIEWS, useCollageView } from './CollageProto'
+import { Switcher } from './ShelfProto'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
@@ -62,6 +64,7 @@ function SpanRow({ s, open }: { s: Span; open: boolean }) {
 export function Months() {
   const reviews = useLiveQuery(() => db.reviews.orderBy('finished').reverse().toArray(), [])
   const [chosen, setTab] = useState<'months' | 'years'>('months')
+  const view = useCollageView()
   /* Which year sections have been opened or shut BY HAND. Only the exceptions
      are held, never the whole state — the default is a rule (the newest year
      is open, every earlier one is a single line), and a Set seeded once from
@@ -110,6 +113,8 @@ export function Months() {
           </span>
         </header>
 
+        {view && <CollageViews view={view} read={read} />}
+        {!view && <>
         {tab === 'months' && months.length === 0 && (
           <div className="empty">
             <div className="ui-h">No months yet</div>
@@ -170,7 +175,9 @@ export function Months() {
             </div>
           )
         )}
+        </>}
       </div>
+      {view && <Switcher param="view" options={COLLAGE_VIEWS} current={view} />}
     </div>
   )
 }

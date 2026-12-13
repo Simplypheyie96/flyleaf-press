@@ -163,7 +163,7 @@ export function doorPattern(id: DoorId) {
   const o = SHAPES[id].outline
   const one = (x: number, y: number, k: number, r: number) =>
     `<path transform='translate(${x} ${y}) rotate(${r} 32 32) scale(${k})' d='${o}' vector-effect='non-scaling-stroke'/>`
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='rgba(27,25,23,.14)' stroke-width='1.2' stroke-linejoin='round'>${one(8, 10, .42, -20)}${one(92, 52, .32, 25)}${one(30, 100, .36, 10)}</svg>`
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='#000' stroke-width='1.2' stroke-linejoin='round'>${one(8, 10, .42, -20)}${one(92, 52, .32, 25)}${one(30, 100, .36, 10)}</svg>`
   return (patCache[id] = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`)
 }
 /* real covers, tilted and cropped by the card's edge */
@@ -198,10 +198,69 @@ export function LookPick({ look, onLook }: { look: Look; onLook: (l: Look) => vo
   )
 }
 
-const doorStyle = (id: DoorId) => ({ backgroundImage: doorPattern(id) })
+const doorStyle = (id: DoorId) => ({ ['--door-pat' as string]: doorPattern(id) })
 
 /* The Shelf's front: one printed card per kind of book; each opens its own list. */
-export function ShelfHub({ look, doors, open }: { look: Look; doors: Door[]; open: (id: Door['id']) => void }) {
+export const CARD_STYLES = [
+  { key: 'A', name: 'On a shelf' },
+  { key: 'B', name: 'Paper objects' },
+  { key: 'C', name: 'Polaroids' },
+] as const
+export function useCardStyle(): string | null {
+  const [p] = useSearchParams()
+  const v = p.get('cardstyle')
+  return import.meta.env.DEV && CARD_STYLES.some((x) => x.key === v) ? v : null
+}
+
+function CreativeDoors({ style, doors, open }: { style: string; doors: Door[]; open: (id: Door['id']) => void }) {
+  const real = (d: Door) => d.covers.filter(Boolean) as string[]
+  if (style === 'A') return (
+    <div className="hub1">
+      {doors.map((d) => (
+        <button key={d.id} type="button" className={`door door--${d.id} cs-rail`} style={doorStyle(d.id)} onClick={() => open(d.id)}>
+          <span className="door-txt"><span className="door-t">{d.label}</span><span className="door-n">{countLine(d)}</span></span>
+          <span className="cs-rail-books" aria-hidden="true">
+            <span className="cs-rail-lean"><Sticker id={d.id} size={34} /></span>
+            {real(d).slice(0, 5).map((c, i) => <img key={i} src={c} alt="" loading="lazy" />)}
+          </span>
+          <span className="cs-rail-bar" aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  )
+  if (style === 'B') return (
+    <div className="cs-papers">
+      {doors.map((d) => (
+        <button key={d.id} type="button" className={`cs-paper cs-paper--${d.id} door--${d.id}`} onClick={() => open(d.id)}>
+          <span className="cs-peek" aria-hidden="true">{real(d).slice(0, 3).map((c, i) => <img key={i} src={c} alt="" loading="lazy" />)}</span>
+          {d.id === 'reviews' && <span className="cs-tab" aria-hidden="true" />}
+          <span className="door cs-front" style={doorStyle(d.id)}>
+            {d.id === 'hopefuls' && <svg className="cs-flap" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 18L100 0" fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" /></svg>}
+            <Sticker id={d.id} size={36} />
+            <span className="door-txt"><span className="door-t">{d.label}</span><span className="door-n">{countLine(d)}</span></span>
+          </span>
+          {d.id === 'dnf' && <span className="cs-ribbon" aria-hidden="true" />}
+        </button>
+      ))}
+    </div>
+  )
+  return (
+    <div className="cs-polas">
+      {doors.map((d, i) => (
+        <button key={d.id} type="button" className={`cs-pola door--${d.id}`} style={{ rotate: `${[-1.5, 1.2, -0.8][i]}deg` }} onClick={() => open(d.id)}>
+          <span className="cs-tape" aria-hidden="true" />
+          <span className="door cs-photo" style={doorStyle(d.id)}>
+            {real(d).length ? real(d).slice(0, 4).map((c, j) => <img key={j} src={c} alt="" loading="lazy" />) : <Sticker id={d.id} size={44} />}
+          </span>
+          <span className="cs-cap">{d.label} · {d.count}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function ShelfHub({ look, doors, open, style }: { look: Look; doors: Door[]; open: (id: Door['id']) => void; style?: string | null }) {
+  if (style) return <CreativeDoors style={style} doors={doors} open={open} />
   if (look === 'feature') {
     const [lead, ...rest] = doors
     return (
@@ -341,7 +400,7 @@ export function Switcher({ param, options, current }: { param: string; options: 
       <button type="button" aria-label="Previous version" onClick={() => go(-1)}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg>
       </button>
-      <span>{param === 'cards' ? 'Cards' : 'Months'} {current} · {options[i].name}</span>
+      <span>{({ cardstyle: 'Cards', hopes: 'Hopefuls', view: 'Collage' } as Record<string, string>)[param] ?? 'Months'} {current} · {options[i].name}</span>
       <button type="button" aria-label="Next version" onClick={() => go(1)}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
       </button>

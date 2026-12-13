@@ -1,4 +1,4 @@
-import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, ShelfHub, DnfList, dnfItems, LookPick, DoorHero, type Door } from './ShelfProto'
+import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, ShelfHub, DnfList, dnfItems, LookPick, DoorHero, CARD_STYLES, useCardStyle, type Door } from './ShelfProto'
 import { currentMonthKey } from '../format'
 import { useState } from 'react'
 import { RestoreNotice } from '../components/RestoreNotice'
@@ -61,6 +61,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   const cards = import.meta.env.DEV && params.get('cards') !== '0'
   const variant = useVariant() ?? (cards ? 'A' : null)
   const rawTab = params.get('tab')
+  const cardStyle = useCardStyle()
   const [tools, setTools] = useState(false)
   if (!allReviews || !hopes) return null
   /* PROTOTYPE: with the cards front, a book you didn't finish lives only behind its own card */
@@ -201,13 +202,13 @@ export function Shelf({ settings }: { settings: Settings }) {
         {cards && door && <DoorHero door={door} />}
         {!(cards && door) && <header className="app-head">
           <h1>Shelf</h1>
-          {inHub && <LookPick look={look} onLook={(shelfLook) => db.settings.put({ ...settings, shelfLook })} />}
+          {inHub && !cardStyle && <LookPick look={look} onLook={(shelfLook) => db.settings.put({ ...settings, shelfLook })} />}
           {!variant && !cards && <span>{tab === 'hopefuls'
             ? `${hopes.all.length} hopeful${hopes.all.length === 1 ? '' : 's'}`
             : `${reviews.length} review${reviews.length === 1 ? '' : 's'}`}</span>}
         </header>}
 
-        {inHub && <ShelfHub look={look} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
+        {inHub && <ShelfHub look={look} style={cardStyle} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
         {isDnf && <DnfList items={dnf} />}
 
         {!cards && <div className="seg seg--full" role="tablist" aria-label="Shelf">
@@ -336,6 +337,7 @@ export function Shelf({ settings }: { settings: Settings }) {
         ))}
         </>}
       </div>
+      {inHub && cardStyle && <Switcher param="cardstyle" options={CARD_STYLES} current={cardStyle} />}
       {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}
     </div>
   )
