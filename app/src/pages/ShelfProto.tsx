@@ -130,6 +130,11 @@ function IndexMonthsYear({ groups, rowsView }: P) {
 /* ── Each shelf's identity: a printed ground, a drawn die-cut sticker and a
    faint pattern of its own shape. Printed palette, so it stays put in dark mode. */
 const SHAPES = {
+  /* an open book, for what's in your hands */
+  reading: { outline: 'M4 16C13 12 23 14 32 19C41 14 51 12 60 16V50C51 46 41 48 32 53C23 48 13 46 4 50Z', rot: -6, parts: [
+    ['M4 16C13 12 23 14 32 19V53C23 48 13 46 4 50Z', '#F6EBD9'], ['M32 19C41 14 51 12 60 16V50C51 46 41 48 32 53Z', '#FFFDF7'],
+    ['M31 19H33V53H31Z', '#2F6B5A'],
+  ] },
   /* a pencil, for writing reviews */
   reviews: { outline: 'M6 26H46L58 32L46 38H6Z', rot: -35, parts: [
     ['M6 26H15V38H6Z', '#F3B6BF'], ['M15 26H19V38H15Z', '#B9B1A4'], ['M19 26H46V38H19Z', '#F6EBD9'],

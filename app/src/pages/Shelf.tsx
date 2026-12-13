@@ -9,7 +9,10 @@ import type { Settings, ShelfView, Review } from '../types'
 import { STYLE_GROUNDS } from '../types'
 import { fmtRating, monthKey, monthName } from '../format'
 import { Select } from '../components/Select'
-import { HopeRow, hopeMonths, useHopes } from '../components/Hopes'
+import { HopeRow, hopeMonths, useHopes, ReadingList } from '../components/Hopes'
+import { StoryShare } from './HopefulsDetail'
+import type { Hopeful, StyleId } from '../types'
+import { liveStyle } from '../types'
 import { ShelfYears, YearFold, type MonthGroup } from './ShelfYears'
 
 /* The Shelf — the whole library in the reader's choice of display (rows or a
@@ -63,16 +66,20 @@ export function Shelf({ settings }: { settings: Settings }) {
   const rawTab = params.get('tab')
   const cardStyle = useCardStyle()
   const [tools, setTools] = useState(false)
+  const [sharing, setSharing] = useState<Hopeful | null>(null)
+  const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!allReviews || !hopes) return null
   /* PROTOTYPE: with the cards front, a book you didn't finish lives only behind its own card */
   const reviews = cards ? allReviews.filter((r) => !r.dnf) : allReviews
   const inHub = !!cards && !rawTab
   const isDnf = !!cards && rawTab === 'dnf'
+  const isReading = !!cards && rawTab === 'reading'
   const dnf = dnfItems(allReviews, hopes.all)
   const newest = [...reviews].sort((a, b) => b.finished.localeCompare(a.finished))
   const waiting = hopes.all.filter((h) => !hopes.isRead(h) && !h.dnfAt).sort((a, b) => b.month.localeCompare(a.month))
   const thisMonth = waiting.filter((h) => h.month === currentMonthKey()).length
   const doors: Door[] = [
+    { id: 'reading', label: 'Reading now', count: hopes.reading.length, covers: hopes.reading.map((h) => h.cover), line: hopes.reading[0] && `Latest: ${hopes.reading[0].title}` },
     { id: 'reviews', label: 'Reviews', count: reviews.length, covers: newest.map((r) => r.cover), line: newest[0] && `Latest: ${newest[0].title}` },
     { id: 'hopefuls', label: 'Hopefuls', count: waiting.length, covers: waiting.map((h) => h.cover), line: thisMonth ? `${thisMonth} for this month` : undefined },
     { id: 'dnf', label: "Didn't finish", count: dnf.length, covers: dnf.map((x) => x.cover) },
@@ -210,6 +217,9 @@ export function Shelf({ settings }: { settings: Settings }) {
 
         {inHub && <ShelfHub look={look} style={cardStyle} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
         {isDnf && <DnfList items={dnf} />}
+        {isReading && (hopes.reading.length
+          ? <ReadingList books={hopes.reading} onShare={setSharing} />
+          : <p className="mo-note">Nothing in your hands. Start a hopeful and it waits here.</p>)}
 
         {!cards && <div className="seg seg--full" role="tablist" aria-label="Shelf">
           {TABS.map((t) => (
@@ -220,7 +230,7 @@ export function Shelf({ settings }: { settings: Settings }) {
           ))}
         </div>}
 
-        {!inHub && !isDnf && tab === 'hopefuls' && (
+        {!inHub && !isDnf && !isReading && tab === 'hopefuls' && (
           <>
             {!cards && <p className="mo-note">Books you mean to read, listed by the month you mean to read them.</p>}
             <div className="field">
@@ -229,7 +239,7 @@ export function Shelf({ settings }: { settings: Settings }) {
           </>
         )}
 
-        {!inHub && !isDnf && tab === 'reviews' && <>
+        {!inHub && !isDnf && !isReading && tab === 'reviews' && <>
 
         {reviews.length > 0 && (
           <div className="shelf-tools">
@@ -337,6 +347,7 @@ export function Shelf({ settings }: { settings: Settings }) {
         ))}
         </>}
       </div>
+      {sharing && <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />}
       {inHub && cardStyle && <Switcher param="cardstyle" options={CARD_STYLES} current={cardStyle} />}
       {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}
     </div>

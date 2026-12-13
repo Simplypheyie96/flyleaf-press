@@ -1738,9 +1738,10 @@ button.hero-read-open.hero-read-t{ padding:11px 0; margin:-5px 0 -11px; }
 .door::before{ content:""; position:absolute; inset:0; z-index:-1; background:var(--ink); opacity:.12;
   -webkit-mask:var(--door-pat) 0 0/150px 150px; mask:var(--door-pat) 0 0/150px 150px; }
 /* three shades of the theme's own colour */
-.door--reviews{ --door-bg:color-mix(in srgb, var(--ink) 16%, var(--card-w)); }
-.door--hopefuls{ --door-bg:color-mix(in srgb, var(--ink) 9%, var(--card-w)); }
-.door--dnf{ --door-bg:color-mix(in srgb, var(--ink) 4%, var(--card-w)); }
+.door--reading{ --door-bg:color-mix(in srgb, var(--ink) 20%, var(--card-w)); }
+.door--reviews{ --door-bg:color-mix(in srgb, var(--ink) 14%, var(--card-w)); }
+.door--hopefuls{ --door-bg:color-mix(in srgb, var(--ink) 8%, var(--card-w)); }
+.door--dnf{ --door-bg:color-mix(in srgb, var(--ink) 3%, var(--card-w)); }
 .door-sticker{ flex:none; position:relative; z-index:1; }
 .door-txt{ position:relative; z-index:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
 .door-t{ font-family:var(--serif); font-weight:600; font-size:21px; line-height:1.15; letter-spacing:-.01em; }
@@ -1765,6 +1766,7 @@ button.hero-read-open.hero-read-t{ padding:11px 0; margin:-5px 0 -11px; }
 .hub2-lead .door-covers img{ width:78px; }
 .hub2-lead .door-covers img + img{ margin-left:-30px; }
 .hub2-pair{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hub2-pair > :last-child:nth-child(odd){ grid-column:1 / -1; min-height:120px; }
 .hub2-small{ flex-direction:column; align-items:flex-start; gap:10px; padding:14px; min-height:170px; }
 .hub2-small .door-t{ font-size:18px; }
 .hub2-small .door-covers{ right:-10px; bottom:-16px; }
@@ -1772,8 +1774,10 @@ button.hero-read-open.hero-read-t{ padding:11px 0; margin:-5px 0 -11px; }
 .hub2-small .door-covers img + img{ margin-left:-18px; }
 .hub2-small .door-covers img:nth-child(3){ display:none; }
 /* tiles */
-.hub3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.hub3-tile{ flex-direction:column; align-items:flex-start; gap:8px; padding:12px; aspect-ratio:3/5.4; }
+.hub3{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+@media (min-width:560px){ .hub3{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.hub3-tile{ flex-direction:column; align-items:flex-start; gap:8px; padding:12px; aspect-ratio:4/5; }
+@media (min-width:560px){ .hub3-tile{ aspect-ratio:3/5.2; } }
 .hub3-tile .door-txt{ margin-top:auto; }
 .hub3-tile .door-t{ font-size:15px; }
 .hub3-tile .door-n{ font-size:10.5px; letter-spacing:.08em; }
