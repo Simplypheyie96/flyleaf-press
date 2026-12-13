@@ -106,7 +106,7 @@ function IndexMonthsYear({ groups, rowsView }: P) {
           const g = byKey.get(key)
           return (
             <button key={key} type="button" className="shelf-cal-m" disabled={!g} aria-pressed={pick === key}
-              aria-label={`${monthName(key)}, ${plural(g?.rows.length ?? 0, 'book')}`} onClick={() => setPick(key)}>
+              aria-label={`${monthName(key)}, ${plural(g?.rows.length ?? 0, 'book')}`} onClick={() => setPick(pick === key ? undefined : key)}>
               <span className="shelf-cal-n">{monthName(key).slice(0, 3)}</span>
               <span className="shelf-cal-c">{g ? g.rows.length : '–'}</span>
             </button>
