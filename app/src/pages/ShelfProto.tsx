@@ -182,6 +182,8 @@ export const LOOKS = [
   { id: 'stack', label: 'Stack', d: 'M19 11V5H5V11H19ZM19 13H5V19H19V13ZM4 3H20C20.5523 3 21 3.44772 21 4V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V4C3 3.44772 3.44772 3 4 3Z' },
   { id: 'feature', label: 'Feature', d: 'M22 20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20ZM11 15H4V19H11V15ZM20 11H13V19H20V11ZM11 5H4V13H11V5ZM20 5H13V9H20V5Z' },
   { id: 'tiles', label: 'Tiles', d: 'M11 5H5V19H11V5ZM13 5V19H19V5H13ZM4 3H20C20.5523 3 21 3.44772 21 4V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V4C3 3.44772 3.44772 3 4 3Z' },
+  { id: 'rail', label: 'On a shelf', d: 'M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z' },
+  { id: 'paper', label: 'Paper', d: 'M4 5V19H20V7H11.5858L9.58579 5H4ZM12.4142 5H21C21.5523 5 22 5.44772 22 6V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H10.4142L12.4142 5Z' },
 ] as const
 export type Look = (typeof LOOKS)[number]['id']
 
@@ -261,6 +263,8 @@ function CreativeDoors({ style, doors, open }: { style: string; doors: Door[]; o
 
 export function ShelfHub({ look, doors, open, style }: { look: Look; doors: Door[]; open: (id: Door['id']) => void; style?: string | null }) {
   if (style) return <CreativeDoors style={style} doors={doors} open={open} />
+  if (look === 'rail') return <CreativeDoors style="A" doors={doors} open={open} />
+  if (look === 'paper') return <CreativeDoors style="B" doors={doors} open={open} />
   if (look === 'feature') {
     const [lead, ...rest] = doors
     return (
@@ -400,7 +404,7 @@ export function Switcher({ param, options, current }: { param: string; options: 
       <button type="button" aria-label="Previous version" onClick={() => go(-1)}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg>
       </button>
-      <span>{({ cardstyle: 'Cards', hopes: 'Hopefuls', view: 'Collage' } as Record<string, string>)[param] ?? 'Months'} {current} · {options[i].name}</span>
+      <span>{({ cardstyle: 'Cards', hopes: 'Hopefuls', view: 'Collage', years: 'Years' } as Record<string, string>)[param] ?? 'Months'} {current} · {options[i].name}</span>
       <button type="button" aria-label="Next version" onClick={() => go(1)}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
       </button>

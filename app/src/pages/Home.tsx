@@ -174,7 +174,7 @@ export function Home({ settings }: { settings: Settings }) {
       {sharing && (
         <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />
       )}
-      {hopeView && <Switcher param="hopes" options={HOPE_VIEWS} current={hopeView} />}
+      {hopeView && new URLSearchParams(location.search).has('hopes') && <Switcher param="hopes" options={HOPE_VIEWS} current={hopeView} />}
     </div>
   )
 }

@@ -14,7 +14,8 @@ export const HOPE_VIEWS = [
 export function useHopeView(): string | null {
   const [p] = useSearchParams()
   const v = p.get('hopes')
-  return import.meta.env.DEV && HOPE_VIEWS.some((x) => x.key === v) ? v : null
+  /* picked: C (fanned stack) is the default in dev; ?hopes=A|B still shows the others */
+  return import.meta.env.DEV ? (HOPE_VIEWS.some((x) => x.key === v) ? v : 'C') : null
 }
 
 const Cover = ({ h, cls }: { h: Hopeful; cls?: string }) =>

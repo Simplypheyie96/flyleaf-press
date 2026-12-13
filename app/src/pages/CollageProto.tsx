@@ -14,7 +14,8 @@ export const COLLAGE_VIEWS = [
 export function useCollageView(): string | null {
   const [p] = useSearchParams()
   const v = p.get('view')
-  return import.meta.env.DEV && COLLAGE_VIEWS.some((x) => x.key === v) ? v : null
+  /* picked: A (wall of months) is the default in dev */
+  return import.meta.env.DEV ? (COLLAGE_VIEWS.some((x) => x.key === v) ? v : 'A') : null
 }
 
 type M = { key: string; rows: Review[] }
@@ -57,11 +58,7 @@ export function CollageViews({ view, read }: { view: string; read: Review[] }) {
   const books = (y: string) => inYear(y).reduce((n, m) => n + m.rows.length, 0)
   if (!months.length) return null
 
-  if (view === 'A') return (
-    <YearFold years={years} summary={(y) => `${plural(inYear(y).length, 'month')} · ${plural(books(y), 'book')}`}>
-      {(y) => <div className="cl-wall" key={y}>{inYear(y).map((m) => <Thumb key={m.key} m={m} short />)}</div>}
-    </YearFold>
-  )
+  if (view === 'A') return <YearWall months={months} years={years} />
 
   if (view === 'B') return <YearPosters years={years} inYear={inYear} books={books} />
 
@@ -118,6 +115,70 @@ function YearPosters({ years, inYear, books }: { years: string[]; inYear: (y: st
             )
           })}
         </div>
+      </div>
+    </>
+  )
+}
+
+export const YEAR_NAVS = [
+  { key: '1', name: 'Year chips' },
+  { key: '2', name: 'Year arrows' },
+  { key: '3', name: 'Year cards' },
+] as const
+function useYearNav() {
+  const [p] = useSearchParams()
+  const v = p.get('years')
+  return YEAR_NAVS.some((x) => x.key === v) ? v! : '1'
+}
+
+/* The wall: one year at a time, chosen from the top; the year's own card leads it. */
+function YearWall({ months, years }: { months: M[]; years: string[] }) {
+  const nav = useYearNav()
+  const [year, setYear] = useState(years[0])
+  const mine = months.filter((m) => m.key.startsWith(year))
+  const all = mine.flatMap((m) => m.rows)
+  const at = years.indexOf(year)
+  const summary = `${plural(all.length, 'book')} · ${plural(mine.length, 'month')} · avg ${fmtRating(avg(all))}`
+  const cover = (y: string) => months.filter((m) => m.key.startsWith(y)).flatMap((m) => m.rows)
+  return (
+    <>
+      {nav === '1' && years.length > 1 && (
+        <div className="cl-chips" role="tablist" aria-label="Year">
+          {years.map((y) => <button key={y} role="tab" aria-selected={y === year} onClick={() => setYear(y)}>{y}<span>{cover(y).length}</span></button>)}
+        </div>
+      )}
+      {nav === '2' && (
+        <div className="cl-arrows">
+          <button type="button" aria-label="Newer year" disabled={at <= 0} onClick={() => setYear(years[at - 1])}>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg>
+          </button>
+          <span className="cl-arrows-y"><span className="cl-poster-y">{year}</span><span className="lib-a">{summary}</span></span>
+          <button type="button" aria-label="Older year" disabled={at >= years.length - 1} onClick={() => setYear(years[at + 1])}>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
+          </button>
+        </div>
+      )}
+      {nav === '3' && (
+        <div className="cl-ycards" role="tablist" aria-label="Year">
+          {years.map((y) => (
+            <button key={y} role="tab" aria-selected={y === year} className="cl-ycard" onClick={() => setYear(y)}>
+              <span className="cl-ycard-m" aria-hidden="true">{cover(y).slice(0, 4).map((r) => <Cv key={r.id} r={r} />)}</span>
+              <span className="cl-ycard-y">{y}</span>
+              <span className="lib-a">{plural(cover(y).length, 'book')}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {nav !== '2' && <p className="lib-a cl-sum">{summary}</p>}
+      <div className="cl-wall">
+        {mine.length > 1 && (
+          <Link to={`/collage/${year}`} className="cl-thumb cl-yeartile">
+            <span className="cl-sheet cl-sheet--year" aria-hidden="true">{all.slice(0, 8).map((r) => <Cv key={r.id} r={r} />)}</span>
+            <span className="cl-thumb-t">{year}, the whole year</span>
+            <span className="lib-a">{plural(all.length, 'book')} on one card</span>
+          </Link>
+        )}
+        {mine.map((m) => <Thumb key={m.key} m={m} short />)}
       </div>
     </>
   )

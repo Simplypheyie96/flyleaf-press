@@ -274,7 +274,7 @@ export interface Grave {
 export type ThemeChoice = 'system' | 'light' | 'dark'
 /** chrome palette and ground pattern; 'paper' is the original ink on paper */
 export type SkinChoice = 'paper' | 'dawn' | 'herb' | 'orbit' | 'frame'
-export type ShelfLook = 'stack' | 'feature' | 'tiles'
+export type ShelfLook = 'stack' | 'feature' | 'tiles' | 'rail' | 'paper'
 export type ShelfView = 'list' | 'covers'
 
 /* Which COLUMN the review is laid on, and therefore what shape the file is.
