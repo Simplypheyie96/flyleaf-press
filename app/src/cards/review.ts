@@ -126,15 +126,7 @@ function seriesLine(rec: Review): string {
 function archive(rec: Review): string {
   return `<article class="card card--mustard s1" style="--rot:-1.1deg;${handVars(rec.hand)}" data-hand="${rec.hand ?? 'kalam'}">
     ${patch(150)}
-    <div class="s1-rail">
-      ${cover(rec, 's1-cover')}
-      ${meta('Started', prettyDate(rec.started))}
-      ${meta(finLabel(rec), prettyDate(rec.finished))}
-      ${pagesMeta(rec)}
-      <div><div class="lbl">Format</div><div style="margin-top:9px">${fmtLine(rec, true)}</div></div>
-      ${rec.series ? meta('Series', `${escapeHtml(rec.series)}${rec.seriesNo ? '<br>' + escapeHtml(rec.seriesNo) : ''}`) : ''}
-      ${tagsMeta(rec)}
-    </div>
+    <div class="s1-rail">${cover(rec, 's1-cover')}</div>
     <div class="s1-main">
       <div class="s1-head">
         <div style="min-width:0">
@@ -143,8 +135,16 @@ function archive(rec: Review): string {
         </div>
         <div class="s1-rate">${ratingBlock(rec, 24)}</div>
       </div>
-      ${body(rec, 30)}
+      <div class="s1-facts">
+        ${meta('Started', prettyDate(rec.started))}
+        ${meta(finLabel(rec), prettyDate(rec.finished))}
+        ${pagesMeta(rec)}
+        <div><div class="lbl">Format</div><div style="margin-top:7px">${fmtLine(rec, true)}</div></div>
+        ${rec.series ? meta('Series', seriesLine(rec)) : ''}
+      </div>
+      ${tagsMeta(rec, 's1-tags')}
     </div>
+    ${body(rec, 26)}
     ${plateRow(rec)}
     ${colophon(rec)}
   </article>`
@@ -155,29 +155,27 @@ function masthead(rec: Review): string {
   return `<article class="card card--sage s2" style="--rot:.3deg;${handVars(rec.hand)}" data-hand="${rec.hand ?? 'kalam'}">
     ${patch(170)}
     <div class="s2-head">
+      <div class="s2-id">
       <div class="s2-kicker">
         <span class="lbl">Review · Nº ${rec.no}</span>
         ${rec.series ? `<span class="lbl">${seriesLine(rec)}</span>` : ''}
       </div>
       <h2 class="title">${escapeHtml(rec.title)}</h2>
       <div class="by s2-by">${escapeHtml(rec.author)}</div>
+      <div class="s2-rate">${ratingBlock(rec, 24)}</div>
+      </div>
       <div class="s2-cover-wrap">
         ${pclip(14)}
         ${cover(rec)}
       </div>
-    </div>
     <hr class="hr s2-rule">
-    <div class="s2-bar">
-      <div class="s2-rate">${ratingBlock(rec, 24)}</div>
-      <div class="s2-meta">
-        <div class="s2-meta-row">
-          ${meta('Started', prettyDate(rec.started))}
-          ${meta(finLabel(rec), prettyDate(rec.finished))}
-          ${pagesMeta(rec)}
-        </div>
-        <div><div class="lbl">Format</div><div style="margin-top:8px">${fmtLine(rec)}</div></div>
-        ${tagsMeta(rec)}
-      </div>
+    <div class="s2-facts">
+      ${meta('Started', prettyDate(rec.started))}
+      ${meta(finLabel(rec), prettyDate(rec.finished))}
+      ${pagesMeta(rec)}
+      <div class="s2-wide"><div class="lbl">Format</div><div style="margin-top:7px">${fmtLine(rec)}</div></div>
+      ${tagsMeta(rec, 's2-full')}
+    </div>
     </div>
     ${body(rec, 30)}
     ${plateRow(rec)}
@@ -229,30 +227,28 @@ function scrapbook(rec: Review): string {
     <span class="s4-washi-1" aria-hidden="true"></span>
     <span class="s4-washi-2" aria-hidden="true"></span>
     ${patch(140)}
-    <div style="display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap">
-      <div class="s4-cover" style="flex:0 0 auto; position:relative">
+    <div class="s4-top">
+      <div class="s4-cover">
         ${pclip(12)}${cover(rec)}
       </div>
-      <div style="flex:1; min-width:200px">
+      <div class="s4-id">
         <div class="s4-label">
           <h2 class="title">${escapeHtml(rec.title)}</h2>
           <span class="by">${escapeHtml(rec.author)}</span>
         </div>
-        <div class="s4-bar" style="margin-top:20px">
+        <div class="s4-bar" style="margin-top:18px">
           <div class="s4-rate">${ratingBlock(rec, 24)}</div>
         </div>
-      </div>
-    </div>
-    <div class="s4-bar">
-      <div class="s4-meta">
+      <div class="s4-meta" style="margin-top:18px">
         <div class="s4-meta-row">
           ${meta('Started', prettyDate(rec.started))}
           ${meta(finLabel(rec), prettyDate(rec.finished))}
           ${pagesMeta(rec)}
           ${rec.series ? meta('Series', seriesLine(rec)) : ''}
+          <div><div class="lbl">Format</div><div style="margin-top:6px">${fmtLine(rec)}</div></div>
         </div>
-        <div><div class="lbl">Format</div><div style="margin-top:8px">${fmtLine(rec)}</div></div>
         ${tagsMeta(rec)}
+      </div>
       </div>
     </div>
     ${body(rec, 28)}
@@ -319,8 +315,8 @@ function jacket(rec: Review): string {
           <span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span>
           ${rec.pages ? `<span class="lbl">Pages</span><span class="val">${rec.pages}</span>` : ''}
           ${rec.series ? `<span class="lbl">Series</span><span class="val">${seriesLine(rec)}</span>` : ''}
-          <span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}
-          ${rec.tags?.length ? `<span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span>` : ''}
+          <span class="lbl lbl--fmt s6-row">Format</span>${fmtRow(rec, 's6-span')}
+          ${rec.tags?.length ? `<span class="lbl s6-row">Tags</span><span class="val s6-span">${tagsText(rec)}</span>` : ''}
         </div>
       </div>
     </div>
@@ -441,6 +437,7 @@ function broadside(rec: Review): string {
     <div class="by bs-by">${escapeHtml(rec.author)}</div>
     <hr class="bs-rule bs-rule--fat">
     <div class="bs-bar">
+      <div class="bs-cut">${cover(rec)}</div>
       <div class="bs-rate">${ratingBlock(rec, 22)}</div>
       <div class="bs-facts">
         ${meta('Started', prettyDate(rec.started))}
@@ -452,10 +449,7 @@ function broadside(rec: Review): string {
     </div>
     ${fmtRow(rec, 'bs-fmt')}
     <hr class="bs-rule">
-    <div class="bs-set">
-      <div class="bs-cut">${cover(rec)}</div>
-      ${body(rec, 0, 'bs-body')}
-    </div>
+    ${body(rec, 14, 'bs-body')}
     ${plateRow(rec)}
     ${colophon(rec)}
   </article>`
@@ -482,18 +476,18 @@ function jcard(rec: Review): string {
           <div class="by">${escapeHtml(rec.author)}</div>
           ${rec.series ? `<div class="lbl jc-series">${seriesLine(rec)}</div>` : ''}
           <div class="jc-rate">${ratingBlock(rec, 20)}</div>
+          <div class="jc-tracks">
+            ${track('01 · Started', prettyDate(rec.started))}
+            ${track('02 · ' + finLabel(rec), prettyDate(rec.finished))}
+            ${rec.pages ? track('03 · Pages', String(rec.pages)) : ''}
+          </div>
+          <div class="jc-fmt-row">
+            <span class="lbl">Format</span>
+            ${fmtRow(rec, 'jc-fmt', false)}
+          </div>
         </div>
       </div>
-      <div class="jc-tracks">
-        ${track('01 · Started', prettyDate(rec.started))}
-        ${track('02 · Finished', prettyDate(rec.finished))}
-        ${rec.pages ? track('03 · Pages', String(rec.pages)) : ''}
-        ${rec.tags?.length ? track('04 · Tags', tagsText(rec), ' jc-track--tags') : ''}
-      </div>
-      <div class="jc-fmt-row">
-        <span class="lbl">Format</span>
-        ${fmtRow(rec, 'jc-fmt', false)}
-      </div>
+      ${rec.tags?.length ? `<div class="jc-tracks jc-tracks--tags">${track('04 · Tags', tagsText(rec), ' jc-track--tags')}</div>` : ''}
       ${body(rec, 24)}
       ${plateRow(rec)}
       ${colophon(rec)}
@@ -647,8 +641,8 @@ function facts(rec: Review, cls: string, { dates = true, author = true } = {}): 
     dates ? fact(cls, 'Started', prettyDate(rec.started)) : '',
     dates ? fact(cls, finLabel(rec), prettyDate(rec.finished)) : '',
     rec.pages ? fact(cls, 'Pages', String(rec.pages)) : '',
-    rec.series ? fact(cls, 'Series', seriesLine(rec)) : '',
-    rec.tags?.length ? fact(cls, 'Tags', tagsText(rec)) : '',
+    rec.series ? fact(`${cls} fx-wide`, 'Series', seriesLine(rec)) : '',
+    rec.tags?.length ? fact(`${cls} fx-wide`, 'Tags', tagsText(rec)) : '',
   ].join('')
 }
 function root(rec: Review, cls: string, rot: string): string {
@@ -884,12 +878,12 @@ function seedpacket(rec: Review): string {
           ${starsOf(rec, 18)}
           <span class="sp-price"><span class="r-num">${scoreOf(rec, '')}</span><span class="lbl">/ 5</span></span>
         </div>
+      <div class="sp-table">${facts(rec, 'sp-line', { author: false })}</div>
+      <div class="sp-fmt-row">
+        <span class="lbl">Format</span>
+        ${fmtRow(rec, 'sp-fmt', false)}
       </div>
-    </div>
-    <div class="sp-table">${facts(rec, 'sp-line', { author: false })}</div>
-    <div class="sp-fmt-row">
-      <span class="lbl">Format</span>
-      ${fmtRow(rec, 'sp-fmt', false)}
+      </div>
     </div>
     ${body(rec, 22)}
     ${plateRow(rec)}
@@ -915,12 +909,12 @@ function hoop(rec: Review): string {
         <h2 class="title eh-title">${escapeHtml(rec.title)}</h2>
         <div class="by eh-by">${escapeHtml(rec.author)}</div>
         <div class="eh-rate"><span class="r-num">${scoreOf(rec, '')}</span>${starsOf(rec, 18)}</div>
+      <div class="eh-facts">${facts(rec, 'eh-line', { author: false })}</div>
+      <div class="eh-fmt-row">
+        <span class="lbl">Format</span>
+        ${fmtRow(rec, 'eh-fmt', false)}
       </div>
-    </div>
-    <div class="eh-facts">${facts(rec, 'eh-line', { author: false })}</div>
-    <div class="eh-fmt-row">
-      <span class="lbl">Format</span>
-      ${fmtRow(rec, 'eh-fmt', false)}
+      </div>
     </div>
     ${body(rec, 22)}
     ${plateRow(rec)}
@@ -946,12 +940,12 @@ function chintz(rec: Review): string {
           <h2 class="title cz-title">${escapeHtml(rec.title)}</h2>
           <div class="by cz-by">${escapeHtml(rec.author)}</div>
           <div class="cz-rate"><span class="r-num">${scoreOf(rec, '')}</span>${starsOf(rec, 17)}</div>
+        <div class="cz-facts">${facts(rec, 'cz-line', { author: false })}</div>
+        <div class="cz-fmt-row">
+          <span class="lbl">Format</span>
+          ${fmtRow(rec, 'cz-fmt', false)}
         </div>
-      </div>
-      <div class="cz-facts">${facts(rec, 'cz-line', { author: false })}</div>
-      <div class="cz-fmt-row">
-        <span class="lbl">Format</span>
-        ${fmtRow(rec, 'cz-fmt', false)}
+        </div>
       </div>
       ${body(rec, 22)}
       ${plateRow(rec)}

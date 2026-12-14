@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import type { Settings, StyleId, ExportShape } from '../types'
@@ -39,6 +39,7 @@ export function MonthDetail({ settings }: { settings: Settings }) {
   /* one way out — the sheet shows the collage, its shape, and both
      destinations */
   /* arriving from a "Share" button opens the share sheet straight away */
+  const nav = useNavigate()
   const arrived = useLocation().state as { share?: boolean } | null
   const [sharing, setSharing] = useState(!!arrived?.share)
   const unlocked = useUnlocked()
@@ -143,7 +144,8 @@ export function MonthDetail({ settings }: { settings: Settings }) {
           exportImages={(mode: ExportMode, shape: ExportShape, parts: number) =>
             shareCollageImage(month, style, mode, shape, parts)}
           locked={unlocked ? undefined : 'Collages come with the unlock. Reviews in Archive and Masthead share free.'}
-          onClose={() => setSharing(false)}
+          /* a Share tapped on Reviews or the Collage wall returns there when closed */
+          onClose={() => (arrived?.share ? nav(-1) : setSharing(false))}
         />
       )}
     </div>

@@ -439,8 +439,12 @@
 /* ── S1 · Archive (mustard) ─────────────────────────────────── */
 .s1{ display:grid; grid-template-columns:112px 1fr; gap:0 28px; }
 .s1 .fmt--stack{ --fmt-well:var(--mustard); }
-.s1-rail{ display:flex; flex-direction:column; gap:20px; border-right:1px solid var(--hair); padding-right:20px; }
-.s1-rail > div > .val{ margin-top:5px; }
+.s1-rail{ border-right:1px solid var(--hair); padding-right:20px; }
+/* the facts sit beside the cover as a grid, so a short review leaves no column of empty paper */
+.s1-facts{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:14px 18px; margin-top:20px; padding-top:16px; border-top:1px solid var(--hair); }
+.s1-facts .val, .s1-tags .val{ margin-top:5px; }
+.s1-tags{ margin-top:14px; }
+.s1 > .body{ grid-column:1 / -1; }
 .s1-main{ min-width:0; }
 .s1-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
 .s1-rate{ flex:0 0 auto; text-align:right; }
@@ -450,24 +454,25 @@
 .s1 .body{ margin-top:30px; }
 .s1 .patch{ right:-26px; bottom:64px; opacity:.10; transform:rotate(14deg); }
 .s1 > .plate-row, .s1 > .colo{ grid-column:1 / -1; }
-.card-compact .s1{ grid-template-columns:1fr; gap:0; }
+.card-compact .s1{ grid-template-columns:84px 1fr; gap:0 16px; }
 /* single-column order: main → rail → plates → colophon (colophon always closes the card) */
 .card-compact .s1 > .plate-row{ order:3; }
 .card-compact .s1 > .colo{ order:4; }
-.card-compact .s1-rail{
-  display:grid; grid-template-columns:1fr 1fr; gap:16px 20px;
-  border-right:0; padding-right:0;
-  order:2; border-top:1px solid var(--hair);
-  padding-top:22px; margin:26px 0 0;
-}
-.card-compact .s1-main{ order:1; }
+.card-compact .s1-rail{ border-right:0; padding-right:0; }
 .card-compact .s1-head{ flex-direction:column; gap:22px; }
 .card-compact .s1-rate{ text-align:left; }
 .card-compact .s1-rate .rate, .card-compact .s1-rate .stars{ justify-content:flex-start; }
-.card-compact .s1-cover{ width:92px; grid-column:1; grid-row:span 2; align-self:start; }
+.card-compact .s1-cover{ width:100%; }
+.card-compact .s1-facts{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* on a phone the details run full width under the cover row, not down a lane beside an empty strip */
+.card-compact .s1-main{ display:contents; }
+.card-compact .s1-head{ grid-column:2; gap:14px; }
+.card-compact .s1-facts, .card-compact .s1-tags{ grid-column:1 / -1; }
 
 /* ── S2 · Masthead (sage) ─────────────────────────────────── */
-.s2-head{ position:relative; padding-right:150px; min-height:196px; }
+.s2-head{ position:relative; }
+/* only the title block keeps clear of the cover; the facts below it use the full width */
+.s2-id{ padding-right:150px; min-height:190px; }
 .s2-kicker{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-bottom:18px; }
 .s2 .title{ font-size:40px; }
 .s2-by{ margin-top:10px; }
@@ -475,8 +480,12 @@
   position:absolute; top:2px; right:6px; width:124px;
   transform:rotate(2deg);
 }
-.s2-rule{ margin:22px 0; }
-.s2-bar{ display:flex; align-items:flex-start; justify-content:space-between; gap:24px 28px; flex-wrap:wrap; }
+.s2-rule{ margin:18px 0 16px; }
+/* everything but the review sits beside the cover, so the head has no blank strip under the title */
+.s2-facts{ display:flex; flex-wrap:wrap; gap:16px 36px; }
+.s2-facts .val{ margin-top:5px; }
+.s2-full{ flex-basis:100%; }
+.s2-head .s2-rate{ margin-top:18px; }
 .s2-rate .rate-num{ font-size:56px; }
 .s2-rate .stars{ margin-top:10px; }
 .s2-meta{ display:flex; flex-direction:column; gap:14px; }
@@ -484,11 +493,11 @@
 .s2-meta-row .val{ margin-top:5px; }
 .s2 .body{ margin-top:30px; }
 .s2 .patch{ left:-30px; bottom:110px; opacity:.07; transform:rotate(-11deg); }
-.card-compact .s2-head{ padding-right:104px; min-height:150px; }
+.card-compact .s2-id{ padding-right:104px; min-height:136px; }
 .card-compact .s2 .title{ font-size:29px; }
 .card-compact .s2-cover-wrap{ width:86px; top:0; right:0; }
 .card-compact .s2-rate .rate-num{ font-size:46px; }
-.card-compact .s2-meta-row{ gap:20px; }
+.card-compact .s2-facts{ gap:14px 24px; }
 
 /* ── S3 · Catalogue (coal) ──────────────────────────────────── */
 /* The jacket is IN THE FLOW, beside the entry it belongs to, and nearly twice
@@ -582,7 +591,7 @@
 .s4-bar{ display:flex; align-items:flex-start; justify-content:space-between; gap:20px 26px; flex-wrap:wrap; margin-top:24px; }
 .s4-rate .stars{ margin-top:9px; }
 .s4-meta{ display:flex; flex-direction:column; gap:12px; }
-.s4-meta-row{ display:flex; gap:26px; flex-wrap:wrap; }
+.s4-meta-row{ display:flex; gap:14px 30px; flex-wrap:wrap; }
 .s4-meta-row .val{ margin-top:4px; }
 .s4 .body{ margin-top:28px; }
 .s4 .patch{ left:50%; bottom:-38px; margin-left:-70px; opacity:.09; transform:rotate(8deg); }
@@ -594,7 +603,9 @@
   background:rgba(27,25,23,.14);
   clip-path:polygon(2% 10%, 0 50%, 3% 92%, 98% 100%, 100% 48%, 97% 2%);
   transform:rotate(52deg); z-index:4; }
-.s4-cover{ width:118px; transform:rotate(-2.2deg); }
+.s4-cover{ width:118px; transform:rotate(-2.2deg); flex:0 0 auto; position:relative; }
+.s4-top{ display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap; }
+.s4-id{ flex:1; min-width:200px; }
 .card-compact .s4-label .title{ font-size:25px; }
 .card-compact .s4-cover{ width:96px; }
 
@@ -672,6 +683,10 @@
 .s6-grid .lbl{ padding-top:3px; }
 .s6-grid .val{ min-width:0; overflow-wrap:break-word; }
 .s6-grid .fmt{ flex-wrap:wrap; }
+/* two facts to a row on the large card; format and tags take a row of their own */
+.s6-grid{ grid-template-columns:84px minmax(0,1fr) 84px minmax(0,1fr); }
+.s6-grid > .s6-row{ grid-column:1; }
+.s6-grid > .s6-span{ grid-column:2 / -1; }
 /* the printed barcode on the back panel — bars, not an image, so it inherits
    the ink and costs the export nothing */
 .s6-foot{ display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; }
@@ -912,7 +927,7 @@
    taller than the rail beneath them. Drops to one column when the card is
    compact and there is no width to give a second. */
 .mo-stats--plate{
-  display:grid; grid-template-columns:1fr 1fr; gap:2px 34px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:2px 34px;
   padding:12px 0 13px;
   border-top:1px solid rgba(27,25,23,.28);
   border-bottom:1px solid rgba(27,25,23,.28);
@@ -934,7 +949,11 @@
 .mo-stub-box{
   width:100%; padding:11px 14px 10px;
   border:1px solid rgba(27,25,23,.3); border-radius:2px;
+  /* figures in short columns: one row per figure across a 1020px card ran a
+     dotted leader half a metre long between a label and its number */
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); column-gap:34px;
 }
+.mo-sr.is-total{ grid-column:1 / -1; }
 .mo-sr{ display:flex; align-items:baseline; gap:8px; padding:3.5px 0; min-width:0; }
 .mo-sr .lbl{ flex:none; }
 .mo-sr i{ flex:1 1 auto; min-width:8px; border-bottom:1px dotted currentColor; opacity:.4; transform:translateY(-3px); }
@@ -1435,7 +1454,7 @@
 .bs-fmt .fmt-t[data-on="true"]{ font-size:22px; letter-spacing:.06em; opacity:1; }
 .bs-fmt .fmt-sep{ display:none; }
 .bs-set{ padding-top:4px; }
-.bs-cut{ float:left; width:132px; margin:6px 24px 12px 0; border:2px solid var(--tx); }
+.bs-cut{ flex:none; width:112px; border:2px solid var(--tx); }
 .bs-cut .cover{ border-radius:0; box-shadow:none; }
 .bs-cut .cover-missing{ border:0; }
 .bs-body{ text-align:justify; hyphens:auto; }
@@ -1463,14 +1482,16 @@
 .jc-title{ margin:12px 0 8px; font-size:30px; }
 .jc-series{ display:block; margin-top:11px; }
 .jc-rate{ margin-top:18px; }
-.jc-tracks{ margin-top:26px; border-top:1px solid var(--hair); }
+.jc-tracks{ margin-top:16px; border-top:1px solid var(--hair); }
+/* the tracks list beside the cover, so the leaders stay short and nothing sits under the cover alone */
+.jc-tracks--tags{ margin-top:14px; }
 .jc-track{ display:flex; align-items:baseline; gap:10px; padding:9px 0; border-bottom:1px solid var(--hair); }
 .jc-track .lbl, .jc-val{ flex:none; }
 .jc-val{ font-family:var(--mono); font-size:12.5px; color:var(--tx); font-variant-numeric:tabular-nums; }
 /* the leader between a track's name and its figure, drawn as the row's own
    empty <i> so no character has to be repeated to fill the gap */
 .jc-track i{ flex:1; height:0; border-bottom:1px dotted var(--hair); transform:translateY(-3px); min-width:12px; }
-.jc-fmt-row{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:20px; }
+.jc-fmt-row{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:12px; }
 /* format mark: an index tab — a heavy rule down the left of the chosen word */
 .jc-fmt{ column-gap:10px; }
 .jc-fmt .fmt-t{ padding:4px 10px 4px 9px; border-left:4px solid transparent; }
@@ -1592,7 +1613,7 @@
 .rc-title{ margin:0; text-align:center; }
 .rc-by{ margin-top:6px; text-align:center; }
 .rc-cov{ display:flex; justify-content:center; margin-top:18px; }
-.rc-cov .cover, .rc-cov .cover-missing{ width:140px; border-radius:0; box-shadow:none; }
+.rc-cov .cover, .rc-cov .cover-missing, .rc-cov .dnf-on{ width:140px; border-radius:0; box-shadow:none; }
 .rc-items{ margin-top:18px; }
 .rc-line{ display:flex; align-items:baseline; gap:10px; padding:5px 0; }
 .rc-line .lbl{ flex:1 0 96px; display:flex; align-items:baseline; gap:8px; }
@@ -1651,7 +1672,7 @@
   border:2px solid rgba(244,242,237,.7); border-radius:4px;
   background:radial-gradient(circle, rgba(244,242,237,.16) 0 1px, rgba(244,242,237,0) 1.5px) 0 0 / 8px 8px;
 }
-.tc-art .cover, .tc-art .cover-missing{ width:200px; border-radius:0; box-shadow:none; }
+.tc-art .cover, .tc-art .cover-missing, .tc-art .dnf-on{ width:200px; border-radius:0; box-shadow:none; }
 .tc-type{ margin-top:12px; font-family:var(--serif); font-style:italic; font-size:17px; line-height:1.35; color:var(--meta); }
 .tc-tiles{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin-top:16px; }
 .tc-tile{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border:1.5px solid var(--hair); border-radius:8px; text-align:center; }
@@ -1715,7 +1736,7 @@
 .bg-v{ font-family:var(--serif); font-weight:600; font-size:16px; line-height:1.25; overflow-wrap:break-word; }
 .bg-v .r-num{ color:var(--num); }
 .bg-free{ grid-column:1; align-items:center; justify-content:center; gap:10px; }
-.bg-free .cover, .bg-free .cover-missing{ width:110px; border-radius:0; box-shadow:none; }
+.bg-free .cover, .bg-free .cover-missing, .bg-free .dnf-on{ width:110px; border-radius:0; box-shadow:none; }
 .bg-sq--wide{ grid-column:span 2; }
 .bg-fmt{ column-gap:6px; }
 /* format mark: each chosen format is daubed */
@@ -1730,7 +1751,7 @@
   border:2px solid rgba(27,25,23,.7); border-radius:90px 90px 4px 4px;
   background:rgba(255,255,255,.32);
 }
-.sp-top{ display:grid; grid-template-columns:180px 1fr; gap:0 28px; align-items:center; margin-top:20px; }
+.sp-top{ display:grid; grid-template-columns:180px 1fr; gap:0 28px; align-items:start; margin-top:20px; }
 .sp-data{ min-width:0; }
 .sp-win .cover, .sp-win .cover-missing{ width:100%; border-radius:0; box-shadow:none; }
 /* the price seal sits beside the stars, off the window — nothing covers the cover */
@@ -1745,7 +1766,7 @@
 .sp-title{ margin:0; }
 .sp-by{ margin-top:6px; }
 
-.sp-table{ margin-top:20px; border-top:1.5px solid rgba(27,25,23,.6); }
+.sp-table{ margin-top:14px; border-top:1.5px solid rgba(27,25,23,.6); }
 .sp-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; padding:9px 0; border-bottom:1px solid var(--hair); }
 .sp-line .lbl{ flex:none; width:70px; }
 .sp-fmt-row{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-top:16px; }
@@ -1775,13 +1796,13 @@
   width:auto; height:78%; aspect-ratio:2/3; border:0; border-radius:0; box-shadow:none;
   outline:1.5px dashed rgba(27,25,23,.5); outline-offset:3px;
 }
-.eh-top{ display:grid; grid-template-columns:220px 1fr; gap:0 28px; align-items:center; margin-top:34px; }
+.eh-top{ display:grid; grid-template-columns:220px 1fr; gap:0 28px; align-items:start; margin-top:34px; }
 .eh-data{ min-width:0; }
 .eh-title{ margin:0; }
 .eh-by{ margin-top:6px; }
 .eh-rate{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px; }
 .eh-rate .r-num{ font-size:26px; color:var(--num); }
-.eh-facts{ margin-top:20px; }
+.eh-facts{ margin-top:14px; }
 /* the rules between facts are running stitches */
 .eh-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; padding:9px 0; border-bottom:1.5px dashed rgba(27,25,23,.45); }
 .eh-line .lbl{ flex:none; width:70px; }
@@ -1821,10 +1842,13 @@
 .cz-by{ margin-top:6px; }
 .cz-rate{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
 .cz-rate .r-num{ font-size:24px; color:var(--num); }
-.cz-facts{ margin-top:18px; }
+.cz-facts{ margin-top:14px; }
 .cz-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; padding:9px 0; border-bottom:1px solid var(--hair); }
 .cz-line .lbl{ flex:none; width:70px; }
 .cz-fmt-row{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-top:16px; }
+/* the facts sit beside the cover, two to a row: a date is short, and a row to itself left most of the line empty */
+:is(.sp-table, .eh-facts, .cz-facts){ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
+:is(.sp-table, .eh-facts, .cz-facts) > .fx-wide{ grid-column:1 / -1; }
 /* format mark: a rose-pink pill, the cloth's own colour */
 .cz-fmt{ column-gap:4px; }
 .cz-fmt .fmt-t{ padding:3px 10px; border-radius:999px; }
@@ -1900,14 +1924,14 @@
 .card-compact .card.tc{ padding:10px; }
 .card-compact .tc-frame{ padding:16px; }
 .card-compact .tc-art{ padding:16px; }
-.card-compact .tc-art .cover, .card-compact .tc-art .cover-missing{ width:150px; }
+.card-compact .tc-art .cover, .card-compact .tc-art .cover-missing, .card-compact .tc-art .dnf-on{ width:150px; }
 .card-compact .tc-hp .r-num{ font-size:28px; }
 .card-compact .bg-word{ font-size:34px; }
 .card-compact .bg-sq{ min-height:66px; padding:8px; }
 .card-compact .bg-grid{ grid-template-columns:88px repeat(2, minmax(0, 1fr)); }
 .card-compact .bg-v{ font-size:14px; }
-.card-compact .bg-free .cover, .card-compact .bg-free .cover-missing{ width:66px; }
-.card-compact .rc-cov .cover, .card-compact .rc-cov .cover-missing{ width:112px; }
+.card-compact .bg-free .cover, .card-compact .bg-free .cover-missing, .card-compact .bg-free .dnf-on{ width:66px; }
+.card-compact .rc-cov .cover, .card-compact .rc-cov .cover-missing, .card-compact .rc-cov .dnf-on{ width:112px; }
 .card-compact .sp-top{ grid-template-columns:118px 1fr; gap:0 18px; }
 .card-compact .sp-win{ padding:20px 12px 12px; border-radius:60px 60px 4px 4px; }
 .card-compact .sp-price{ width:48px; height:48px; }
@@ -1920,6 +1944,15 @@
 .card-compact .card.bg, .card-compact .card.sp, .card-compact .card.eh{ padding:14px; }
 .card-compact .card > .sheet{ padding:20px; }
 .card-compact .cz-label{ padding:20px; }
+/* On a phone the facts leave the lane beside the cover and run full width
+   under it. The empty fourth row is flexible, so a cover taller than the title
+   block stretches only that row, never the gaps between title, author and rating. */
+.card-compact :is(.sp-top, .eh-top, .cz-top){ grid-template-rows:auto auto auto 1fr; align-items:start; }
+.card-compact :is(.sp-data, .eh-data, .cz-data){ display:contents; }
+.card-compact :is(.sp-win, .eh-hoop, .cz-cov){ grid-row:1 / span 4; }
+.card-compact :is(.sp-data, .eh-data, .cz-data) > *{ grid-column:2; }
+.card-compact :is(.sp-table, .eh-facts, .cz-facts, .sp-fmt-row, .eh-fmt-row, .cz-fmt-row){ grid-column:1 / -1; }
+.card-compact :is(.sp-table, .eh-facts, .cz-facts){ grid-template-columns:repeat(2,minmax(0,1fr)); }
 
 /* ── compact (narrow host) for the five review cards ── */
 .card-compact .hb{ padding:calc(var(--pad) + 10px); }
@@ -1929,8 +1962,8 @@
 .card-compact .hb-title{ font-size:28px; }
 .card-compact .hb-det-grid{ grid-template-columns:1fr 1fr; }
 .card-compact .bs-title{ font-size:42px; }
-.card-compact .bs-facts{ grid-template-columns:1fr; min-width:0; }
-.card-compact .bs-cut{ width:104px; margin-right:18px; }
+.card-compact .bs-facts{ flex-basis:100%; min-width:0; }
+.card-compact .bs-cut{ width:88px; }
 /* Beside the label the value column is 51px at 360 and the star row is a
    101px flex item that cannot break, so the rating ran off the page. The
    label goes above its value instead, handing it the whole data column. */
@@ -2348,7 +2381,7 @@
 .mo-head--c13{ display:block; text-align:center; }
 .mo-head--c13 .mo-title{ display:block; margin:6px 0 4px; }
 .mo-cut{ display:block; height:0; border:0; border-top:1.5px dashed rgba(27,25,23,.45); margin:14px 0 0; }
-.mo-stats--till{ display:grid; gap:4px; padding:0 0 12px; border-bottom:1.5px dashed rgba(27,25,23,.45); }
+.mo-stats--till{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:4px 34px; padding:0 0 12px; border-bottom:1.5px dashed rgba(27,25,23,.45); }
 .mo-till{ display:flex; align-items:baseline; gap:10px; }
 .mo-till::after{ content:none; }
 .mo-till .lbl{ flex:none; }
@@ -2548,6 +2581,9 @@
 /* Didn't finish: a red rubber stamp on the cover, sized to the cover */
 .dnf-on{ position:relative; display:block; container-type:inline-size; }
 .card--story .dnf-on{ width:fit-content; margin:0 auto; container-type:normal; }
+/* in the hoop the stamped cover is a centred flex child: size the wrapper, not the image, or it collapses to nothing */
+.eh-cloth .dnf-on{ height:78%; aspect-ratio:2/3; }
+.eh-cloth .dnf-on > .cover, .eh-cloth .dnf-on > .cover-missing{ height:100%; width:100%; }
 .card--story .dnf-stamp{ font-size:58px; top:5%; right:-8%; }
 .dnf-stamp{
   position:absolute; top:7%; right:-6%; z-index:3;
@@ -2558,3 +2594,32 @@
   transform:rotate(-14deg); pointer-events:none;
 }
 .card .dnf-mark{ color:#C21F2B; font-weight:700; }
+
+/* Phones: the cover keeps the title block beside it, and the facts run full
+   width underneath instead of down a lane beside an empty strip. The last row
+   beside the cover is flexible, so a tall cover never opens gaps in the title block. */
+.card-compact .s4-top{ display:grid; grid-template-columns:96px 1fr; grid-template-rows:auto auto 1fr; gap:0 16px; }
+.card-compact .s4-id{ display:contents; }
+.card-compact .s4-id > *{ grid-column:2; }
+.card-compact .s4-cover{ grid-row:1 / span 3; }
+.card-compact .s4-id > .s4-meta{ grid-column:1 / -1; }
+.card-compact .s6-panel{ display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto 1fr; gap:0 16px; }
+.card-compact .s6-flap{ display:contents; }
+.card-compact .s6-front{ grid-row:1 / span 2; }
+.card-compact .s6-rate{ grid-column:2; margin-bottom:0; flex-wrap:wrap; }
+.card-compact .s6-grid{ grid-column:1 / -1; margin-top:16px; }
+.card-compact .s5-side{ display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto 1fr; gap:0 16px; }
+.card-compact .s5-detail{ display:contents; }
+.card-compact .s5-cover{ grid-column:1; grid-row:1 / span 2; }
+.card-compact .s5-rate{ grid-column:2; grid-row:1; margin-top:0; }
+.card-compact .s5-grid{ grid-column:1 / -1; grid-row:3; margin-top:16px; }
+.card-compact .pb-top{ grid-template-rows:auto auto auto 1fr; }
+.card-compact .pb-data{ display:contents; }
+.card-compact .pb-data > *{ grid-column:2; }
+.card-compact .pb-strip{ grid-row:1 / span 4; }
+.card-compact .pb-data > :is(.pb-facts, .pb-fmt-row){ grid-column:1 / -1; }
+.card-compact .jc-top{ grid-template-rows:repeat(5,auto) 1fr; }
+.card-compact .jc-id{ display:contents; }
+.card-compact .jc-id > *{ grid-column:2; }
+.card-compact .jc-front{ grid-row:1 / span 6; }
+.card-compact .jc-id > :is(.jc-tracks, .jc-fmt-row){ grid-column:1 / -1; }

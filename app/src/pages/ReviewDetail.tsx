@@ -158,7 +158,8 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
             story ? shareStoryImage(story, rec.style, mode) : shareReviewImages(rec, rec.style, mode, shape)}
           printPdf={!story && settings.pdfEnabled && unlocked ? () => printReviewPdf(rec, rec.style) : undefined}
           locked={unlocked || styleFree(rec.style) ? undefined : 'Archive and Masthead share free. The other styles come with the unlock.'}
-          onClose={() => setSharing(false)}
+          /* a Share tapped elsewhere (a shelf row) returns there when closed */
+          onClose={() => (arrived?.share ? nav(-1) : setSharing(false))}
         />
       )}
 
