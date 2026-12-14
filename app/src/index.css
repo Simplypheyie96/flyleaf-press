@@ -1951,3 +1951,5 @@ a.cl-sheet{ text-decoration:none; }
 .share-list{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px; margin:4px 0 18px; }
 /* every header back link gets a full tap target without moving the line */
 .app-head > span > a{ display:inline-flex; align-items:center; min-height:44px; margin:-12px 0; }
+.read-rows-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 0 4px; border-bottom:1px solid var(--rule); }
+.read-share-all{ display:inline-flex; align-items:center; gap:6px; min-height:44px; }

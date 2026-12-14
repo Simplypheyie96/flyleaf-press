@@ -2543,3 +2543,4 @@
   .share-page{ margin:0 auto; page-break-after:always; box-shadow:none; }
   .share-page:last-child{ page-break-after:auto; }
 }
+.card .dnf-mark{ margin-left:6px; white-space:nowrap; }

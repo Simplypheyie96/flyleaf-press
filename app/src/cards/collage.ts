@@ -85,13 +85,16 @@ function solo(m: MonthData): boolean {
   return m.span === 'reading'
 }
 
-/* A book put down partway stays on its month's card, but it has no verdict:
-   where a rating would print it says DNF, and no average counts it. */
+/* A book put down partway stays on its month's card, marked DNF. It may carry
+   stars (shown beside the mark) or none (the mark stands alone); either way
+   no average counts it. */
 const rated = (bs: Review[]) => bs.filter((b) => !b.dnf)
 const avgOf = (bs: Review[]) => { const r = rated(bs); return r.reduce((s, b) => s + b.rating, 0) / (r.length || 1) }
-function rateNum(b: Review): string { return b.dnf ? '' : fmtRating(b.rating) }
+function rateNum(b: Review): string { return b.dnf && !b.rating ? '' : fmtRating(b.rating) }
 function rateStars(b: Review, size: number, fillCol: string, lineCol: string): string {
-  return b.dnf ? '<span class="lbl dnf-mark">DNF</span>' : starsS(b.rating, size, fillCol, lineCol)
+  const tag = '<span class="lbl dnf-mark">DNF</span>'
+  if (!b.dnf) return starsS(b.rating, size, fillCol, lineCol)
+  return b.rating ? starsS(b.rating, size, fillCol, lineCol) + tag : tag
 }
 function starsS(r: number, size: number, fillCol: string, lineCol: string): string {
   let out = ''

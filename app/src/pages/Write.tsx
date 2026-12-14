@@ -287,14 +287,20 @@ export function Write() {
      as well as the note. What can't be missing is the opinion and the dates:
      those are what the card, the shelf order, and the monthly collage are
      built from. */
-  const missing = [
-    !title.trim() && 'a title',
-    !author.trim() && 'an author',
-    !formats.length && 'at least one format',
-    !rating && 'a rating',
-    !started && 'the date you started',
-    !finished && 'the date you finished',
-  ].filter(Boolean) as string[]
+  const need: [boolean, string, string][] = [
+    [!title.trim(), 'a title', 'w-title'],
+    [!author.trim(), 'an author', 'w-author'],
+    [!formats.length, 'at least one format', 'w-formats'],
+    [!rating && !dnf, 'a rating', 'w-rating'],
+    [!started, 'the date you started', 'w-started'],
+    [!finished, 'the date you finished', 'w-finished'],
+  ]
+  const missing = need.filter(([m]) => m).map(([, what]) => what)
+  /* Save is never a dead button: with something missing it takes you to it */
+  const showMissing = () => {
+    const first = need.find(([m]) => m)
+    document.getElementById(first![2])?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
   const canSave = missing.length === 0
   const chosenCover =
     coverIdx === 'upload' ? uploadedCover : typeof coverIdx === 'number' ? covers[coverIdx] : ''
@@ -396,10 +402,10 @@ export function Write() {
             <DateField id="w-started" label="Date started" value={started} onChange={setStarted} />
             <DateField id="w-finished" label={dnf ? 'Date stopped' : 'Date finished'} value={finished} onChange={setFinished} />
           </div>
-          <div className="field">
-            <span className="ui-lbl">Rating</span>
+          <div className="field" id="w-rating">
+            <span className="ui-lbl">{dnf ? 'Rating (optional)' : 'Rating'}</span>
             <StarInput value={rating} onChange={setRating} />
-            <p className="field-hint">Half stars by tap or drag — type the number for quarters.</p>
+            <p className="field-hint">{dnf ? 'Leave it empty and the card says DNF.' : 'Half stars by tap or drag — type the number for quarters.'}</p>
           </div>
         </section>
 
@@ -412,7 +418,7 @@ export function Write() {
           <h2 className="ui-lbl form-sec-h">The format</h2>
           <div className="field">
             <span className="ui-lbl">Pick all that apply</span>
-            <div className="fmt-pick">
+            <div className="fmt-pick" id="w-formats">
               {FORMAT_NAMES.map((f) => (
                 <button key={f} type="button" aria-pressed={formats.includes(f)}
                   onClick={() => toggleFormat(f)}>
@@ -509,13 +515,13 @@ export function Write() {
         </section>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button className="btn" onClick={save} disabled={!canSave || saving}>
+          <button className="btn" onClick={canSave ? save : showMissing} disabled={saving} aria-describedby={canSave ? undefined : 'w-need'}>
             {saving ? 'Saving…' : editing ? 'Save changes' : 'Save review'}
           </button>
           <button className="btn btn--ghost" onClick={() => nav(-1)}>Cancel</button>
         </div>
         {!canSave && (
-          <p className="field-hint" style={{ marginTop: 12 }}>
+          <p className="field-hint" id="w-need" style={{ marginTop: 12 }}>
             Still needs {missing.length > 1
               ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}`
               : missing[0]}.

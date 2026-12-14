@@ -163,7 +163,7 @@ export function Home({ settings }: { settings: Settings }) {
                     <span className="lib-a" style={{ display: 'block' }}>{r.author}{r.dnf ? ' · Didn’t finish' : ''}</span>
                   </span>
                   <span className="lib-r">
-                    {!r.dnf && <span className="r-num">{fmtRating(r.rating)}</span>}
+                    {!(r.dnf && !r.rating) && <span className="r-num">{fmtRating(r.rating)}</span>}
                     <span className="lib-dot" style={{ background: STYLE_GROUNDS[r.style] }} />
                   </span>
                 </Link>

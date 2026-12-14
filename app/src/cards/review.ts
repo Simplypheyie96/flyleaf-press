@@ -11,7 +11,13 @@ import { handVars } from '../fonts'
 import { ART, BRAND, MRZ_BRAND, cancel, mark, patch, pclip, staple, starSvg } from './assets'
 
 /* a review marked Didn't finish prints the day the reader stopped */
-const finLabel = (rec: { dnf?: boolean }) => (rec.dnf ? 'Stopped' : 'Finished')
+const finLabel = (rec: { dnf?: boolean }) => (rec.dnf ? 'Didn’t finish' : 'Finished')
+/* a book you didn't finish may carry stars or not; with none, DNF stands
+   where the score would be and nothing pretends it was rated */
+type Rated = { dnf?: boolean; rating: number }
+const unrated = (rec: Rated) => !!rec.dnf && !rec.rating
+const starsOf = (rec: Rated, size: number): string => (unrated(rec) ? '' : starRow(rec.rating, size))
+const scoreOf = (rec: Rated, tail: string): string => (unrated(rec) ? 'DNF' : `${fmtRating(rec.rating)}${tail}`)
 
 function starRow(r: number, size: number): string {
   let out = ''
@@ -19,7 +25,9 @@ function starRow(r: number, size: number): string {
   return `<div class="stars" role="img" aria-label="${fmtRating(r)} out of 5">${out}</div>`
 }
 
-function ratingBlock(r: number, size: number): string {
+function ratingBlock(rec: Rated, size: number): string {
+  if (unrated(rec)) return `<div class="rate"><span class="rate-num">DNF</span></div>`
+  const r = rec.rating
   return `<div class="rate">
       <span class="rate-num">${fmtRating(r)}</span>
       <span class="rate-of">/ 5</span>
@@ -131,7 +139,7 @@ function archive(rec: Review): string {
           <h2 class="title">${escapeHtml(rec.title)}</h2>
           <div class="by" style="margin-top:8px">${escapeHtml(rec.author)}</div>
         </div>
-        <div class="s1-rate">${ratingBlock(rec.rating, 24)}</div>
+        <div class="s1-rate">${ratingBlock(rec, 24)}</div>
       </div>
       ${body(rec, 30)}
     </div>
@@ -158,7 +166,7 @@ function masthead(rec: Review): string {
     </div>
     <hr class="hr s2-rule">
     <div class="s2-bar">
-      <div class="s2-rate">${ratingBlock(rec.rating, 24)}</div>
+      <div class="s2-rate">${ratingBlock(rec, 24)}</div>
       <div class="s2-meta">
         <div class="s2-meta-row">
           ${meta('Started', prettyDate(rec.started))}
@@ -198,7 +206,7 @@ function catalogue(rec: Review): string {
         ${cover(rec)}
       </div>
       <div class="s3-tbl">
-        <div class="s3-rate-row">${ratingBlock(rec.rating, 22)}</div>
+        <div class="s3-rate-row">${ratingBlock(rec, 22)}</div>
         <div class="s3-row"><span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span></div>
         <div class="s3-row"><span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span></div>
         ${rec.pages ? `<div class="s3-row"><span class="lbl">Pages</span><span class="val">${rec.pages}</span></div>` : ''}
@@ -229,7 +237,7 @@ function scrapbook(rec: Review): string {
           <span class="by">${escapeHtml(rec.author)}</span>
         </div>
         <div class="s4-bar" style="margin-top:20px">
-          <div class="s4-rate">${ratingBlock(rec.rating, 24)}</div>
+          <div class="s4-rate">${ratingBlock(rec, 24)}</div>
         </div>
       </div>
     </div>
@@ -272,7 +280,7 @@ function fieldnotes(rec: Review): string {
           <span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}
           ${rec.tags?.length ? `<span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span>` : ''}
         </div>
-        <div class="s5-rate">${ratingBlock(rec.rating, 22)}</div>
+        <div class="s5-rate">${ratingBlock(rec, 22)}</div>
       </div>
     </div>
     ${body(rec, 24)}
@@ -303,7 +311,7 @@ function jacket(rec: Review): string {
     <div class="s6-panel">
       <div class="s6-front">${cover(rec)}</div>
       <div class="s6-flap">
-        <div class="s6-rate">${ratingBlock(rec.rating, 22)}</div>
+        <div class="s6-rate">${ratingBlock(rec, 22)}</div>
         <div class="s6-grid">
           <span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span>
           <span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span>
@@ -350,7 +358,7 @@ function airmail(rec: Review): string {
           ${rec.tags?.length ? `<div><span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span></div>` : ''}
         </div>
         <div class="s7-fmt">${fmtLine(rec)}</div>
-        <div class="s7-rate">${ratingBlock(rec.rating, 22)}</div>
+        <div class="s7-rate">${ratingBlock(rec, 22)}</div>
       </div>
       <div class="s7-stamp">
         ${cover(rec)}
@@ -400,7 +408,7 @@ function herbarium(rec: Review): string {
         ${meta('Started', prettyDate(rec.started))}
         ${meta(finLabel(rec), prettyDate(rec.finished))}
         ${pagesMeta(rec)}
-        ${meta('Rating', `${fmtRating(rec.rating)} / 5`)}
+        ${meta('Rating', scoreOf(rec, ' / 5'))}
         ${tagsMeta(rec, 'ct-tags')}
       </div>
       <div class="hb-det-foot">
@@ -408,7 +416,7 @@ function herbarium(rec: Review): string {
           <span class="lbl">Format</span>
           ${fmtRow(rec, 'hb-fmt', false)}
         </div>
-        ${starRow(rec.rating, 19)}
+        ${starsOf(rec, 19)}
       </div>
     </div>
     ${body(rec, 30)}
@@ -431,7 +439,7 @@ function broadside(rec: Review): string {
     <div class="by bs-by">${escapeHtml(rec.author)}</div>
     <hr class="bs-rule bs-rule--fat">
     <div class="bs-bar">
-      <div class="bs-rate">${ratingBlock(rec.rating, 22)}</div>
+      <div class="bs-rate">${ratingBlock(rec, 22)}</div>
       <div class="bs-facts">
         ${meta('Started', prettyDate(rec.started))}
         ${meta(finLabel(rec), prettyDate(rec.finished))}
@@ -471,7 +479,7 @@ function jcard(rec: Review): string {
           <h2 class="title jc-title">${escapeHtml(rec.title)}</h2>
           <div class="by">${escapeHtml(rec.author)}</div>
           ${rec.series ? `<div class="lbl jc-series">${seriesLine(rec)}</div>` : ''}
-          <div class="jc-rate">${ratingBlock(rec.rating, 20)}</div>
+          <div class="jc-rate">${ratingBlock(rec, 20)}</div>
         </div>
       </div>
       <div class="jc-tracks">
@@ -547,7 +555,7 @@ function passport(rec: Review): string {
           ${rec.tags?.length ? line('Tags', tagsText(rec)) : ''}
           <div class="pp-line pp-line--rate">
             <span class="lbl">Rating</span>
-            <span class="pp-val"><span class="r-num">${fmtRating(rec.rating)}</span>${starRow(rec.rating, 17)}</span>
+            <span class="pp-val"><span class="r-num">${scoreOf(rec, '')}</span>${starsOf(rec, 17)}</span>
           </div>
         </div>
       </div>
@@ -589,7 +597,7 @@ function specimen(rec: Review): string {
     ${patch(200)}
     <div class="ts-head">
       <span class="lbl">Specimen sheet · Nº ${rec.no}</span>
-      <span class="lbl">${fmtRating(rec.rating)} / 5</span>
+      <span class="lbl">${scoreOf(rec, ' / 5')}</span>
     </div>
     <hr class="ts-rule ts-rule--fat">
     <div class="ts-showing">
@@ -617,7 +625,7 @@ function specimen(rec: Review): string {
     </div>
     <div class="ts-sample">
       <span class="lbl">Rating</span>
-      ${starRow(rec.rating, 20)}
+      ${starsOf(rec, 20)}
     </div>
     ${body(rec, 14)}
     ${plateRow(rec)}
@@ -684,9 +692,9 @@ function receipt(rec: Review): string {
     <hr class="rc-cut">
     <div class="rc-total">
       <span class="lbl">Rating</span>
-      <span class="rc-sum"><span class="r-num">${fmtRating(rec.rating)}</span><span class="rate-of">/ 5</span></span>
+      <span class="rc-sum"><span class="r-num">${scoreOf(rec, '')}</span>${unrated(rec) ? '' : '<span class="rate-of">/ 5</span>'}</span>
     </div>
-    ${starRow(rec.rating, 18)}
+    ${starsOf(rec, 18)}
     <hr class="rc-cut">
     ${body(rec, 18)}
     ${plateRow(rec)}
@@ -726,7 +734,7 @@ function library(rec: Review): string {
     </div>
     <div class="lb-row">
       <span class="lbl">Rating</span>
-      <span class="lb-rate"><span class="r-num">${fmtRating(rec.rating)}</span>${starRow(rec.rating, 17)}</span>
+      <span class="lb-rate"><span class="r-num">${scoreOf(rec, '')}</span>${starsOf(rec, 17)}</span>
     </div>
     ${body(rec, 22)}
     ${plateRow(rec)}
@@ -746,7 +754,7 @@ function trading(rec: Review): string {
       ${patch(170)}
       <div class="tc-top">
         <h2 class="title tc-title">${escapeHtml(rec.title)}</h2>
-        <span class="tc-hp"><span class="r-num">${fmtRating(rec.rating)}</span><span class="lbl">/ 5</span></span>
+        <span class="tc-hp"><span class="r-num">${scoreOf(rec, '')}</span>${unrated(rec) ? '' : '<span class="lbl">/ 5</span>'}</span>
       </div>
       <div class="tc-art">${cover(rec)}</div>
       <div class="tc-type">${escapeHtml(rec.author)}${rec.series ? ` · ${seriesLine(rec)}` : ''}</div>
@@ -756,7 +764,7 @@ function trading(rec: Review): string {
         ${tile(finLabel(rec), escapeHtml(prettyDate(rec.finished)))}
       </div>
       <div class="tc-row">
-        <span class="lbl">Rating</span>${starRow(rec.rating, 17)}
+        <span class="lbl">Rating</span>${starsOf(rec, 17)}
       </div>
       <div class="tc-row">
         <span class="lbl">Format</span>${fmtRow(rec, 'tc-fmt', false)}
@@ -788,12 +796,12 @@ function booth(rec: Review): string {
     <div class="pb-top">
       <div class="pb-strip">
         <div class="pb-pose">${cover(rec)}</div>
-        ${frame('Rating', `<span class="pb-big"><span class="r-num">${fmtRating(rec.rating)}</span> / 5</span>`)}
+        ${frame('Rating', `<span class="pb-big"><span class="r-num">${scoreOf(rec, '')}</span>${unrated(rec) ? '' : ' / 5'}</span>`)}
       </div>
       <div class="pb-data">
         <h2 class="title pb-title">${escapeHtml(rec.title)}</h2>
         <div class="by pb-by">${escapeHtml(rec.author)}</div>
-        ${starRow(rec.rating, 18)}
+        ${starsOf(rec, 18)}
         <div class="pb-facts">${facts(rec, 'pb-fact', { author: false })}</div>
         <div class="pb-fmt-row">
           <span class="lbl">Format</span>
@@ -818,7 +826,7 @@ function bingo(rec: Review): string {
     [finLabel(rec), escapeHtml(prettyDate(rec.finished))],
   ]
   if (rec.pages) half.push(['Pages', String(rec.pages)])
-  half.push(['Rating', `<span class="r-num">${fmtRating(rec.rating)}</span> / 5`])
+  half.push(['Rating', `<span class="r-num">${scoreOf(rec, '')}</span> / 5`])
   if (rec.series) half.push(['Series', seriesLine(rec)])
   const wide: string[] = []
   // an odd square out takes the whole row rather than leaving an open one
@@ -840,7 +848,7 @@ function bingo(rec: Review): string {
       ${half.map(([l, v]) => sq(l, v)).join('')}
       ${wide.map((w) => w.replace('class="bg-sq"', 'class="bg-sq bg-sq--wide"')).join('')}
     </div>
-    ${starRow(rec.rating, 18)}
+    ${starsOf(rec, 18)}
     ${body(rec, 16)}
     ${plateRow(rec)}
     ${colophon(rec)}
@@ -871,8 +879,8 @@ function seedpacket(rec: Review): string {
         <h2 class="title sp-title">${escapeHtml(rec.title)}</h2>
         <div class="by sp-by">${escapeHtml(rec.author)}</div>
         <div class="sp-rate">
-          ${starRow(rec.rating, 18)}
-          <span class="sp-price"><span class="r-num">${fmtRating(rec.rating)}</span><span class="lbl">/ 5</span></span>
+          ${starsOf(rec, 18)}
+          <span class="sp-price"><span class="r-num">${scoreOf(rec, '')}</span><span class="lbl">/ 5</span></span>
         </div>
       </div>
     </div>
@@ -904,7 +912,7 @@ function hoop(rec: Review): string {
       <div class="eh-data">
         <h2 class="title eh-title">${escapeHtml(rec.title)}</h2>
         <div class="by eh-by">${escapeHtml(rec.author)}</div>
-        <div class="eh-rate"><span class="r-num">${fmtRating(rec.rating)}</span>${starRow(rec.rating, 18)}</div>
+        <div class="eh-rate"><span class="r-num">${scoreOf(rec, '')}</span>${starsOf(rec, 18)}</div>
       </div>
     </div>
     <div class="eh-facts">${facts(rec, 'eh-line', { author: false })}</div>
@@ -935,7 +943,7 @@ function chintz(rec: Review): string {
         <div class="cz-data">
           <h2 class="title cz-title">${escapeHtml(rec.title)}</h2>
           <div class="by cz-by">${escapeHtml(rec.author)}</div>
-          <div class="cz-rate"><span class="r-num">${fmtRating(rec.rating)}</span>${starRow(rec.rating, 17)}</div>
+          <div class="cz-rate"><span class="r-num">${scoreOf(rec, '')}</span>${starsOf(rec, 17)}</div>
         </div>
       </div>
       <div class="cz-facts">${facts(rec, 'cz-line', { author: false })}</div>
