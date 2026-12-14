@@ -1,18 +1,17 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import { dropHopeful, hopefulPrint } from '../sync/backup'
 import type { ExportShape, Hopeful, Review, Settings, StyleId } from '../types'
 import { STYLE_IDS, STYLE_NAMES, STYLE_GROUNDS, liveStyle } from '../types'
-import { CollapsedCard } from '../components/CollapsedCard'
 import { CoverModal } from '../components/CoverModal'
 import { CarryOver } from '../components/Hopes'
 import { ExportSheet } from '../components/ExportSheet'
 import { StylePicker } from '../components/StylePicker'
 import { styleFree, useUnlocked } from '../unlock'
 import { faceUri } from '../components/Face'
-import { renderCollage, type MonthData } from '../cards/collage'
+import { type MonthData } from '../cards/collage'
 import {
   shareCollageImage, buildCollagePage, collageBaseName, SPLIT_FROM,
   shareStoryImage, buildStoryPage, storyBaseName, type ExportMode,
@@ -41,7 +40,7 @@ const STORY_SHAPES = ['phone'] as const
    suppressed by `span: 'hopefuls'` at every site, there are no formats to
    print, and `finished` exists only so nothing that sorts by it throws — it is
    never shown, because the book has not been finished. */
-function asReview(h: Hopeful): Review {
+export function asReview(h: Hopeful): Review {
   return {
     id: h.id,
     no: 0,
@@ -67,8 +66,9 @@ function asReview(h: Hopeful): Review {
    so the face is resolved to a data URI HERE, in React, where the cache lives.
    The renderer is a template literal and cannot call a hook or hold a cache of
    its own. */
-export function StoryShare({ h, settings, style, onStyle, onClose }: {
+export function StoryShare({ h, settings, style, onStyle, onClose, stopped }: {
   h: Hopeful
+  stopped?: boolean
   settings: Settings
   style: StyleId
   onStyle: (s: StyleId) => void
@@ -79,12 +79,13 @@ export function StoryShare({ h, settings, style, onStyle, onClose }: {
     name: monthName(h.month),
     books: [asReview(h)],
     span: 'reading',
+    stopped,
     reader: { name: settings.name, face: settings.face ? faceUri(settings.face) : undefined },
   }
   const build = useCallback(
     (host: HTMLDivElement) => buildStoryPage(story, style, host),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [h, style, settings.name, settings.face]
+    [h, style, settings.name, settings.face, stopped]
   )
   return (
     <ExportSheet
@@ -107,6 +108,39 @@ export function StoryShare({ h, settings, style, onStyle, onClose }: {
       onShape={() => {}}
       exportImages={(mode: ExportMode) => shareStoryImage(story, style, mode)}
       locked={unlocked || styleFree(style) ? undefined : 'Archive and Masthead share free. The other styles come with the unlock.'}
+      onClose={onClose}
+    />
+  )
+}
+
+/* Several hopefuls on one card: the books in hand, shared together. Same list
+   card and sheet as a month's hopefuls, counted as reading. */
+export function ListShare({ books: hs, name, settings, onClose }: {
+  books: Hopeful[]
+  name: string
+  settings: Settings
+  onClose: () => void
+}) {
+  const unlocked = useUnlocked()
+  const [style, setStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
+  const books = hs.map(asReview)
+  const data: MonthData = { name, books, span: 'hopefuls', inHand: true }
+  const build = useCallback(
+    (host: HTMLDivElement, shape: ExportShape, parts: number) => buildCollagePage({ name, books, span: 'hopefuls', inHand: true }, style, host, shape, parts),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hs.map((h) => h.id).join(), style, name]
+  )
+  return (
+    <ExportSheet
+      heading={name}
+      baseName={collageBaseName(data)}
+      picker={<StylePicker ids={STYLE_IDS} names={STYLE_NAMES} grounds={STYLE_GROUNDS} value={style} onChange={setStyle} label="Card style" />}
+      build={build}
+      splits={books.length > SPLIT_FROM}
+      shape={settings.exportShape}
+      onShape={(s) => db.settings.update(1, { exportShape: s })}
+      exportImages={(mode: ExportMode, shape: ExportShape, parts: number) => shareCollageImage(data, style, mode, shape, parts)}
+      locked={unlocked ? undefined : 'Collages come with the unlock. Reviews in Archive and Masthead share free.'}
       onClose={onClose}
     />
   )
@@ -139,7 +173,6 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
      Share button twenty rows down, so the half of the page that exists to be
      SHARED is the half nobody scrolls to. Two tabs, and each job gets the whole
      screen while it is the one being done. */
-  const [tab, setTab] = useState<'list' | 'card'>('list')
   const [sharing, setSharing] = useState(false)
   const unlocked = useUnlocked()
   /* which row's cover is being changed — an id, so the modal always reads the
@@ -197,7 +230,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
      only the rows already marked. */
   const done = (h: Hopeful) => h.id != null && reviewed?.get(h.id) != null
   const ordered = [...(rows ?? [])].sort((a, b) => Number(done(a)) - Number(done(b)))
-  const unread = ordered.filter((h) => !done(h)).length
+  const unread = ordered.filter((h) => !done(h) && !h.dnfAt).length
   /* a string rather than the Map, because the Map is a new object on every
      live-query pass and the card would be rebuilt for an order that had not
      changed */
@@ -281,13 +314,6 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key, style, rows, doneKey]
   )
-  /* the card on the page redraws after a style tap has painted, never before */
-  const shown = useDeferredValue(style)
-  const html = useMemo(
-    () => renderCollage(data, shown),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key, shown, rows, doneKey]
-  )
 
   const told = (rows ?? []).find((r) => r.id === storyFor)
 
@@ -306,13 +332,14 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
         </header>
 
         {rows.length > 0 && (
-          <div className="seg mo-seg" role="group" aria-label="Hopefuls view">
-            <button aria-pressed={tab === 'list'} onClick={() => setTab('list')}>The list</button>
-            <button aria-pressed={tab === 'card'} onClick={() => setTab('card')}>The card</button>
-          </div>
+          <button type="button" className="btn share-list" onClick={() => setSharing(true)}>
+            {/* Remix share-line */}
+            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1202 17.0228L8.92129 14.7324C8.19135 15.5125 7.15261 16 6 16C3.79086 16 2 14.2091 2 12C2 9.79086 3.79086 8 6 8C7.15255 8 8.19125 8.48746 8.92118 9.26746L13.1202 6.97713C13.0417 6.66441 13 6.33707 13 6C13 3.79086 14.7909 2 17 2C19.2091 2 21 3.79086 21 6C21 8.20914 19.2091 10 17 10C15.8474 10 14.8087 9.51251 14.0787 8.73246L9.87977 11.0228C9.9583 11.3355 10 11.6629 10 12C10 12.3371 9.95831 12.6644 9.87981 12.9771L14.0788 15.2675C14.8087 14.4875 15.8474 14 17 14C19.2091 14 21 15.7909 21 18C21 20.2091 19.2091 22 17 22C14.7909 22 13 20.2091 13 18C13 17.6629 13.0417 17.3355 13.1202 17.0228ZM6 14C7.10457 14 8 13.1046 8 12C8 10.8954 7.10457 10 6 10C4.89543 10 4 10.8954 4 12C4 13.1046 4.89543 14 6 14ZM17 8C18.1046 8 19 7.10457 19 6C19 4.89543 18.1046 4 17 4C15.8954 4 15 4.89543 15 6C15 7.10457 15.8954 8 17 8ZM17 20C18.1046 20 19 19.1046 19 18C19 16.8954 18.1046 16 17 16C15.8954 16 15 16.8954 15 18C15 19.1046 15.8954 20 17 20Z" /></svg>
+            Share this list
+          </button>
         )}
 
-        {tab === 'list' && (
+        {(
           <>
             <div className="field">
               <label className="ui-lbl" htmlFor="hq">Add a hopeful</label>
@@ -447,26 +474,6 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
           </>
         )}
 
-        {tab === 'card' && rows.length > 0 && (
-          <>
-            <div className="field">
-              <StylePicker
-                ids={STYLE_IDS}
-                names={STYLE_NAMES}
-                grounds={STYLE_GROUNDS}
-                value={style}
-                onChange={setStyle}
-                label="Collage style"
-              />
-            </div>
-
-            <CollapsedCard html={html} />
-
-            <div className="detail-acts detail-acts--one">
-              <button className="btn" onClick={() => setSharing(true)}>Share</button>
-            </div>
-          </>
-        )}
       </div>
 
       {editing && (

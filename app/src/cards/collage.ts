@@ -32,6 +32,11 @@ export interface MonthData {
      does, and because the head's count line has something else to say when
      the count is always one. */
   span?: 'month' | 'year' | 'hopefuls' | 'reading'
+  /* a hopefuls-shaped list of the books in hand right now (several at once):
+     counted and labelled as reading, not as waiting */
+  inHand?: boolean
+  /* a solo card for a book put down partway */
+  stopped?: boolean
   /* Whether this card is being composed on the BROAD column (Large card,
      988px) rather than the standard 688px one every screen shows.
 
@@ -80,6 +85,14 @@ function solo(m: MonthData): boolean {
   return m.span === 'reading'
 }
 
+/* A book put down partway stays on its month's card, but it has no verdict:
+   where a rating would print it says DNF, and no average counts it. */
+const rated = (bs: Review[]) => bs.filter((b) => !b.dnf)
+const avgOf = (bs: Review[]) => { const r = rated(bs); return r.reduce((s, b) => s + b.rating, 0) / (r.length || 1) }
+function rateNum(b: Review): string { return b.dnf ? '' : fmtRating(b.rating) }
+function rateStars(b: Review, size: number, fillCol: string, lineCol: string): string {
+  return b.dnf ? '<span class="lbl dnf-mark">DNF</span>' : starsS(b.rating, size, fillCol, lineCol)
+}
 function starsS(r: number, size: number, fillCol: string, lineCol: string): string {
   let out = ''
   for (let i = 0; i < 5; i++) out += starSvg(Math.max(0, Math.min(1, r - i)), size, fillCol, lineCol)
@@ -130,14 +143,14 @@ function moHead(m: MonthData, id: HeadId): string {
      reading word of its own, which would be a second phrase saying the same
      thing in language the reader has to translate back. */
   const one = solo(m)
-  const t = one ? 'Currently reading' : escapeHtml(m.part ? `${m.name} · ${m.part.no} of ${m.part.of}` : m.name)
+  const t = one ? (m.stopped ? 'Didn’t finish' : 'Currently reading') : escapeHtml(m.part ? `${m.name} · ${m.part.no} of ${m.part.of}` : m.name)
   /* A hopefuls card counts hopefuls. The per-style nouns below describe the
      OBJECT the count is printed on — frames on a contact sheet, spines on a
      shelf — and a frame is still a frame whether the book behind it has been
      read; but "6 frames" on a list of intentions never says what the list is,
      and that is the first thing somebody handed the card needs to know. So the
      count phrase carries it, in every style. */
-  const hope = `${n} hopeful${n === 1 ? '' : 's'}`
+  const hope = m.inHand ? `${n} reading now` : `${n} hopeful${n === 1 ? '' : 's'}`
   const num = (noun: string) => (tbr(m) ? hope : noun)
   /* The count's whole element, so a story card drops the line rather than
      printing an empty one — each head hangs its own rule, border or margin off
@@ -414,10 +427,10 @@ function monthStats(m: MonthData): Stat[] {
     return out
   }
 
-  const avg = books.reduce((s, b) => s + b.rating, 0) / books.length
+  const avg = avgOf(books)
   out.push({ label: 'Average', value: fmtRating(Math.round(avg / 0.25) * 0.25) })
 
-  const best = books.reduce((a, b) => (b.rating > a.rating ? b : a))
+  const best = (rated(books).length ? rated(books) : books).reduce((a, b) => (b.rating > a.rating ? b : a))
   out.push({ label: 'Best', value: escapeHtml(best.title) })
 
   /* The last figure is the one the span changes.
@@ -912,8 +925,8 @@ const HOPE_WORDS: Partial<Record<HeadId, string>> = {
 }
 
 /* What a hopefuls cell says under the book it is carrying. */
-function hopeSay(id: HeadId): string {
-  return `<span class="lbl">${HOPE_WORDS[id] ?? ''}</span>`
+function hopeSay(id: HeadId, m?: MonthData): string {
+  return `<span class="lbl">${m?.inHand ? 'Reading' : HOPE_WORDS[id] ?? ''}</span>`
 }
 
 /* the two lines every hopefuls cell carries under its cover — the title, and
@@ -940,8 +953,8 @@ function catalogue(m: MonthData): string {
           <div class="c1-no">FR ${String(i + 1 + skip(m)).padStart(2, '0')}A</div>
           ${cov(b)}
           ${tbr(m) ? '' : `<div class="c1-meta">
-            <span class="r-num">${fmtRating(b.rating)}</span>
-            ${starsS(b.rating, 11, ink, line)}
+            <span class="r-num">${rateNum(b)}</span>
+            ${rateStars(b, 11, ink, line)}
           </div>`}
         </div>`))}
   </article>`
@@ -976,8 +989,8 @@ function airmail(m: MonthData): string {
           ? seat(row.map((b) => `<div class="c2-meta"><span class="lbl">${escapeHtml(b.title)}</span></div>`), per, mid)
           : seat(row.map((b) => `
             <div class="c2-meta">
-              <span class="r-num">${fmtRating(b.rating)}</span>
-              <div class="c2-stars">${starsS(b.rating, 10, 'var(--ink)', 'rgba(27,25,23,.5)')}</div>
+              <span class="r-num">${rateNum(b)}</span>
+              <div class="c2-stars">${rateStars(b, 10, 'var(--ink)', 'rgba(27,25,23,.5)')}</div>
             </div>`), per, mid)}
       </div>`).join('')}
   </article>`
@@ -1007,8 +1020,8 @@ function scrapbook(m: MonthData): string {
             <div class="c3-adm">${meta(escapeHtml(b.author), fmts(b), tbr(m) && b.pages ? `${b.pages} pages` : '')}</div>
           </div>
           <div class="c3-end">
-            <span class="r-num">${fmtRating(b.rating)}</span>
-            <div>${starsS(b.rating, 10, 'var(--accent)', 'rgba(27,25,23,.4)')}</div>
+            <span class="r-num">${rateNum(b)}</span>
+            <div>${rateStars(b, 10, 'var(--accent)', 'rgba(27,25,23,.4)')}</div>
           </div>
         </div>`).join('')}
     </div>`}
@@ -1029,7 +1042,7 @@ function fieldnotes(m: MonthData): string {
           </svg>
           <div class="c4-photo">
             ${cov(b)}
-            ${tbr(m) ? '' : `<div class="c4-cap"><span class="r-num">${fmtRating(b.rating)}</span>${starsS(b.rating, 10, 'var(--ink)', 'rgba(27,25,23,.45)')}</div>`}
+            ${tbr(m) ? '' : `<div class="c4-cap"><span class="r-num">${rateNum(b)}</span>${rateStars(b, 10, 'var(--ink)', 'rgba(27,25,23,.45)')}</div>`}
           </div>
         </div>`))}
   </article>`
@@ -1038,7 +1051,7 @@ function fieldnotes(m: MonthData): string {
 /* C5 · Archive (mustard) — the reading register */
 function archive(m: MonthData): string {
   const cols = listCols(m.books.length, m.wide)
-  const avg = m.books.reduce((s, b) => s + b.rating, 0) / (m.books.length || 1)
+  const avg = avgOf(m.books)
   const pages = m.books.reduce((s, b) => s + (b.pages || 0), 0)
   return `<article class="card c5" style="--rot:-.5deg">
     ${patchC(140)}
@@ -1061,8 +1074,8 @@ function archive(m: MonthData): string {
             <div class="c5-fmt">${meta(escapeHtml(b.author), fmts(b), b.pages ? `${b.pages} pages` : '')}</div>
           </div>
           <div class="c5-rate">
-            <span class="r-num">${fmtRating(b.rating)}</span>
-            <div>${starsS(b.rating, 10, 'var(--ink)', 'rgba(27,25,23,.55)')}</div>
+            <span class="r-num">${rateNum(b)}</span>
+            <div>${rateStars(b, 10, 'var(--ink)', 'rgba(27,25,23,.55)')}</div>
           </div>
         </div>`).join('')}
     </div>`}
@@ -1096,7 +1109,7 @@ function jacket(m: MonthData): string {
           <div class="c6-cap">
             <div class="c6-name">${escapeHtml(b.title)}</div>
             <div class="c6-by">${escapeHtml(b.author)}</div>
-            ${tbr(m) ? '' : `<div class="c6-rate">${starsS(b.rating, 10, 'var(--ink)', 'rgba(27,25,23,.5)')}<span class="c6-val">${fmtRating(b.rating)}</span></div>`}
+            ${tbr(m) ? '' : `<div class="c6-rate">${rateStars(b, 10, 'var(--ink)', 'rgba(27,25,23,.5)')}<span class="c6-val">${rateNum(b)}</span></div>`}
           </div>
         </div>`))}
   </article>`
@@ -1131,8 +1144,8 @@ function masthead(m: MonthData): string {
             <div class="c7-by">${meta(escapeHtml(b.author), fmts(b), tbr(m) && b.pages ? `${b.pages} pages` : '')}</div>
           </div>
           <div class="c7-rate">
-            <span class="r-num">${fmtRating(b.rating)}</span>
-            <div>${starsS(b.rating, 10, ink, line)}</div>
+            <span class="r-num">${rateNum(b)}</span>
+            <div>${rateStars(b, 10, ink, line)}</div>
           </div>
         </div>`).join('')}
     </div>`}
@@ -1164,10 +1177,10 @@ function herbarium(m: MonthData): string {
           <div class="cb-t">${escapeHtml(b.title)}</div>
           <div class="cb-a">${escapeHtml(b.author)}</div>
           ${tbr(m)
-            ? `<div class="cb-r">${hopeSay('c8')}</div>`
+            ? `<div class="cb-r">${hopeSay('c8', m)}</div>`
             : `<div class="cb-r">
-                <span class="r-num">${fmtRating(b.rating)}</span>
-                ${starsS(b.rating, 10, 'var(--star)', 'var(--star-line)')}
+                <span class="r-num">${rateNum(b)}</span>
+                ${rateStars(b, 10, 'var(--star)', 'var(--star-line)')}
               </div>`}
         </div>`))}
   </article>`
@@ -1191,7 +1204,7 @@ function broadside(m: MonthData): string {
         </div>`)}
     </article>`
 
-  const billed = [...m.books].sort((a, b) => b.rating - a.rating)
+  const billed = [...m.books].sort((a, b) => Number(!!a.dnf) - Number(!!b.dnf) || b.rating - a.rating)
   /* Billing size is taken from the rating — that is the whole conceit — but it
      has to be taken from the COLUMN too. The range used to be a flat 18→34px
      whatever the layout, and a bill that splits into columns gives each title a
@@ -1232,7 +1245,7 @@ function broadside(m: MonthData): string {
      biggest because it is the biggest name here, not because it cleared some
      absolute bar. A month whose books all scored the same has no billing order
      to draw, so they all take the top size. */
-  const rs = billed.map((b) => b.rating)
+  const rs = (rated(billed).length ? rated(billed) : billed).map((b) => b.rating)
   const rMin = Math.min(...rs), rSpread = Math.max(...rs) - rMin
   const sizeOf = (r: number) =>
     (rSpread === 0 ? hi : lo + ((r - rMin) / rSpread) * (hi - lo)).toFixed(1)
@@ -1245,12 +1258,12 @@ function broadside(m: MonthData): string {
         <div class="pb-line">
           <div class="pb-cov">${cov(b)}</div>
           <div class="pb-txt">
-            <div class="pb-t" style="font-size:${sizeOf(b.rating)}px">${escapeHtml(b.title)}</div>
+            <div class="pb-t" style="font-size:${sizeOf(b.dnf ? rMin : b.rating)}px">${escapeHtml(b.title)}</div>
             <div class="pb-a">${meta(escapeHtml(b.author), fmts(b))}</div>
           </div>
           <div class="pb-r">
-            <span class="r-num">${fmtRating(b.rating)}</span>
-            <div>${starsS(b.rating, 10, 'var(--star)', 'var(--star-line)')}</div>
+            <span class="r-num">${rateNum(b)}</span>
+            <div>${rateStars(b, 10, 'var(--star)', 'var(--star-line)')}</div>
           </div>
         </div>`).join('')}
     </div>
@@ -1288,7 +1301,7 @@ function jcard(m: MonthData): string {
             <div class="mx-a">${meta(escapeHtml(b.author), fmts(b))}</div>
           </div>
           <i class="mx-dots" aria-hidden="true"></i>
-          <span class="r-num mx-r">${fmtRating(b.rating)}</span>
+          <span class="r-num mx-r">${rateNum(b)}</span>
         </div>`).join('')}
     </div>
   </article>`
@@ -1323,10 +1336,10 @@ function passport(m: MonthData): string {
             <div class="vp-t">${escapeHtml(b.title)}</div>
             <div class="vp-a">${escapeHtml(b.author)}</div>
             ${tbr(m)
-              ? `<div class="vp-r">${hopeSay('c11')}</div>`
+              ? `<div class="vp-r">${hopeSay('c11', m)}</div>`
               : `<div class="vp-r">
-                  <span class="r-num">${fmtRating(b.rating)}</span>
-                  ${starsS(b.rating, 10, 'var(--star)', 'var(--star-line)')}
+                  <span class="r-num">${rateNum(b)}</span>
+                  ${rateStars(b, 10, 'var(--star)', 'var(--star-line)')}
                 </div>`}
           </div>`))}
       <div class="pp-mrz vp-mrz">
@@ -1354,7 +1367,7 @@ function specimen(m: MonthData): string {
           <div class="cs-mount">${cov(b)}</div>
           <div class="cs-line">
             <span class="lbl">${String(i + 1 + skip(m)).padStart(2, '0')}</span>
-            ${tbr(m) ? hopeSay('c12') : `<span class="r-num">${fmtRating(b.rating)}</span>`}
+            ${tbr(m) ? hopeSay('c12', m) : `<span class="r-num">${rateNum(b)}</span>`}
           </div>
           <div class="cs-t">${escapeHtml(b.title)}</div>
           <div class="cs-a">${escapeHtml(b.author)}</div>
@@ -1366,8 +1379,8 @@ function specimen(m: MonthData): string {
    the ground's own pair. On a hopefuls card the style's own word stands in. */
 function verdict(m: MonthData, b: Review, id: HeadId): string {
   return tbr(m)
-    ? hopeSay(id)
-    : `<span class="r-num">${fmtRating(b.rating)}</span>${starsS(b.rating, 10, 'var(--star)', 'var(--star-line)')}`
+    ? hopeSay(id, m)
+    : `<span class="r-num">${rateNum(b)}</span>${rateStars(b, 10, 'var(--star)', 'var(--star-line)')}`
 }
 
 /* The month's bottom line, the figure both list styles total under their
@@ -1376,7 +1389,7 @@ function verdict(m: MonthData, b: Review, id: HeadId): string {
 function bottomLine(m: MonthData): { label: string; value: string } {
   const n = m.books.length
   const pages = m.books.reduce((s, b) => s + (b.pages || 0), 0)
-  const avg = m.books.reduce((s, b) => s + b.rating, 0) / (n || 1)
+  const avg = avgOf(m.books)
   if (pages) return { label: tbr(m) ? 'Pages to read' : 'Pages read', value: pages.toLocaleString() }
   if (tbr(m)) return { label: 'Books to read', value: String(n) }
   return { label: 'Average', value: fmtRating(Math.round(avg / 0.25) * 0.25) }

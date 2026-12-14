@@ -1941,3 +1941,13 @@ a.cl-sheet{ text-decoration:none; }
 .door-head{ align-items:center; }
 .door-head h1{ display:flex; align-items:center; gap:10px; }
 .door-head h1 .door-sticker{ flex:none; }
+/* share where it belongs: month collage from the shelf, DNF singles, lists */
+.pf-collage{ display:flex; gap:8px; padding:4px 0 8px; }
+.pf-collage .btn{ display:inline-flex; align-items:center; gap:6px; }
+.dnf-li{ display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--rule); }
+.dnf-li:last-child{ border-bottom:0; }
+.dnf-li .lib-row{ flex:1; min-width:0; border-bottom:0; }
+.dnf-share{ flex:none; }
+.share-list{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px; margin:4px 0 18px; }
+/* every header back link gets a full tap target without moving the line */
+.app-head > span > a{ display:inline-flex; align-items:center; min-height:44px; margin:-12px 0; }

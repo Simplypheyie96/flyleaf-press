@@ -152,8 +152,9 @@ function useReadingActions(onShare: (h: Hopeful) => void) {
   return { openMenu: setMenuFor, openBin: setBinFor, review: (b: Hopeful) => nav('/write', { state: writeState(b) }), sheets }
 }
 
-export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
+export function ReadingList({ books, onShare, onShareAll }: { books: Hopeful[]; onShare: (h: Hopeful) => void; onShareAll: () => void }) {
   const [id, setId] = useState(books[0].id)
+  const [pick, setPick] = useState<Hopeful | null>(null)
   const act = useReadingActions(onShare)
   const h = books.find((b) => b.id === id) ?? books[0]
   return (
@@ -173,11 +174,22 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
           <div className="hero-read-a">{h.author}</div>
           <div className="hero-read-go">
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => act.review(h)}>Review it</button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onShare(h)}>Share</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => (books.length > 1 ? setPick(h) : onShare(h))}>Share</button>
           </div>
         </div>
       </div>
       {act.sheets}
+      {pick && (
+        <BookDrawer
+          h={pick}
+          sub="Share"
+          acts={[
+            { label: 'Just this book', onClick: () => onShare(pick) },
+            { label: `All ${books.length} together`, onClick: onShareAll },
+          ]}
+          onClose={() => setPick(null)}
+        />
+      )}
       {books.length > 1 && (
         <div className="hero-pills" role="radiogroup" aria-label="Books in hand">
           {books.map((b) => (
@@ -193,10 +205,13 @@ export function ReadingList({ books, onShare }: { books: Hopeful[]; onShare: (h:
 }
 
 /* The Reading now shelf has room: every book in hand is its own row. */
-export function ReadingRows({ books, onShare }: { books: Hopeful[]; onShare: (h: Hopeful) => void }) {
+export function ReadingRows({ books, onShare, onShareAll }: { books: Hopeful[]; onShare: (h: Hopeful) => void; onShareAll: () => void }) {
   const act = useReadingActions(onShare)
   return (
     <>
+      {books.length > 1 && (
+        <button type="button" className="btn share-list" onClick={onShareAll}>Share all {books.length} together</button>
+      )}
       <div className="read-rows">
         {books.map((b) => (
           <div key={b.id} className="read-row">
@@ -300,7 +315,7 @@ const closing = (month: string) => {
 
 export function CarryOver({ month }: { month: string }) {
   const hopes = useHopes()
-  const left = hopes?.ofMonth(month).filter((h) => !hopes.isRead(h)) ?? []
+  const left = hopes?.ofMonth(month).filter((h) => !hopes.isRead(h) && !h.dnfAt) ?? []
   if (!left.length || !closing(month)) return null
   const to = shiftMonth(month, 1)
   return (

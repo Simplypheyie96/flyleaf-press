@@ -1178,6 +1178,7 @@ export function collageBaseName(m: MonthData): string {
   /* A hopefuls card is not a record of reading, so it may not be named for
      one — a file called july-2026-reading holding books nobody has opened
      misdescribes itself the moment it is out of the app. */
+  if (m.inHand) return slug(m.name)
   return `${slug(m.name)}-${m.span === 'hopefuls' ? 'hopefuls' : 'reading'}`
 }
 
@@ -1223,7 +1224,7 @@ export async function shareCollageImage(
 export function storyBaseName(m: MonthData): string {
   const b = m.books[0]
   if (!b) return `${slug(m.name)}-reading`
-  return [slug(b.title), slug(b.author), 'reading'].filter(Boolean).join('-')
+  return [slug(b.title), slug(b.author), m.stopped ? 'dnf' : 'reading'].filter(Boolean).join('-')
 }
 
 export async function shareStoryImage(

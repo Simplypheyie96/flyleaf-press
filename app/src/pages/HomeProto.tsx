@@ -82,6 +82,7 @@ export function HomeHopes({ view, hopes, month }: { view: string; hopes: Hopes; 
       </div>
     </>
   )
+  if (!toRead.length) return <>{head}<p className="mo-note">Every hopeful this month is started or read.</p></>
   return (
     <>
       {head}

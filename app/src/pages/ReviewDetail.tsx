@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import type { Settings, StyleId, ExportShape } from '../types'
@@ -28,7 +28,8 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
      get() that resolves to undefined is otherwise indistinguishable from the
      first render, and a stale link would sit on a blank page forever */
   const rec = useLiveQuery(() => db.reviews.get(Number(id)).then((r) => r ?? null), [id])
-  const [sharing, setSharing] = useState(false)
+  const arrived = useLocation().state as { share?: boolean } | null
+  const [sharing, setSharing] = useState(!!arrived?.share)
   const [confirming, setConfirming] = useState(false)
   const unlocked = useUnlocked()
 
@@ -85,7 +86,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
             <span className="ui-lbl">{rec.author} · Review Nº {rec.no}{rec.dnf ? ' · Didn\'t finish' : ''}</span>
           </div>
           <span>
-            <Link to="/shelf" style={{ color: 'inherit', textDecoration: 'none' }}>← Shelf</Link>
+            <Link to={rec?.dnf ? '/shelf?tab=dnf' : '/shelf?tab=reviews'} style={{ color: 'inherit', textDecoration: 'none' }}>← Shelf</Link>
           </span>
         </header>
 
@@ -132,7 +133,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
       {confirming && (
         <Confirm
           title="Delete this review?"
-          body={`“${rec.title}” comes off the shelf and out of its month's collage. This can't be undone.`}
+          body={rec.dnf ? `“${rec.title}” comes off your Didn’t finish shelf and its month’s card. This can't be undone.` : `“${rec.title}” comes off the shelf and out of its month's collage. This can't be undone.`}
           action="Delete"
           onConfirm={del}
           onCancel={() => setConfirming(false)}

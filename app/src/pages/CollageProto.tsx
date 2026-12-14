@@ -57,7 +57,13 @@ export function CollageViews({ view, read }: { view: string; read: Review[] }) {
   const years = [...new Set(months.map((m) => m.key.slice(0, 4)))]
   const inYear = (y: string) => months.filter((m) => m.key.startsWith(y))
   const books = (y: string) => inYear(y).reduce((n, m) => n + m.rows.length, 0)
-  if (!months.length) return null
+  if (!months.length) return (
+    <div className="empty">
+      <div className="ui-h">No months yet</div>
+      <p>Finish a book and this month's collage starts.</p>
+      <Link className="btn" to="/add">Add a book</Link>
+    </div>
+  )
 
   if (view === 'A') return <YearWall months={months} years={years} />
 

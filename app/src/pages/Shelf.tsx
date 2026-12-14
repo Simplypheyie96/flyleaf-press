@@ -10,7 +10,7 @@ import { STYLE_GROUNDS } from '../types'
 import { fmtRating, monthKey, monthName } from '../format'
 import { Select } from '../components/Select'
 import { HopeRow, hopeMonths, useHopes, ReadingRows } from '../components/Hopes'
-import { StoryShare } from './HopefulsDetail'
+import { StoryShare, ListShare } from './HopefulsDetail'
 import type { Hopeful, StyleId } from '../types'
 import { liveStyle } from '../types'
 import { ShelfYears, YearFold, type MonthGroup } from './ShelfYears'
@@ -67,6 +67,8 @@ export function Shelf({ settings }: { settings: Settings }) {
   const cardStyle = useCardStyle()
   const [tools, setTools] = useState(false)
   const [sharing, setSharing] = useState<Hopeful | null>(null)
+  const [sharingAll, setSharingAll] = useState(false)
+  const [stoppedFor, setStoppedFor] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!allReviews || !hopes) return null
   /* PROTOTYPE: with the cards front, a book you didn't finish lives only behind its own card */
@@ -74,7 +76,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   const inHub = !!cards && !rawTab
   const isDnf = !!cards && rawTab === 'dnf'
   const isReading = !!cards && rawTab === 'reading'
-  const dnf = dnfItems(allReviews, hopes.all)
+  const dnf = dnfItems(allReviews, hopes.all, hopes.isRead)
   const newest = [...reviews].sort((a, b) => b.finished.localeCompare(a.finished))
   const waiting = hopes.all.filter((h) => !hopes.isRead(h) && !h.dnfAt).sort((a, b) => b.month.localeCompare(a.month))
   const thisMonth = waiting.filter((h) => h.month === currentMonthKey()).length
@@ -209,9 +211,9 @@ export function Shelf({ settings }: { settings: Settings }) {
         </header>}
 
         {inHub && <ShelfHub look={look} style={cardStyle} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
-        {isDnf && <DnfList items={dnf} />}
+        {isDnf && <DnfList items={dnf} onShareStopped={setStoppedFor} />}
         {isReading && (hopes.reading.length
-          ? <ReadingRows books={hopes.reading} onShare={setSharing} />
+          ? <ReadingRows books={hopes.reading} onShare={setSharing} onShareAll={() => setSharingAll(true)} />
           : <p className="mo-note">Nothing in your hands. Start a hopeful and it waits here.</p>)}
 
         {!cards && <div className="seg seg--full" role="tablist" aria-label="Shelf">
@@ -340,6 +342,8 @@ export function Shelf({ settings }: { settings: Settings }) {
         ))}
         </>}
       </div>
+      {sharingAll && hopes && <ListShare books={hopes.reading} name="Reading now" settings={settings} onClose={() => setSharingAll(false)} />}
+      {stoppedFor && <StoryShare h={stoppedFor} stopped settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setStoppedFor(null)} />}
       {sharing && <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />}
       {inHub && cardStyle && <Switcher param="cardstyle" options={CARD_STYLES} current={cardStyle} />}
       {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}

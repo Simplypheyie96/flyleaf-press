@@ -9,7 +9,7 @@ import { STYLE_GROUNDS, liveStyle } from '../types'
 import { Face } from '../components/Face'
 import { InstallNotice } from '../components/InstallNotice'
 import { BRAND, storeApp } from '../native'
-import { StoryShare } from './HopefulsDetail'
+import { StoryShare, ListShare } from './HopefulsDetail'
 import { HomeHopes, HOPE_VIEWS, useHopeView } from './HomeProto'
 import { Switcher } from './ShelfProto'
 import { CarryOver, HopeRail, HopeRow, ReadingList, shiftMonth, useHopes } from '../components/Hopes'
@@ -38,20 +38,22 @@ export function Home({ settings }: { settings: Settings }) {
   const hopes = useHopes()
   const hopeView = useHopeView()
   const [sharing, setSharing] = useState<Hopeful | null>(null)
+  const [sharingAll, setSharingAll] = useState(false)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!reviews || !hopes) return null
   /* Wrapped season comes from the device's own date. The dev server can be
      told another day with ?today=2026-12-20, to see the season out of season. */
   const dev = import.meta.env.DEV && new URLSearchParams(location.search).get('today')
   const wrapYear = homeWrapYear(dev ? new Date(`${dev}T12:00:00`) : new Date())
-  const wrapOn = wrapYear != null && reviews.some((r) => r.finished.startsWith(String(wrapYear)))
+  const wrapOn = wrapYear != null && reviews.some((r) => !r.dnf && r.finished.startsWith(String(wrapYear)))
 
   const nowKey = currentMonthKey()
   const year = new Date().getFullYear()
   const thisMonth = reviews.filter((r) => !r.dnf && monthKey(r.finished) === nowKey)
   const thisYear = reviews.filter((r) => !r.dnf && r.finished.startsWith(String(year)))
-  const avg = reviews.length
-    ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 4) / 4
+  const rated = reviews.filter((r) => !r.dnf)
+  const avg = rated.length
+    ? Math.round((rated.reduce((s, r) => s + r.rating, 0) / rated.length) * 4) / 4
     : 0
   const latest = reviews.slice(0, 3)
   // in hand already shows under Reading now
@@ -97,7 +99,7 @@ export function Home({ settings }: { settings: Settings }) {
           <span className="ui-lbl">Reading now</span>
         </div>
         {hopes.reading.length ? (
-          <ReadingList books={hopes.reading} onShare={setSharing} />
+          <ReadingList books={hopes.reading} onShare={setSharing} onShareAll={() => setSharingAll(true)} />
         ) : (
           <div className="notice">
             <div className="notice-txt"><p>Nothing in your hands. Start a book and it waits here until you review it.</p></div>
@@ -158,10 +160,10 @@ export function Home({ settings }: { settings: Settings }) {
                   )}
                   <span>
                     <span className="lib-t">{r.title}</span>
-                    <span className="lib-a" style={{ display: 'block' }}>{r.author}</span>
+                    <span className="lib-a" style={{ display: 'block' }}>{r.author}{r.dnf ? ' · Didn’t finish' : ''}</span>
                   </span>
                   <span className="lib-r">
-                    <span className="r-num">{fmtRating(r.rating)}</span>
+                    {!r.dnf && <span className="r-num">{fmtRating(r.rating)}</span>}
                     <span className="lib-dot" style={{ background: STYLE_GROUNDS[r.style] }} />
                   </span>
                 </Link>
@@ -171,6 +173,7 @@ export function Home({ settings }: { settings: Settings }) {
         )}
       </div>
 
+      {sharingAll && <ListShare books={hopes.reading} name="Reading now" settings={settings} onClose={() => setSharingAll(false)} />}
       {sharing && (
         <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />
       )}
