@@ -1954,7 +1954,10 @@ button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
 /* Year cards */
 .yf-card{ margin-top:14px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); }
 .yf-card:first-child{ margin-top:8px; }
-.yf-card-h{ display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:16px; width:100%; min-height:44px; padding:16px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.yf-card-h{ position:relative; }
+.yf-card-toggle{ display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:16px; width:100%; min-height:44px; padding:16px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+/* the open year's Share sits where the fan was, left of the chevron */
+.yf-share{ position:absolute; top:50%; right:52px; transform:translateY(-50%); min-height:44px; display:inline-flex; align-items:center; }
 .yf-txt{ display:flex; flex-direction:column; gap:8px; }
 .yf-card-h .yf-y{ font-size:30px; }
 .yf-card-body{ padding:12px 16px; border-top:1px solid var(--rule); }
@@ -1969,7 +1972,6 @@ button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
 .cl-link-open > svg:first-child{ font-size:17px; color:var(--ink-soft); flex:none; }
 .cl-link-open > span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cl-link-go{ font-size:18px; color:var(--ink-soft); flex:none; }
-.cl-link-share{ flex:none; min-height:44px; }
 /* Reading now: one card per book in hand */
 .read-cards{ display:flex; flex-direction:column; gap:12px; }
 .read-card{ border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); overflow:hidden; }
@@ -1987,3 +1989,7 @@ button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
 .sec-card .res{ margin-top:12px; }
 .dnf-r{ display:flex; align-items:center; gap:6px; }
 .dnf-r svg{ font-size:18px; color:var(--ink-soft); }
+/* the DNF stamp on covers inside the app, matching the printed cards */
+.app-dnf{ position:relative; display:block; container-type:inline-size; }
+.app-dnf > img, .app-dnf > .lib-cover-miss{ display:block; }
+.app-dnf-stamp{ position:absolute; top:8%; right:-8%; z-index:1; font-family:var(--mono, ui-monospace, monospace); font-weight:700; font-size:max(8px, 22cqw); line-height:1; letter-spacing:.06em; color:#C21F2B; background:rgba(255,253,248,.92); border:.09em solid #C21F2B; border-radius:.12em; padding:.12em .26em .1em; transform:rotate(-14deg); pointer-events:none; }

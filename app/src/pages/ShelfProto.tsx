@@ -8,6 +8,7 @@ import { dropHopeful } from '../sync/backup'
 import { sameBook, writeState } from '../hopefuls'
 import { BookDrawer, type DrawerAct } from '../components/Hopes'
 import { Confirm } from '../components/Confirm'
+import { DnfCover } from '../components/DnfCover'
 import type { Hopeful, Review } from '../types'
 import { monthName, fmtRating } from '../format'
 import { YearFold, CollageLink, type MonthGroup } from './ShelfYears'
@@ -407,7 +408,7 @@ export function DnfList({ items, onShareStopped }: { items: DnfItem[]; onShareSt
                     <div className="lib pf-fold-body">
                       {rows.map((x) => (
                         <button key={x.key} type="button" className="lib-row dnf-row-b" onClick={() => setMenu(x)}>
-                          {x.cover ? <img className="lib-cover" src={x.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
+                          <DnfCover src={x.cover} dnf className="lib-cover" />
                           <span><span className="lib-t" style={{ display: 'block' }}>{x.title}</span><span className="lib-a" style={{ display: 'block' }}>{x.author}</span></span>
                           <span className="lib-r dnf-r"><span className="pf-fold-meta">{x.note}</span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg></span>
                         </button>
@@ -467,7 +468,8 @@ function byYear(Inner: (p: P) => ReactNode) {
     return (
       <YearFold years={years} summary={(y) => plural(inYear(y).reduce((n, g) => n + g.rows.length, 0), 'book')}
         covers={(y) => inYear(y).flatMap((g) => g.rows.map((r) => r.cover))}
-        foot={(y) => inYear(y).length > 1 ? <CollageLink to={`/collage/${y}`} label={`${y} collage · ${plural(inYear(y).reduce((n, g) => n + g.rows.length, 0), 'book')}`} share /> : null}>
+        foot={(y) => inYear(y).length > 1 ? <CollageLink to={`/collage/${y}`} label={`${y} collage`} /> : null}
+        action={(y) => inYear(y).length > 1 ? <Link className="btn btn--ghost btn--sm yf-share" to={`/collage/${y}`} state={{ share: true }}>Share {y}</Link> : null}>
         {(y) => <Inner key={y} groups={inYear(y)} rowsView={rowsView} />}
       </YearFold>
     )

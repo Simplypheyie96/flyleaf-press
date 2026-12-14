@@ -21,12 +21,14 @@ const Chev = ({ open }: { open: boolean }) => (
 /* Each year is a card: the year, its count and its covers fanned; open it and
    its months sit inside, with the year's own collage at the foot. With a single
    year there is nothing to fold, so the content shows bare. */
-export function YearFold({ years, summary, covers, foot, children }: {
+export function YearFold({ years, summary, covers, foot, action, children }: {
   /** in the list's own order; the first is open */
   years: string[]
   summary: (y: string) => string
   covers?: (y: string) => (string | undefined)[]
   foot?: (y: string) => ReactNode
+  /** shown in the header of an open year, where the fan was (a year's Share) */
+  action?: (y: string) => ReactNode
   children: (y: string, newest: boolean) => ReactNode
 }) {
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
@@ -37,13 +39,18 @@ export function YearFold({ years, summary, covers, foot, children }: {
         const open = flipped[y] ?? i === 0
         return (
           <section className={`yf-card${open ? ' is-open' : ''}`} key={y}>
-            <button type="button" className="yf-card-h" aria-expanded={open} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
-              <span className="yf-txt"><span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span></span>
-              <span className="yf-fan" aria-hidden="true">
-                {(covers?.(y) ?? []).slice(0, 4).map((c, k) => c ? <img key={k} src={c} alt="" /> : <span key={k} className="yf-fan-miss" />)}
-              </span>
-              <Chev open={open} />
-            </button>
+            <div className="yf-card-h">
+              <button type="button" className="yf-card-toggle" aria-expanded={open} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
+                <span className="yf-txt"><span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span></span>
+                {!(open && action?.(y)) && (
+                  <span className="yf-fan" aria-hidden="true">
+                    {(covers?.(y) ?? []).slice(0, 4).map((c, k) => c ? <img key={k} src={c} alt="" /> : <span key={k} className="yf-fan-miss" />)}
+                  </span>
+                )}
+                <Chev open={open} />
+              </button>
+              {open && action?.(y)}
+            </div>
             {open && <div className="yf-card-body">{children(y, i === 0)}{foot?.(y)}</div>}
           </section>
         )
@@ -54,7 +61,7 @@ export function YearFold({ years, summary, covers, foot, children }: {
 
 /* The way from a list of books to the collage that holds them: one slim row.
    A year adds its Share, since the year card is otherwise only on Collage. */
-export function CollageLink({ to, label, share }: { to: string; label: string; share?: boolean }) {
+export function CollageLink({ to, label }: { to: string; label: string }) {
   return (
     <div className="cl-link">
       <Link className="cl-link-open" to={to}>
@@ -62,7 +69,6 @@ export function CollageLink({ to, label, share }: { to: string; label: string; s
         <span>{label}</span>
         <svg className="cl-link-go" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
       </Link>
-      {share && <Link className="btn btn--ghost btn--sm cl-link-share" to={to} state={{ share: true }}>Share</Link>}
     </div>
   )
 }

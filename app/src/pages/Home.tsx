@@ -10,6 +10,7 @@ import { Face } from '../components/Face'
 import { InstallNotice } from '../components/InstallNotice'
 import { BRAND, storeApp } from '../native'
 import { StoryShare, ListShare } from './HopefulsDetail'
+import { DnfCover } from '../components/DnfCover'
 import { HomeHopes, HOPE_VIEWS, useHopeView } from './HomeProto'
 import { Switcher } from './ShelfProto'
 import { CarryOver, HopeRail, HopeRow, ReadingList, shiftMonth, useHopes } from '../components/Hopes'
@@ -153,11 +154,7 @@ export function Home({ settings }: { settings: Settings }) {
             <div className="lib">
               {latest.map((r) => (
                 <Link key={r.id} className="lib-row" to={`/review/${r.id}`}>
-                  {r.cover ? (
-                    <img className="lib-cover" src={r.cover} alt="" />
-                  ) : (
-                    <span className="lib-cover-miss">No cover</span>
-                  )}
+                  <DnfCover src={r.cover} dnf={r.dnf} className="lib-cover" />
                   <span>
                     <span className="lib-t">{r.title}</span>
                     <span className="lib-a" style={{ display: 'block' }}>{r.author}{r.dnf ? ' · Didn’t finish' : ''}</span>

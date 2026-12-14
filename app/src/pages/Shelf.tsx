@@ -11,6 +11,7 @@ import { fmtRating, monthKey, monthName } from '../format'
 import { Select } from '../components/Select'
 import { HopeRow, hopeMonths, useHopes, ReadingRows } from '../components/Hopes'
 import { StoryShare, ListShare } from './HopefulsDetail'
+import { DnfCover } from '../components/DnfCover'
 import type { Hopeful, StyleId } from '../types'
 import { liveStyle } from '../types'
 import { ShelfYears, YearFold, type MonthGroup } from './ShelfYears'
@@ -167,11 +168,7 @@ export function Shelf({ settings }: { settings: Settings }) {
       <div className="lib">
         {list.map((r) => (
           <Link key={r.id} className="lib-row" to={`/review/${r.id}`}>
-            {r.cover ? (
-              <img className="lib-cover" src={r.cover} alt="" loading="lazy" decoding="async" />
-            ) : (
-              <span className="lib-cover-miss">No cover</span>
-            )}
+            <DnfCover src={r.cover} dnf={r.dnf} className="lib-cover" lazy />
             <span>
               <span className="lib-t">{r.title}</span>
               <span className="lib-a" style={{ display: 'block' }}>{r.author}{r.dnf ? ' · Didn’t finish' : ''}</span>
@@ -187,13 +184,9 @@ export function Shelf({ settings }: { settings: Settings }) {
       <div className="shelf-grid">
         {list.map((r) => (
           <Link key={r.id} className="shelf-cell" to={`/review/${r.id}`}>
-            {r.cover ? (
-              <img src={r.cover} alt="" loading="lazy" />
-            ) : (
-              <span className="lib-cover-miss">No cover</span>
-            )}
+            <DnfCover src={r.cover} dnf={r.dnf} lazy />
             <span className="shelf-cell-t">{r.title}</span>
-            <span className="shelf-cell-r" style={{ display: 'block' }}>{fmtRating(r.rating)} / 5</span>
+            <span className="shelf-cell-r" style={{ display: 'block' }}>{r.dnf && !r.rating ? 'Didn’t finish' : `${fmtRating(r.rating)} / 5`}</span>
           </Link>
         ))}
       </div>
