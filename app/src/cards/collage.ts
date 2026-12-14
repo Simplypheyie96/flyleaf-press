@@ -171,7 +171,6 @@ function moHead(m: MonthData, id: HeadId): string {
      the month and the count is in frames */
   if (id === 'c1')
     return `<div class="mo-head mo-head--c1">
-      <div class="mo-kick">Contact sheet · ${BRAND}</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<div class="mo-sub">${mark(13)}<span class="lbl">${num(`${n} frame${n === 1 ? '' : 's'}`)}</span></div>`)}
     </div>`
@@ -187,7 +186,6 @@ function moHead(m: MonthData, id: HeadId): string {
   /* C3 · centred and perforated, like the top of a stub book */
   if (id === 'c3')
     return `<div class="mo-head mo-head--c3">
-      <div class="mo-kick">Box office · ${BRAND}</div>
       <div class="mo-title">${t}</div>
       <div class="mo-perf"></div>
       ${cnt(`<div class="mo-sub">${mark(13)}<span class="lbl">${num(`${n} stub${n === 1 ? '' : 's'}`)}</span></div>`)}
@@ -211,7 +209,6 @@ function moHead(m: MonthData, id: HeadId): string {
      count in stamps, because that is what is stuck to the sheet below */
   if (id === 'c6')
     return `<div class="mo-head mo-head--c6">
-      <div class="mo-air"><span class="lbl">Par avion</span><span class="lbl">By air mail</span></div>
       <span class="mo-bars" aria-hidden="true"></span>
       <div class="mo-line">${mark(14)}<div class="mo-title">${t}</div></div>
       ${cnt(`<div class="mo-sub"><span class="lbl">${num(`${n} stamp${n === 1 ? '' : 's'} affixed`)}</span></div>`)}
@@ -222,7 +219,6 @@ function moHead(m: MonthData, id: HeadId): string {
   if (id === 'c7')
     return `<div class="mo-head mo-head--c7">
       <div class="mo-lamps" aria-hidden="true"></div>
-      <div class="mo-kick">Now showing · ${BRAND}</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<div class="mo-sub">${mark(13)}<span class="lbl">${num(`${n} feature${n === 1 ? '' : 's'}`)}</span></div>`)}
       <div class="mo-lamps" aria-hidden="true"></div>
@@ -234,7 +230,6 @@ function moHead(m: MonthData, id: HeadId): string {
   if (id === 'c8')
     return `<div class="mo-head mo-head--c8">
       <div class="mo-label">
-        <div class="mo-kick">Cabinet of read things · ${BRAND}</div>
         <div class="mo-title">${t}</div>
         ${cnt(`<div class="mo-sub">${mark(13)}<span class="lbl">${num(`${n} sheet${n === 1 ? '' : 's'}`)}</span></div>`)}
       </div>
@@ -247,9 +242,7 @@ function moHead(m: MonthData, id: HeadId): string {
   if (id === 'c9')
     return `<div class="mo-head mo-head--c9">
       <hr class="mo-bill-rule">
-      <div class="mo-kick">${cnt(`${num(`${n} turn${n === 1 ? '' : 's'}`)} · `)}${BRAND} presents</div>
       <div class="mo-title">${t}</div>
-      <div class="mo-sub">${mark(13)}<span class="lbl">One night only</span></div>
       <hr class="mo-bill-rule">
     </div>`
 
@@ -261,7 +254,6 @@ function moHead(m: MonthData, id: HeadId): string {
       <div class="mo-shell">
         <span class="mo-hub" aria-hidden="true"></span>
         <div class="mo-shell-mid">
-          <div class="mo-kick">Side A${cnt(` · ${num(`${n} track${n === 1 ? '' : 's'}`)}`)}</div>
           <div class="mo-title">${t}</div>
         </div>
         <span class="mo-hub" aria-hidden="true"></span>
@@ -287,7 +279,6 @@ function moHead(m: MonthData, id: HeadId): string {
      because a case of type is counted in sorts. */
   if (id === 'c12')
     return `<div class="mo-head mo-head--c12">
-      <div class="mo-kick">Specimen sheet · ${BRAND}</div>
       <div class="mo-set">
         <div class="mo-title">${t}</div>
         ${cnt(`<span class="lbl">${num(`${n} sort${n === 1 ? '' : 's'}`)}</span>`)}
@@ -299,7 +290,6 @@ function moHead(m: MonthData, id: HeadId): string {
      it, and the tear-off rule a receipt is cut along */
   if (id === 'c13')
     return `<div class="mo-head mo-head--c13">
-      <div class="mo-kick">${BRAND} · Reading receipt</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<span class="lbl">${num(`${n} item${n === 1 ? '' : 's'}`)}</span>`)}
       <hr class="mo-cut">
@@ -309,7 +299,6 @@ function moHead(m: MonthData, id: HeadId): string {
      borrower line, and the loan count right, over a doubled rule */
   if (id === 'c14')
     return `<div class="mo-head mo-head--c14">
-      <div class="mo-kick">Library card · ${BRAND}</div>
       <div class="mo-set">
         <div class="mo-title">${t}</div>
         ${cnt(`<span class="lbl">${num(`${n} loan${n === 1 ? '' : 's'}`)}</span>`)}
@@ -321,7 +310,6 @@ function moHead(m: MonthData, id: HeadId): string {
   if (id === 'c15')
     return `<div class="mo-head mo-head--c15">
       <div>
-        <div class="mo-kick">Collector's binder</div>
         <div class="mo-title">${t}</div>
       </div>
       ${cnt(`<span class="lbl mo-chip">${num(`${n} card${n === 1 ? '' : 's'}`)}</span>`)}
@@ -331,7 +319,6 @@ function moHead(m: MonthData, id: HeadId): string {
      line, no rule — the strips below are the rule */
   if (id === 'c16')
     return `<div class="mo-head mo-head--c16">
-      <div class="mo-kick">Photo booth · Four for one</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<span class="lbl">${num(`${n} shot${n === 1 ? '' : 's'}`)}</span>`)}
     </div>`
@@ -349,7 +336,6 @@ function moHead(m: MonthData, id: HeadId): string {
   /* C18 · the rack's header board: centred, with a dashed fold under it */
   if (id === 'c18')
     return `<div class="mo-head mo-head--c18">
-      <div class="mo-kick">Seed rack · ${BRAND}</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<span class="lbl">${num(`${n} packet${n === 1 ? '' : 's'}`)}</span>`)}
     </div>`
@@ -357,7 +343,6 @@ function moHead(m: MonthData, id: HeadId): string {
   /* C19 · a sampler's lettering, centred between two running stitches */
   if (id === 'c19')
     return `<div class="mo-head mo-head--c19">
-      <div class="mo-kick">Stitched by hand</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<span class="lbl">${num(`${n} hoop${n === 1 ? '' : 's'}`)}</span>`)}
     </div>`
@@ -366,7 +351,6 @@ function moHead(m: MonthData, id: HeadId): string {
      own, because type cannot be read off the sprigs */
   if (id === 'c20')
     return `<div class="mo-head mo-head--c20">
-      <div class="mo-kick">Laid for tea · ${BRAND}</div>
       <div class="mo-title">${t}</div>
       ${cnt(`<span class="lbl">${num(`${n} book${n === 1 ? '' : 's'}`)}</span>`)}
     </div>`

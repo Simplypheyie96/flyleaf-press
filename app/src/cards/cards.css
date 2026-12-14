@@ -800,10 +800,6 @@
 .mo-sub svg{ display:block; opacity:.8; }
 .mo-line{ display:flex; align-items:center; gap:10px; min-width:0; }
 .mo-line svg{ display:block; opacity:.8; flex:none; }
-.mo-kick{
-  font-family:var(--mono); font-size:9px; font-weight:500;
-  letter-spacing:.2em; text-transform:uppercase; color:var(--meta, var(--ink-soft));
-}
 
 /* C1 · edge-labelled, the way a proof sheet is */
 .mo-head--c1{ display:block; }
@@ -847,7 +843,6 @@
    The bars are their own strip rather than a background behind the words: a
    two-colour diagonal under 9px mono is unreadable, whatever the opacity. */
 .mo-head--c6{ display:block; }
-.mo-head--c6 .mo-air{ display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
 .mo-head--c6 .mo-bars{
   display:block; height:7px; margin:8px 0 12px;
   background:repeating-linear-gradient(45deg,
@@ -1388,7 +1383,6 @@
 .hb-corner--2{ right:0; bottom:0; transform:rotate(180deg); }
 .hb-corner--3{ left:0; bottom:0; transform:rotate(270deg); }
 .hb-id{ padding-top:6px; min-width:0; }
-.hb-kick{ display:block; }
 .hb-title{
   margin:14px 0 0; font-family:var(--serif); font-style:italic; font-weight:400;
   font-size:37px; line-height:1.1; letter-spacing:-.01em; color:var(--tx);
@@ -1422,7 +1416,6 @@
    ground's flip from olive to a pale pulp stock moved the fat rules, the cut
    frame and the display type from cream to ink without touching a rule. */
 .bs .patch{ left:-46px; bottom:-58px; opacity:.07; }
-.bs-kick{ display:flex; justify-content:space-between; gap:16px; padding-bottom:12px; }
 .bs-rule{ display:block; height:1px; border:0; background:var(--hair); margin:14px 0; }
 .bs-rule--fat{ height:4px; background:var(--tx); opacity:.9; margin:10px 0; }
 .bs-title{
@@ -1511,8 +1504,6 @@
 }
 .pp-in{ position:relative; padding:var(--pad); }
 .pp .patch{ right:-38px; bottom:-44px; opacity:.07; }
-.pp-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-.pp-rule{ display:block; height:1px; border:0; background:var(--hair); margin:14px 0 22px; }
 .pp-top{ display:grid; grid-template-columns:138px 1fr; gap:0 28px; align-items:start; }
 .pp-photo .cover{ border:2px solid rgba(27,25,23,.564); border-radius:0; box-shadow:none; }
 .pp-data{ position:relative; min-width:0; }
@@ -1553,15 +1544,9 @@
 
 /* ── S12 · Specimen (teal) ── */
 .ts .patch{ left:-52px; bottom:-64px; opacity:.06; }
-.ts-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .ts-rule{ display:block; height:1px; border:0; background:var(--hair); margin:14px 0; }
 .ts-rule--fat{ height:3px; background:var(--tx); opacity:.85; margin:12px 0 18px; }
 .ts-showing{ display:flex; align-items:flex-start; gap:16px; }
-.ts-pt{
-  flex:none; width:34px; padding-top:6px;
-  font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--meta);
-  font-variant-numeric:tabular-nums;
-}
 .ts-pt--big{ padding-top:14px; }
 .ts-display{
   margin:0; font-family:var(--serif); font-weight:600;
@@ -1618,14 +1603,9 @@
 .rc-fmt .fmt-t{ padding:3px 8px; border:1.5px dashed rgba(27,25,23,0); }
 .rc-fmt .fmt-t[data-on="true"]{ border-color:currentColor; }
 .rc-total{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
-.rc-sum{ display:flex; align-items:baseline; gap:8px; }
-.rc-sum .r-num{ font-size:40px; line-height:1; color:var(--num); }
 .rc .stars{ justify-content:flex-end; }
 .rc-bar{ display:flex; justify-content:center; height:46px; margin-top:30px; }
 .rc-bar i{ display:block; height:100%; background:var(--tx); }
-
-/* ── S14 · Library Card (manila) ── */
-.lb-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .lb-top{ display:grid; grid-template-columns:120px 1fr; gap:0 26px; align-items:start; margin-top:20px; }
 .lb-cov .cover{ border:1px solid var(--hair); border-radius:0; box-shadow:none; }
 .lb-data{ min-width:0; }
@@ -1657,8 +1637,6 @@
 .tc-frame{ position:relative; border:2px solid rgba(244,242,237,.7); border-radius:10px; padding:20px; }
 .tc-top{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
 .tc-title{ margin:0; min-width:0; }
-.tc-hp{ flex:none; display:flex; align-items:baseline; gap:6px; }
-.tc-hp .r-num{ font-size:34px; line-height:1; color:var(--num); }
 .tc-art{
   display:flex; justify-content:center; margin-top:16px; padding:22px;
   border:2px solid rgba(244,242,237,.7); border-radius:4px;
@@ -1677,18 +1655,9 @@
 .tc-fmt .fmt-t[data-on="true"]{ background:var(--cream); border-color:var(--cream); color:var(--cobalt); }
 .tc-set{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:24px; padding-top:14px; border-top:1px solid var(--hair); }
 .tc-set svg{ display:block; opacity:.75; }
-
-/* ── S16 · Photo Booth (curtain) ── */
-.pb-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .pb-top{ display:grid; grid-template-columns:124px 1fr; gap:0 28px; align-items:start; margin-top:20px; }
 .pb-strip{ display:grid; gap:8px; padding:8px 8px 24px; background:var(--cream); transform:rotate(-1.5deg); }
 .pb-pose .cover, .pb-pose .cover-missing{ border-radius:0; box-shadow:none; }
-.pb-shot{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
-  aspect-ratio:4/3; padding:8px; background:var(--ink); text-align:center;
-}
-.pb-shot .lbl{ color:rgba(244,242,237,.68); }
-.pb-big{ font-family:var(--serif); font-weight:600; font-size:16px; line-height:1.15; color:var(--cream); }
 .pb-data{ min-width:0; }
 .pb-title{ margin:0; }
 .pb-by{ margin-top:6px; }
@@ -1703,10 +1672,6 @@
 .pb-fmt{ column-gap:4px; }
 .pb-fmt .fmt-t{ padding:3px 10px; border:1.5px solid rgba(244,242,237,0); border-radius:999px; }
 .pb-fmt .fmt-t[data-on="true"]{ border-color:var(--cream); }
-
-/* ── S17 · Bingo Card (tangerine) ── */
-.bg-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px 16px; flex-wrap:wrap; }
-.bg-word{ font-family:var(--serif); font-weight:600; font-size:44px; line-height:1; letter-spacing:.16em; }
 .bg-title{ margin:16px 0 0; }
 .bg-by{ margin-top:6px; }
 /* the rules are each square's own border, so a short row could never leave
@@ -1735,9 +1700,6 @@
 .bg-fmt .fmt-t{ padding:3px 9px; border-radius:999px; }
 .bg-fmt .fmt-t[data-on="true"]{ background:rgba(194,65,12,.22); }
 .bg .sheet > .stars{ margin-top:16px; }
-
-/* ── S18 · Seed Packet (pistachio) ── */
-.sp-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .sp-win{
   position:relative; padding:28px 18px 18px;
   border:2px solid rgba(27,25,23,.7); border-radius:90px 90px 4px 4px;
@@ -1767,9 +1729,6 @@
 .sp-fmt .fmt-t{ display:inline-flex; align-items:center; gap:7px; }
 .sp-fmt .fmt-t::before{ content:''; flex:none; width:8px; height:12px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; border:1.5px solid currentColor; }
 .sp-fmt .fmt-t[data-on="true"]::before{ background:currentColor; }
-
-/* ── S19 · Embroidery Hoop (periwinkle) ── */
-.eh-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .eh-hoop{
   position:relative; aspect-ratio:1;
   border:10px solid #C79A5E; border-radius:50%;
@@ -1826,7 +1785,6 @@
   background-size:56px 56px;
 }
 .cz-label{ position:relative; padding:26px; background:var(--cream); border:1px solid rgba(27,25,23,.2); border-radius:2px; }
-.cz-head{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .cz-top{ display:grid; grid-template-columns:116px 1fr; gap:0 24px; align-items:start; margin-top:18px; }
 .cz-cov .cover{ border-radius:0; }
 .cz-data{ min-width:0; }
@@ -1907,15 +1865,12 @@
 .card-compact .lb-top,
 .card-compact .cz-top{ grid-template-columns:96px 1fr; gap:0 18px; }
 .card-compact .pb-top{ grid-template-columns:96px 1fr; gap:0 18px; }
-.card-compact .pb-big{ font-size:13px; }
 .card-compact .lb-cell{ padding:10px 10px 14px; }
 .card-compact .lb-stamp{ font-size:12.5px; padding:3px 6px; }
 .card-compact .card.tc{ padding:10px; }
 .card-compact .tc-frame{ padding:16px; }
 .card-compact .tc-art{ padding:16px; }
 .card-compact .tc-art .cover, .card-compact .tc-art .cover-missing, .card-compact .tc-art .dnf-on{ width:150px; }
-.card-compact .tc-hp .r-num{ font-size:28px; }
-.card-compact .bg-word{ font-size:34px; }
 .card-compact .bg-sq{ min-height:66px; padding:8px; }
 .card-compact .bg-grid{ grid-template-columns:88px repeat(2, minmax(0, 1fr)); }
 .card-compact .bg-v{ font-size:14px; }
@@ -1976,7 +1931,6 @@
 
 .mo-head--c9{ display:block; text-align:center; }
 .mo-head--c9 .mo-bill-rule{ display:block; height:4px; border:0; background:var(--tx); opacity:.9; margin:0; }
-.mo-head--c9 .mo-kick{ margin-top:12px; }
 .mo-head--c9 .mo-title{ margin:8px 0 9px; font-size:38px; letter-spacing:-.02em; text-transform:uppercase; }
 .mo-head--c9 .mo-sub{ justify-content:center; margin-bottom:12px; }
 
@@ -2656,3 +2610,30 @@
 /* the receipt's items in short columns on the large card, as the collage totals are */
 .card .rc-items{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); column-gap:34px; }
 .card .rc-items > .fx-wide{ grid-column:1 / -1; }
+
+/* ── One-line rating, no style banners (2026-12-14) ──
+   The score sits beside its stars at body-heading size. A 44–56px numeral
+   stacked over the same stars said the rating twice and took a row for it.
+   The style's own name ("BINGO", "Seed packet", "Library card") no longer
+   heads the card: no other card prints what it is, and the brand and number
+   already close every card in its colophon. */
+.card .rate{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
+.card .rate .rate-num{ font-size:28px; }
+.card .rate .stars{ margin:0; padding:0; }
+.card-compact .card .rate .rate-num{ font-size:24px; }
+.card :is(.s1-rate, .s2-rate, .s4-rate, .s5-rate, .s6-rate, .s7-rate, .jc-rate, .bs-rate, .bg-rate, .pb-rate) .rate-num{ font-size:28px; }
+.card-compact .card :is(.s1-rate, .s2-rate, .s4-rate, .s5-rate, .s6-rate, .s7-rate, .jc-rate, .bs-rate, .bg-rate, .pb-rate) .rate-num{ font-size:24px; }
+.card .s3-rate-row .rate-num{ font-size:28px; }
+.card .bg-rate{ margin-top:12px; }
+.card .pb-rate{ margin-top:10px; }
+.card .bg-title{ margin-top:0; }
+.card :is(.sp-top, .eh-top, .cz-top, .lb-top, .pb-top){ margin-top:0; }
+.card .rc-total .rate{ justify-content:flex-end; }
+.card .ts-sample .rate, .card .tc-row .rate{ gap:6px 8px; }
+.card .ts-sample .rate-num, .card .tc-row .rate-num, .card .rc-total .rate-num, .card .hb-det-foot .rate-num{ font-size:20px; }
+.card .hb-det-foot > .rate{ margin-left:auto; }
+/* the two all-type cards keep the biggest titles in the set, but at 66–70px a
+   long title ran to four lines and pushed everything else down the card */
+.card .bs-title{ font-size:54px; }
+.card .ts-display{ font-size:52px; }
+.card-compact .card .bs-title, .card-compact .card .ts-display{ font-size:36px; }

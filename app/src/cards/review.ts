@@ -29,11 +29,12 @@ function ratingBlock(rec: Rated, size: number): string {
   /* no stars: a small stamp, not a giant numeral pretending to be a score */
   if (unrated(rec)) return `<div class="rate rate--dnf"><span class="lbl">Didn’t finish</span></div>`
   const r = rec.rating
+  /* one line: the figure beside its stars, not a numeral stacked over them */
   return `<div class="rate">
       <span class="rate-num">${fmtRating(r)}</span>
       <span class="rate-of">/ 5</span>
-    </div>
-    ${starRow(r, size)}`
+      ${starRow(r, size)}
+    </div>`
 }
 
 /* Every format is listed and the chosen ones carry data-on; how that mark is
@@ -263,10 +264,7 @@ function fieldnotes(rec: Review): string {
     ${staple()}
     ${patch(130)}
     <div class="s5-cover">${pclip(10)}${cover(rec)}</div>
-    <div class="s5-kicker">
-      <span class="lbl">Field notes · Entry ${rec.no}</span>
-      ${rec.series ? `<span class="lbl">${seriesLine(rec)}</span>` : ''}
-    </div>
+    ${rec.series ? `<div class="s5-kicker"><span class="lbl">${seriesLine(rec)}</span></div>` : ''}
     <h2 class="title">${escapeHtml(rec.title)}</h2>
     <span class="by">${escapeHtml(rec.author)}</span>
     <div class="s5-side">
@@ -345,7 +343,6 @@ function airmail(rec: Review): string {
     ${patch(130)}
     <div class="s7-top">
       <div class="s7-from">
-        <span class="lbl">Par avion · By air mail</span>
         <h2 class="title s7-title">${escapeHtml(rec.title)}</h2>
         <div class="by">${escapeHtml(rec.author)}</div>
         <div class="s7-addr">
@@ -391,7 +388,6 @@ function herbarium(rec: Review): string {
         <span class="hb-corner hb-corner--3" aria-hidden="true"></span>
       </div>
       <div class="hb-id">
-        <div class="lbl hb-kick">Herbarium of read things</div>
         <h2 class="title hb-title">${escapeHtml(rec.title)}</h2>
         <div class="by hb-by">${escapeHtml(rec.author)}</div>
         ${rec.series ? `<div class="hb-series lbl">${seriesLine(rec)}</div>` : ''}
@@ -406,7 +402,6 @@ function herbarium(rec: Review): string {
         ${meta('Started', prettyDate(rec.started))}
         ${meta(finLabel(rec), prettyDate(rec.finished))}
         ${pagesMeta(rec)}
-        ${meta('Rating', scoreOf(rec, ' / 5'))}
         ${tagsMeta(rec, 'ct-tags')}
       </div>
       <div class="hb-det-foot">
@@ -414,7 +409,7 @@ function herbarium(rec: Review): string {
           <span class="lbl">Format</span>
           ${fmtRow(rec, 'hb-fmt', false)}
         </div>
-        ${starsOf(rec, 19)}
+        ${ratingBlock(rec, 19)}
       </div>
     </div>
     ${body(rec, 30)}
@@ -430,7 +425,6 @@ function herbarium(rec: Review): string {
 function broadside(rec: Review): string {
   return `<article class="card card--salmon bs" style="--rot:.4deg;${handVars(rec.hand)}" data-hand="${rec.hand ?? 'kalam'}">
     ${patch(190)}
-    <div class="lbl bs-kick">Read and set in type · Nº ${rec.no}</div>
     <hr class="bs-rule bs-rule--fat">
     <h2 class="title bs-title">${escapeHtml(rec.title)}</h2>
     <hr class="bs-rule">
@@ -471,7 +465,6 @@ function jcard(rec: Review): string {
       <div class="jc-top">
         <div class="jc-front">${cover(rec)}</div>
         <div class="jc-id">
-          <div class="lbl">Side A · Nº ${rec.no}</div>
           <h2 class="title jc-title">${escapeHtml(rec.title)}</h2>
           <div class="by">${escapeHtml(rec.author)}</div>
           ${rec.series ? `<div class="lbl jc-series">${seriesLine(rec)}</div>` : ''}
@@ -536,11 +529,6 @@ function passport(rec: Review): string {
     <div class="pp-guilloche" aria-hidden="true"></div>
     <div class="pp-in">
       ${patch(170)}
-      <div class="pp-head">
-        <span class="lbl">${BRAND} · Reader's passport</span>
-        <span class="lbl">Nº ${rec.no}</span>
-      </div>
-      <hr class="pp-rule">
       <div class="pp-top">
         <div class="pp-photo">${cover(rec)}</div>
         <div class="pp-data">
@@ -591,13 +579,8 @@ function specimen(rec: Review): string {
     `<div class="ts-row"><span class="lbl">${label}</span><span class="ts-val">${value}</span></div>`
   return `<article class="card card--teal ts" style="--rot:-.3deg;${handVars(rec.hand)}" data-hand="${rec.hand ?? 'kalam'}">
     ${patch(200)}
-    <div class="ts-head">
-      <span class="lbl">Specimen sheet · Nº ${rec.no}</span>
-      <span class="lbl">${scoreOf(rec, ' / 5')}</span>
-    </div>
     <hr class="ts-rule ts-rule--fat">
     <div class="ts-showing">
-      <span class="ts-pt ts-pt--big">72</span>
       <div class="ts-display">${escapeHtml(rec.title)}</div>
     </div>
     <hr class="ts-rule">
@@ -612,7 +595,6 @@ function specimen(rec: Review): string {
       </div>
       <figure class="ts-cut">
         ${cover(rec)}
-        <figcaption class="lbl">Cover</figcaption>
       </figure>
     </div>
     <div class="ts-fmt-row">
@@ -621,7 +603,7 @@ function specimen(rec: Review): string {
     </div>
     <div class="ts-sample">
       <span class="lbl">Rating</span>
-      ${starsOf(rec, 20)}
+      ${ratingBlock(rec, 20)}
     </div>
     ${body(rec, 14)}
     ${plateRow(rec)}
@@ -674,7 +656,6 @@ function receipt(rec: Review): string {
     <div class="rc-head">
       ${mark(18)}
       <div class="rc-shop">${BRAND}</div>
-      <div class="lbl">Receipt · Nº ${rec.no}</div>
     </div>
     <hr class="rc-cut">
     <h2 class="title rc-title">${escapeHtml(rec.title)}</h2>
@@ -688,9 +669,8 @@ function receipt(rec: Review): string {
     <hr class="rc-cut">
     <div class="rc-total">
       <span class="lbl">Rating</span>
-      <span class="rc-sum"><span class="r-num">${scoreOf(rec, '')}</span>${unrated(rec) ? '' : '<span class="rate-of">/ 5</span>'}</span>
+      ${ratingBlock(rec, 16)}
     </div>
-    ${starsOf(rec, 18)}
     <hr class="rc-cut">
     ${body(rec, 18)}
     ${plateRow(rec)}
@@ -709,10 +689,6 @@ function library(rec: Review): string {
   return `${root(rec, 'card--manila lb', '.5')}
     <div class="sheet">
     ${patch(170)}
-    <div class="lb-head">
-      <span class="lbl">Library card · ${BRAND}</span>
-      <span class="lbl">Nº ${rec.no}</span>
-    </div>
     <div class="lb-top">
       <div class="lb-cov">${cover(rec)}</div>
       <div class="lb-data">
@@ -750,7 +726,6 @@ function trading(rec: Review): string {
       ${patch(170)}
       <div class="tc-top">
         <h2 class="title tc-title">${escapeHtml(rec.title)}</h2>
-        <span class="tc-hp"><span class="r-num">${scoreOf(rec, '')}</span>${unrated(rec) ? '' : '<span class="lbl">/ 5</span>'}</span>
       </div>
       <div class="tc-art">${cover(rec)}</div>
       <div class="tc-type">${escapeHtml(rec.author)}${rec.series ? ` · ${seriesLine(rec)}` : ''}</div>
@@ -760,7 +735,7 @@ function trading(rec: Review): string {
         ${tile(finLabel(rec), escapeHtml(prettyDate(rec.finished)))}
       </div>
       <div class="tc-row">
-        <span class="lbl">Rating</span>${starsOf(rec, 17)}
+        <span class="lbl">Rating</span>${ratingBlock(rec, 17)}
       </div>
       <div class="tc-row">
         <span class="lbl">Format</span>${fmtRow(rec, 'tc-fmt', false)}
@@ -769,7 +744,7 @@ function trading(rec: Review): string {
       ${body(rec, 20)}
       ${plateRow(rec)}
       <div class="tc-set">
-        <span class="lbl">${BRAND} · Card Nº ${rec.no}</span>
+        <span class="lbl">${BRAND} · Nº ${rec.no}</span>
         ${mark(13)}
       </div>
     </div>
@@ -780,24 +755,17 @@ function trading(rec: Review): string {
    cover is the pose and the second frame is the verdict; the dates sit with
    the other facts, because four frames made the strip the whole card. ── */
 function booth(rec: Review): string {
-  const frame = (label: string, inner: string) =>
-    `<div class="pb-shot"><span class="lbl">${label}</span>${inner}</div>`
   return `${root(rec, 'card--curtain pb', '.4')}
     <div class="sheet">
     ${patch(170)}
-    <div class="pb-head">
-      <span class="lbl">Photo booth · ${BRAND}</span>
-      <span class="lbl">Nº ${rec.no}</span>
-    </div>
     <div class="pb-top">
       <div class="pb-strip">
         <div class="pb-pose">${cover(rec)}</div>
-        ${frame('Rating', `<span class="pb-big"><span class="r-num">${scoreOf(rec, '')}</span>${unrated(rec) ? '' : ' / 5'}</span>`)}
       </div>
       <div class="pb-data">
         <h2 class="title pb-title">${escapeHtml(rec.title)}</h2>
         <div class="by pb-by">${escapeHtml(rec.author)}</div>
-        ${starsOf(rec, 18)}
+        <div class="pb-rate">${ratingBlock(rec, 18)}</div>
         <div class="pb-facts">${facts(rec, 'pb-fact', { author: false })}</div>
         <div class="pb-fmt-row">
           <span class="lbl">Format</span>
@@ -822,7 +790,6 @@ function bingo(rec: Review): string {
     [finLabel(rec), escapeHtml(prettyDate(rec.finished))],
   ]
   if (rec.pages) half.push(['Pages', String(rec.pages)])
-  half.push(['Rating', `<span class="r-num">${scoreOf(rec, '')}</span> / 5`])
   if (rec.series) half.push(['Series', seriesLine(rec)])
   const wide: string[] = []
   // an odd square out takes the whole row rather than leaving an open one
@@ -833,18 +800,14 @@ function bingo(rec: Review): string {
   return `${root(rec, 'card--tangerine bg', '-.3')}
     <div class="sheet">
     ${patch(170)}
-    <div class="bg-head">
-      <span class="bg-word" aria-hidden="true">BINGO</span>
-      <span class="lbl">${BRAND} · Nº ${rec.no}</span>
-    </div>
     <h2 class="title bg-title">${escapeHtml(rec.title)}</h2>
     <div class="by bg-by">${escapeHtml(rec.author)}</div>
+    <div class="bg-rate">${ratingBlock(rec, 18)}</div>
     <div class="bg-grid">
       <div class="bg-sq bg-free" style="grid-row:span ${rows}"><span class="lbl">Free</span>${cover(rec)}</div>
       ${half.map(([l, v]) => sq(l, v)).join('')}
       ${wide.map((w) => w.replace('class="bg-sq"', 'class="bg-sq bg-sq--wide"')).join('')}
     </div>
-    ${starsOf(rec, 18)}
     ${body(rec, 16)}
     ${plateRow(rec)}
     ${colophon(rec)}
@@ -863,10 +826,6 @@ function seedpacket(rec: Review): string {
   return `${root(rec, 'card--pistachio sp', '.4')}
     <div class="sheet">
     ${patch(170)}
-    <div class="sp-head">
-      <span class="lbl">Seed packet · ${BRAND}</span>
-      <span class="lbl">Nº ${rec.no}</span>
-    </div>
     <div class="sp-top">
       <div class="sp-win">
         ${cover(rec)}
@@ -899,10 +858,6 @@ function hoop(rec: Review): string {
   return `${root(rec, 'card--periwinkle eh', '-.4')}
     <div class="sheet">
     ${patch(170)}
-    <div class="eh-head">
-      <span class="lbl">Embroidery hoop · ${BRAND}</span>
-      <span class="lbl">Nº ${rec.no}</span>
-    </div>
     <div class="eh-top">
       <div class="eh-hoop"><span class="eh-screw" aria-hidden="true"></span><div class="eh-cloth">${cover(rec)}</div></div>
       <div class="eh-data">
@@ -930,10 +885,6 @@ function chintz(rec: Review): string {
   return `${root(rec, 'card--rose cz', '.3')}
     <div class="cz-label">
       ${patch(170)}
-      <div class="cz-head">
-        <span class="lbl">Chintz · ${BRAND}</span>
-        <span class="lbl">Nº ${rec.no}</span>
-      </div>
       <div class="cz-top">
         <div class="cz-cov">${cover(rec)}</div>
         <div class="cz-data">
