@@ -77,7 +77,7 @@ export function StoryShare({ h, settings, style, onStyle, onClose, stopped }: {
   const unlocked = useUnlocked()
   const story: MonthData = {
     name: monthName(h.month),
-    books: [asReview(h)],
+    books: [{ ...asReview(h), dnf: stopped }],
     span: 'reading',
     stopped,
     reader: { name: settings.name, face: settings.face ? faceUri(settings.face) : undefined },
@@ -334,8 +334,10 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
 
         {(
           <>
-            <div className="field">
-              <label className="ui-lbl" htmlFor="hq">Add a hopeful</label>
+            {/* finding a book is its own job, in its own card, above the list it adds to */}
+            <section className="sec-card">
+            <div className="field sec-card-field">
+              <label className="sec-card-h" htmlFor="hq">Add a hopeful</label>
               <input
                 id="hq"
                 type="search"
@@ -375,6 +377,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
                 ))}
               </div>
             )}
+            </section>
 
             {rows.length === 0 ? (
               <div className="empty">

@@ -121,8 +121,10 @@ function patchC(size: number): string {
    for /covers/ after expanding the card AND scrolling it, with every <img> still
    at naturalWidth 0. The board rendered as a column of empty boxes. */
 function cov(b: Review, cls?: string): string {
-  if (!b.cover) return `<div class="cov-miss ${cls || ''}">No cover</div>`
-  return `<img class="cov ${cls || ''}" alt="Cover of ${escapeHtml(b.title)}" src="${b.cover}">`
+  const art = !b.cover
+    ? `<div class="cov-miss ${cls || ''}">No cover</div>`
+    : `<img class="cov ${cls || ''}" alt="Cover of ${escapeHtml(b.title)}" src="${b.cover}">`
+  return b.dnf ? `<span class="dnf-on">${art}<span class="dnf-stamp" aria-label="Didn't finish">DNF</span></span>` : art
 }
 
 /* Each style heads itself. One shared masthead across all five made the top

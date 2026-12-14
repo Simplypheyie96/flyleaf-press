@@ -2545,3 +2545,16 @@
 }
 .card .dnf-mark{ margin-left:6px; white-space:nowrap; }
 .card .rate--dnf .lbl{ display:inline-block; padding:5px 10px; border:1.5px solid currentColor; border-radius:999px; color:var(--ink); white-space:nowrap; }
+/* Didn't finish: a red rubber stamp on the cover, sized to the cover */
+.dnf-on{ position:relative; display:block; container-type:inline-size; }
+.card--story .dnf-on{ width:fit-content; margin:0 auto; container-type:normal; }
+.card--story .dnf-stamp{ font-size:58px; top:5%; right:-8%; }
+.dnf-stamp{
+  position:absolute; top:7%; right:-6%; z-index:3;
+  font-family:var(--mono); font-weight:700; font-size:max(7px, 21cqw); line-height:1; letter-spacing:.08em;
+  color:#C21F2B; background:rgba(255,253,248,.9);
+  border:.09em solid #C21F2B; outline:.04em solid #C21F2B; outline-offset:.08em;
+  border-radius:.12em; padding:.12em .28em .1em;
+  transform:rotate(-14deg); pointer-events:none;
+}
+.card .dnf-mark{ color:#C21F2B; font-weight:700; }

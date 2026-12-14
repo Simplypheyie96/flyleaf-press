@@ -74,10 +74,11 @@ function tagsMeta(rec: Review, cls = ''): string {
 
 /* Real cover or nothing — no generated placeholder, ever. */
 function cover(rec: Review, cls?: string): string {
-  if (!rec.cover) {
-    return `<div class="cover-missing ${cls || ''}">No cover · none found</div>`
-  }
-  return `<img class="cover ${cls || ''}" alt="Cover of ${escapeHtml(rec.title)}" src="${rec.cover}">`
+  const art = !rec.cover
+    ? `<div class="cover-missing ${cls || ''}">No cover · none found</div>`
+    : `<img class="cover ${cls || ''}" alt="Cover of ${escapeHtml(rec.title)}" src="${rec.cover}">`
+  /* a book you didn't finish is stamped on its cover, in red, where nobody misses it */
+  return rec.dnf ? `<span class="dnf-on">${art}<span class="dnf-stamp" aria-label="Didn't finish">DNF</span></span>` : art
 }
 
 function plateEl(p: Plate, rot: number, deco: string): string {

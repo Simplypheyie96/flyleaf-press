@@ -13,7 +13,7 @@ import { HopeRow, hopeMonths, useHopes, ReadingRows } from '../components/Hopes'
 import { StoryShare, ListShare } from './HopefulsDetail'
 import type { Hopeful, StyleId } from '../types'
 import { liveStyle } from '../types'
-import { ShelfYears, YearFold, YEAR_HEADS, useYearHead, type MonthGroup } from './ShelfYears'
+import { ShelfYears, YearFold, type MonthGroup } from './ShelfYears'
 
 /* The Shelf — the whole library in the reader's choice of display (rows or a
    wall of covers; the choice persists), searchable and sortable. Date sorts keep the month groupings; rating and title sorts are
@@ -68,7 +68,6 @@ export function Shelf({ settings }: { settings: Settings }) {
   const [tools, setTools] = useState(false)
   const [sharing, setSharing] = useState<Hopeful | null>(null)
   const [sharingAll, setSharingAll] = useState(false)
-  const yearHead = useYearHead()
   const [stoppedFor, setStoppedFor] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!allReviews || !hopes) return null
@@ -347,7 +346,6 @@ export function Shelf({ settings }: { settings: Settings }) {
       {sharingAll && hopes && <ListShare books={hopes.reading} name="Reading now" settings={settings} onClose={() => setSharingAll(false)} />}
       {stoppedFor && <StoryShare h={stoppedFor} stopped settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setStoppedFor(null)} />}
       {sharing && <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />}
-      {cards && !inHub && !isReading && <Switcher param="yh" options={YEAR_HEADS} current={yearHead} />}
       {inHub && cardStyle && <Switcher param="cardstyle" options={CARD_STYLES} current={cardStyle} />}
       {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}
     </div>
