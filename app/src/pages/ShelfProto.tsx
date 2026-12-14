@@ -370,7 +370,7 @@ export function dnfItems(reviews: Review[], hopes: Hopeful[], isRead: (h: Hopefu
     ...hopes.filter((h) => h.dnfAt && !isRead(h) && !done(h)).map((h) => ({ key: `h${h.id}`, month: local(h.dnfAt!), title: h.title, author: h.author, cover: h.cover, note: 'No review', h })),
   ].sort((a, b) => b.month.localeCompare(a.month))
 }
-export function DnfList({ items, onShareStopped }: { items: DnfItem[]; onShareStopped: (h: Hopeful) => void }) {
+export function DnfList({ items, onShareStopped, view, onView }: { items: DnfItem[]; onShareStopped: (h: Hopeful) => void; view: 'list' | 'covers'; onView: (v: 'list' | 'covers') => void }) {
   const nav = useNavigate()
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [menu, setMenu] = useState<DnfItem | null>(null)
@@ -392,6 +392,13 @@ export function DnfList({ items, onShareStopped }: { items: DnfItem[]; onShareSt
       ]
   return (
     <>
+      <div className="shelf-tools-row dnf-tools">
+        <span className="pf-fold-meta">{plural(items.length, 'book')}</span>
+        <div className="seg" role="group" aria-label="Didn't finish display">
+          <button aria-pressed={view === 'list'} onClick={() => onView('list')}>List</button>
+          <button aria-pressed={view === 'covers'} onClick={() => onView('covers')}>Covers</button>
+        </div>
+      </div>
       <YearFold years={years} summary={(y) => plural(items.filter((x) => x.month.startsWith(y)).length, 'book')}>
         {(y) => (
           <div className="pf-folds" key={y}>
@@ -406,7 +413,18 @@ export function DnfList({ items, onShareStopped }: { items: DnfItem[]; onShareSt
                     <span className="pf-fold-meta">{plural(rows.length, 'book')}</span>
                     <Chev open={on} />
                   </button>
-                  {on && (
+                  {on && view === 'covers' && (
+                    <div className="shelf-grid pf-fold-body">
+                      {rows.map((x) => (
+                        <button key={x.key} type="button" className="shelf-cell" onClick={() => setMenu(x)}>
+                          <DnfCover src={x.cover} dnf />
+                          <span className="shelf-cell-t">{x.title}</span>
+                          <span className="shelf-cell-r" style={{ display: 'block' }}>{x.note}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {on && view === 'list' && (
                     <div className="lib pf-fold-body">
                       {rows.map((x) => (
                         <button key={x.key} type="button" className="lib-row dnf-row-b" onClick={() => setMenu(x)}>

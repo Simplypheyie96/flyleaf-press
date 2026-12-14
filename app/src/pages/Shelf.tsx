@@ -205,7 +205,7 @@ export function Shelf({ settings }: { settings: Settings }) {
         </header>}
 
         {inHub && <ShelfHub look={look} style={cardStyle} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
-        {isDnf && <DnfList items={dnf} onShareStopped={setStoppedFor} />}
+        {isDnf && <DnfList items={dnf} onShareStopped={setStoppedFor} view={view} onView={setView} />}
         {isReading && (hopes.reading.length
           ? <ReadingRows books={hopes.reading} onShare={setSharing} onShareAll={() => setSharingAll(true)} />
           : <p className="mo-note">Nothing in your hands. Start a hopeful and it waits here.</p>)}

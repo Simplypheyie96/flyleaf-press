@@ -1370,7 +1370,11 @@ body::before{
 
 /* ── shelf covers view ── */
 .shelf-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:18px 14px; }
-.shelf-cell{ text-decoration:none; color:var(--ink); display:block; }
+/* phones: three covers a row, never two big ones */
+@media (max-width:599px){ .shelf-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 12px; } }
+.shelf-cell{ text-decoration:none; color:var(--ink); display:block; min-width:0; }
+button.shelf-cell{ background:none; border:0; padding:0; font:inherit; text-align:left; cursor:pointer; width:100%; }
+.dnf-tools{ justify-content:space-between; margin-bottom:12px; }
 .shelf-cell img{
   width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:var(--r-img); display:block;
   box-shadow:var(--sh-plate); background:var(--card-w);
