@@ -60,7 +60,6 @@ function FoldMonthsYear({ groups, rowsView }: P) {
             {on && (
               <div className="pf-fold-body">
                 <div className="mo-share-line">
-                  <span className="ui-lbl">On one card</span>
                   <Link className="btn btn--ghost btn--sm" to={`/collage/${g.key}`} state={{ share: true }}>Share {monthName(g.key).split(' ')[0]}</Link>
                 </div>
                 {rowsView(g.rows)}

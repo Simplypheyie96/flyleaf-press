@@ -121,7 +121,7 @@ export function AddBook() {
                 ? 'Searching…'
                 : isIsbn(q)
                   ? 'That looks like an ISBN.'
-                  : 'Results appear as you type.'}
+                  : ''}
             </p>
           </div>
           {!reading && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

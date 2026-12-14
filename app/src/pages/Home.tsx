@@ -123,19 +123,6 @@ export function Home({ settings }: { settings: Settings }) {
         {/* last month's leftovers, once the month has turned */}
         <CarryOver month={shiftMonth(nowKey, -1)} />
 
-        {thisMonth.length > 0 && (
-          <div className="notice">
-            <div className="notice-txt">
-              <div className="ui-lbl">{monthName(nowKey)} · in progress</div>
-              <p>
-                {thisMonth.length} book{thisMonth.length > 1 ? 's' : ''} finished so far.
-              </p>
-            </div>
-            <Link className="btn btn--ghost btn--sm" to={`/collage/${nowKey}`}>
-              View collage
-            </Link>
-          </div>
-        )}
 
         {reviews.length === 0 && (
           <div className="empty">
@@ -149,7 +136,6 @@ export function Home({ settings }: { settings: Settings }) {
           <>
             <div className="sec-h">
               <span className="ui-lbl">Latest reviews</span>
-              <Link className="ui-lbl" to="/shelf">Shelf →</Link>
             </div>
             <div className="lib">
               {latest.map((r) => (

@@ -20,6 +20,7 @@ import { useUnlocked } from '../unlock'
 import { UnlockSheet } from '../components/UnlockSheet'
 import { Link } from 'react-router-dom'
 import { wrapOpen } from '../wrapped/season'
+import { LookPick } from './ShelfProto'
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -290,7 +291,6 @@ export function SettingsPage({ settings }: { settings: Settings }) {
                 </button>
               ))}
             </div>
-            <p className="field-hint">Cards stay paper-light in both themes.</p>
           </div>
           <div className="field" style={{ marginBottom: 0 }}>
             <span className="ui-lbl">Theme</span>
@@ -303,6 +303,11 @@ export function SettingsPage({ settings }: { settings: Settings }) {
                 </button>
               ))}
             </div>
+          </div>
+          {/* the shelf's look, here with the rest of the appearance rather than on top of the shelf */}
+          <div className="field" style={{ marginBottom: 0 }}>
+            <span className="ui-lbl">Shelf</span>
+            <LookPick look={settings.shelfLook ?? 'stack'} onLook={(shelfLook) => put({ shelfLook })} />
           </div>
         </div>
 
@@ -369,7 +374,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           <div className="set-row">
             <div className="set-row-txt">
               <div className="ui-lbl">PDF export</div>
-              <p>Adds a Save as PDF button to each review's share sheet.</p>
+              <p>A Save as PDF button in each share sheet.</p>
             </div>
             <button className="toggle" role="switch" aria-checked={settings.pdfEnabled}
               aria-label="PDF export" onClick={() => unlocked ? put({ pdfEnabled: !settings.pdfEnabled }) : setUnlocking(true)} />
@@ -377,7 +382,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           <div className="set-row">
             <div className="set-row-txt">
               <div className="ui-lbl">Export library</div>
-              <p>Your whole shelf as one file — JSON to back up, PDF to read.</p>
+              <p>JSON to back up, PDF to read.</p>
             </div>
             <button className="btn btn--ghost btn--sm" onClick={() => setChoosing('export')}>Export</button>
           </div>
@@ -407,7 +412,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           <div className="set-row">
             <div className="set-row-txt">
               <div className="ui-lbl">Import library</div>
-              <p>Adds reviews to what's already here — from a backup file or a Goodreads export.</p>
+              <p>From a backup or a Goodreads export.</p>
             </div>
             <button className="btn btn--ghost btn--sm" onClick={() => setChoosing('import')}>Import</button>
             <input ref={importRef} type="file" accept="application/json" hidden
@@ -431,7 +436,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
               <p>
                 {coverless === -1 ? 'Counting the shelf\u2026'
                   : coverless === 0 ? 'Every book on the shelf has a cover.'
-                  : `${coverless} book${coverless === 1 ? ' has' : 's have'} no cover. Looks each one up in the catalogues \u2014 slowly, so they don\u2019t turn us away. You can keep using the app meanwhile.`}
+                  : `${coverless} book${coverless === 1 ? ' has' : 's have'} no cover.`}
               </p>
               {cov && cov.total > 0 && (
                 <>
@@ -456,7 +461,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
               <p>
                 {untagged === -1 ? 'Counting the shelf\u2026'
                   : untagged === 0 ? 'Every book on the shelf is tagged.'
-                  : `${untagged} book${untagged === 1 ? ' has' : 's have'} no tags. Reads the catalogues\u2019 own subject words for each one \u2014 slowly, so they don\u2019t turn us away. Books added from now on are tagged as they are saved.`}
+                  : `${untagged} book${untagged === 1 ? ' has' : 's have'} no tags.`}
               </p>
               {tg && tg.total > 0 && (
                 <>
@@ -515,7 +520,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           >
             <div className="set-row-txt">
               <div className="ui-lbl">Flyleaf Journal ↗</div>
-              <p>Your personal reading journal on your own device.</p>
+              <p>Your reading journal.</p>
             </div>
           </a>
           <a
@@ -527,7 +532,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           >
             <div className="set-row-txt">
               <div className="ui-lbl">Flyleaf eReader ↗</div>
-              <p>Read your EPUB and PDF books in a clean, distraction-free reader.</p>
+              <p>Read EPUB and PDF books.</p>
             </div>
           </a>
         </div>}
@@ -543,14 +548,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
               <div className="ui-lbl">Long book reviews, printed</div>
             </div>
           </div>
-          {/* The one place in the app where explaining is the job — everywhere
-              else the control is its own explanation. Still two paragraphs
-              rather than three: what it makes, and where it keeps it. */}
-          <p>
-            Most reading apps cut a review short or won't let you share it at all. This one shares
-            yours whole, as a printed card, running onto another page at a paragraph when it needs
-            to. Every month becomes a collage of what you finished.
-          </p>
+          {/* where the library lives: the one thing here a reader must know */}
           <p>
             {storeApp
               ? 'Your library lives on this device, and the app counts nothing. Nothing leaves unless you send it: Export library writes the whole shelf to one file, and if you sign in to sync across devices, a copy is kept on Flyleaf’s servers at Cloudflare, private to your account, until you remove it.'

@@ -6,7 +6,7 @@ import { dropHopeful, hopefulPrint } from '../sync/backup'
 import type { ExportShape, Hopeful, Review, Settings, StyleId } from '../types'
 import { STYLE_IDS, STYLE_NAMES, STYLE_GROUNDS, liveStyle } from '../types'
 import { CoverModal } from '../components/CoverModal'
-import { CarryOver } from '../components/Hopes'
+import { BookDrawer, CarryOver } from '../components/Hopes'
 import { ExportSheet } from '../components/ExportSheet'
 import { StylePicker } from '../components/StylePicker'
 import { styleFree, useUnlocked } from '../unlock'
@@ -184,6 +184,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
      suits twelve covers in a grid is not necessarily the one that suits a
      single cover at 500px. It still OPENS on the same default. */
   const [storyFor, setStoryFor] = useState<number | null>(null)
+  const [menuFor, setMenuFor] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
 
   const rows = useLiveQuery(
@@ -346,7 +347,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
                 placeholder="Title, author, or ISBN"
               />
               <p className="field-hint" aria-live="polite">
-                {adding ? 'Adding…' : busy ? 'Searching…' : 'Results appear as you type.'}
+                {adding ? 'Adding…' : busy ? 'Searching…' : ''}
               </p>
             </div>
 
@@ -398,76 +399,20 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
                 </div>
                 <div className="mo-list">
                   {ordered.map((h) => (
-                    <div className="hope-row" key={h.id}>
+                    /* one tap opens everything this book can do; its state shows on the row */
+                    <button type="button" className="hope-row" key={h.id} aria-label={`${h.title}: options`} onClick={() => setMenuFor(h)}>
                       {h.cover
                         ? <img src={h.cover} alt="" />
                         : <span className="hope-miss">No cover</span>}
                       <span className="hope-txt">
                         <span className="res-t">{h.title}</span>
                         <span className="res-a" style={{ display: 'block' }}>{h.author}</span>
+                        {(reviewed?.get(h.id!) != null || h.startedAt || h.dnfAt) && (
+                          <span className="ui-lbl hope-state">{reviewed?.get(h.id!) != null ? 'Reviewed' : h.dnfAt ? "Didn't finish" : 'Reading'}</span>
+                        )}
                       </span>
-                      <span className="hope-acts">
-                        {reviewed?.get(h.id!) != null ? (
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={() => nav(`/review/${reviewed.get(h.id!)}`)}
-                          >
-                            Reviewed
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={() => write(h)}
-                          >
-                            Review it
-                          </button>
-                        )}
-                        {/* in hand: it shows under Reading now on Home, and
-                            stays on this month's list either way */}
-                        {reviewed?.get(h.id!) == null && (
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            aria-pressed={!!h.startedAt || !!h.dnfAt}
-                            onClick={() => db.hopefuls.update(h.id!, h.dnfAt
-                              ? { dnfAt: undefined, editedAt: Date.now() }
-                              : { startedAt: h.startedAt ? undefined : Date.now(), editedAt: Date.now() })}
-                          >
-                            {h.dnfAt ? "Didn't finish" : h.startedAt ? 'Reading' : 'Start'}
-                          </button>
-                        )}
-                        {/* A Share here is not the hopefuls card — that is
-                            the whole list, and it lives on the other tab — it
-                            is THIS book in a portrait frame. It is hidden once
-                            the book has been reviewed, because a finished book
-                            has its own page to share from. */}
-                        {reviewed?.get(h.id!) == null && (
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={() => setStoryFor(h.id!)}
-                          >
-                            Share
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn btn--ghost btn--sm"
-                          onClick={() => setCoverFor(h.id!)}
-                        >
-                          Cover
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn--ghost btn--sm"
-                          onClick={() => dropHopeful(h)}
-                        >
-                          Remove
-                        </button>
-                      </span>
-                    </div>
+                      <svg className="read-card-dots" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -477,6 +422,33 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
         )}
 
       </div>
+
+      {menuFor && (() => {
+        const h = menuFor
+        const rid = reviewed?.get(h.id!)
+        return (
+          <BookDrawer
+            h={h}
+            sub={rid != null ? 'Reviewed' : h.dnfAt ? "Didn't finish" : h.startedAt ? 'Reading' : undefined}
+            acts={[
+              ...(rid != null
+                ? [{ label: 'Open the review', onClick: () => nav(`/review/${rid}`) }]
+                : [
+                    { label: 'Review it', onClick: () => write(h) },
+                    h.dnfAt
+                      ? { label: 'Back to reading', onClick: () => db.hopefuls.update(h.id!, { dnfAt: undefined, editedAt: Date.now() }) }
+                      : h.startedAt
+                        ? { label: 'Not reading yet', onClick: () => db.hopefuls.update(h.id!, { startedAt: undefined, editedAt: Date.now() }) }
+                        : { label: 'Start reading', onClick: () => db.hopefuls.update(h.id!, { startedAt: Date.now(), editedAt: Date.now() }) },
+                    { label: 'Share', onClick: () => setStoryFor(h.id!) },
+                  ]),
+              { label: 'Change cover', onClick: () => setCoverFor(h.id!) },
+              { label: 'Remove', danger: true, onClick: () => dropHopeful(h) },
+            ]}
+            onClose={() => setMenuFor(null)}
+          />
+        )
+      })()}
 
       {editing && (
         <CoverModal

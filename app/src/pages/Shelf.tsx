@@ -1,4 +1,4 @@
-import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, ShelfHub, DnfList, dnfItems, LookPick, DoorHero, CARD_STYLES, useCardStyle, type Door } from './ShelfProto'
+import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, ShelfHub, DnfList, dnfItems, DoorHero, CARD_STYLES, useCardStyle, type Door } from './ShelfProto'
 import { currentMonthKey } from '../format'
 import { useState } from 'react'
 import { RestoreNotice } from '../components/RestoreNotice'
@@ -198,7 +198,6 @@ export function Shelf({ settings }: { settings: Settings }) {
         {cards && door && <DoorHero door={door} />}
         {!(cards && door) && <header className="app-head">
           <h1>Shelf</h1>
-          {inHub && !cardStyle && <LookPick look={look} onLook={(shelfLook) => db.settings.put({ ...settings, shelfLook })} />}
           {!variant && !cards && <span>{tab === 'hopefuls'
             ? `${hopes.all.length} hopeful${hopes.all.length === 1 ? '' : 's'}`
             : `${reviews.length} review${reviews.length === 1 ? '' : 's'}`}</span>}

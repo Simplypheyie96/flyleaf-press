@@ -108,11 +108,7 @@ export function MonthDetail({ settings }: { settings: Settings }) {
             {/* a twenty-book month — let alone a hundred-book year — is taller
                 than any phone, so the same clamp the review card uses keeps the
                 actions within reach */}
-            <CollapsedCard html={html} />
-
-            <div className="detail-acts detail-acts--one">
-              <button className="btn" onClick={() => setSharing(true)}>Share</button>
-            </div>
+            <CollapsedCard html={html} more="See it all" onShare={() => setSharing(true)} />
           </>
         )}
       </div>

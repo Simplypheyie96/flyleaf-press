@@ -29,10 +29,10 @@ export function HomeHopes({ view, hopes, month }: { view: string; hopes: Hopes; 
   const start = (h: Hopeful) => db.hopefuls.update(h.id!, { startedAt: Date.now(), editedAt: Date.now() })
   const head = (
     <div className="sec-h">
-      <Link className="ui-lbl" to={list}>Hopefuls · {monthName(month)} →</Link>
+      <span className="ui-lbl">Hopefuls · {monthName(month)}</span>
     </div>
   )
-  if (!all.length) return <>{head}<p className="mo-note">No hopefuls for {monthName(month)} yet.</p></>
+  if (!all.length) return <>{head}<p className="mo-note">No hopefuls for {monthName(month)} yet. <Link to={list}>Start the list</Link></p></>
 
   if (view === 'A') {
     const [next, ...rest] = toRead
@@ -92,7 +92,7 @@ export function HomeHopes({ view, hopes, month }: { view: string; hopes: Hopes; 
         </span>
         <span className="hp-fan-txt">
           <span className="hp-next-t">{toRead.length} to go</span>
-          <span className="ui-lbl">{read} read · {monthName(month)}</span>
+          {read > 0 && <span className="ui-lbl">{read} read</span>}
         </span>
       </Link>
     </>

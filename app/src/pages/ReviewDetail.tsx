@@ -6,6 +6,7 @@ import type { Settings, StyleId, ExportShape } from '../types'
 import { STYLE_IDS, STYLE_NAMES, STYLE_GROUNDS } from '../types'
 import { CollapsedCard } from '../components/CollapsedCard'
 import { Confirm } from '../components/Confirm'
+import { BookDrawer } from '../components/Hopes'
 import { ExportSheet } from '../components/ExportSheet'
 import { StylePicker } from '../components/StylePicker'
 import { renderReviewCard } from '../cards/review'
@@ -59,6 +60,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
   const arrived = useLocation().state as { share?: boolean } | null
   const [sharing, setSharing] = useState(!!arrived?.share)
   const [confirming, setConfirming] = useState(false)
+  const [more, setMore] = useState(false)
   const unlocked = useUnlocked()
 
   /* The preview builds in the review's own saved style — the picker inside the
@@ -124,19 +126,14 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
           </span>
         </header>
 
-        {story ? <StoryPreview story={story} style={rec.style} /> : <CollapsedCard html={renderReviewCard(rec)} />}
-
-        {/* One way out. Sharing and saving are the same act until the last
-            step, and the step they both needed — seeing the card and choosing
-            its shape — used to sit behind only one of them. */}
-        <div className="detail-acts detail-acts--one">
-          <button className="btn" onClick={() => setSharing(true)}>Share</button>
-        </div>
-
-        <div className="detail-acts detail-acts--minor">
-          <Link className="btn btn--ghost" to={`/review/${rec.id}/edit`}>Edit</Link>
-          <button className="btn btn--danger" onClick={() => setConfirming(true)}>Delete</button>
-        </div>
+        {/* read it or share it; Edit and Delete wait behind ⋯ */}
+        {story ? <>
+          <StoryPreview story={story} style={rec.style} />
+          <div className="detail-acts card-acts card-acts--more card-acts--fits">
+            <button className="btn" onClick={() => setSharing(true)}>Share</button>
+            <button className="btn btn--ghost card-acts-more" aria-label="More" onClick={() => setMore(true)}><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg></button>
+          </div>
+        </> : <CollapsedCard html={renderReviewCard(rec)} more="Read" onShare={() => setSharing(true)} onMore={() => setMore(true)} />}
       </div>
 
       {sharing && (
@@ -162,6 +159,18 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
           printPdf={!story && settings.pdfEnabled && unlocked ? () => printReviewPdf(rec, rec.style) : undefined}
           locked={unlocked || styleFree(rec.style) ? undefined : 'Archive and Masthead share free. The other styles come with the unlock.'}
           onClose={() => setSharing(false)}
+        />
+      )}
+
+      {more && (
+        <BookDrawer
+          h={rec}
+          sub={rec.dnf ? "Didn't finish" : undefined}
+          acts={[
+            { label: 'Edit', onClick: () => nav(`/review/${rec.id}/edit`) },
+            { label: 'Delete', danger: true, onClick: () => setConfirming(true) },
+          ]}
+          onClose={() => setMore(false)}
         />
       )}
 

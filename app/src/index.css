@@ -940,19 +940,26 @@ body::before{
 .card-wrap{ width:100%; }
 
 /* ── share sheet ── */
+/* Every sheet in the app is a drawer: it rises from the bottom edge, under the
+   thumb, and scrolls inside itself when it is taller than the screen. */
 .share-scrim{
   position:fixed; inset:0; z-index:100;
   background:rgba(27,25,23,.5);
-  display:flex; flex-direction:column; align-items:center;
-  padding:20px; overflow:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  padding:24px 0 0; overflow:hidden;
   animation:fade 180ms var(--ease) both;
 }
-@keyframes fade{ from{ opacity:0 } to{ opacity:1 } }
-.share-sheet{
-  width:100%; max-width:760px;
-  background:var(--paper); border-radius:var(--r-lg); border:1px solid var(--rule);
-  padding:22px; margin:auto 0;
+.share-sheet, .confirm-sheet, .modal-sheet, .drawer{
+  width:100%; max-width:560px; max-height:100%; overflow-y:auto; overscroll-behavior:contain;
+  background:var(--paper); border:1px solid var(--rule); border-bottom:0;
+  border-radius:var(--r-lg) var(--r-lg) 0 0; margin:0;
+  padding:20px var(--gutter) calc(16px + env(safe-area-inset-bottom));
+  animation:drawer-up 240ms var(--ease) both;
 }
+.share-sheet{ max-width:760px; }
+@keyframes drawer-up{ from{ transform:translateY(100%); } }
+@media (prefers-reduced-motion:reduce){ .share-sheet, .confirm-sheet, .modal-sheet, .drawer{ animation:none; } }
+@keyframes fade{ from{ opacity:0 } to{ opacity:1 } }
 .share-sheet-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
 .share-preview-wrap{ overflow:hidden; margin-top:16px; position:relative; }
 .share-preview-wrap.is-building{ min-height:160px; }
@@ -998,6 +1005,12 @@ body::before{
 /* one action, one full-width button — the grid's two columns would otherwise
    leave Share sitting on half the row with nothing beside it */
 .detail-acts--one{ grid-template-columns:1fr; }
+/* under a card: [open the rest] [Share] [⋯]; a card that fits has no first button */
+.card-acts{ margin-top:16px; }
+.card-acts--more{ grid-template-columns:1fr 1fr 48px; }
+.card-acts--fits{ grid-template-columns:1fr; }
+.card-acts--more.card-acts--fits{ grid-template-columns:1fr 48px; }
+.card-acts-more{ padding:0 !important; font-size:20px; }
 .detail-acts--minor{
   display:flex; flex-wrap:wrap; gap:10px;
   margin-top:14px; padding-top:18px; border-top:1px solid var(--rule);
@@ -1029,11 +1042,6 @@ body::before{
    string that will appear in the downloads folder */
 .dl-name code{ font-family:var(--mono); font-size:11.5px; color:var(--ink); word-break:break-all; }
 
-.modal-sheet{
-  width:100%; max-width:520px;
-  background:var(--paper); border-radius:var(--r-lg); border:1px solid var(--rule);
-  padding:22px; margin:auto 0;
-}
 .modal-top{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   margin-bottom:16px;
@@ -1047,16 +1055,12 @@ body::before{
 
 /* ── in-app confirm — window.confirm is a no-op in some installed-PWA
    webviews, so destructive actions ask on paper instead ── */
-.confirm-sheet{
-  width:100%; max-width:400px;
-  background:var(--paper); border-radius:var(--r-lg); border:1px solid var(--rule);
-  padding:22px; margin:auto 0;
-}
 .confirm-sheet p{
   font-size:13px; line-height:1.65; color:var(--ink);
   margin:12px 0 20px;
 }
-.confirm-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.confirm-actions{ display:grid; gap:8px; }
+.confirm-actions .btn{ width:100%; height:48px; font-size:14.5px; }
 
 /* the tip jar's amount presets — pressed chips, same clothing as the format
    chips on the editor: chrome stays black-on-white, the pressed one inverts */
@@ -1186,7 +1190,7 @@ body::before{
 .disclose{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   width:100%; padding:0; background:none; border:0; cursor:pointer;
-  text-align:left; color:inherit; font:inherit; min-height:26px;
+  text-align:left; color:inherit; font:inherit; min-height:44px;
 }
 .disclose .ui-lbl{ color:var(--ink-soft); }
 .disclose-right{ display:flex; align-items:center; gap:10px; flex:none; }
@@ -1210,6 +1214,7 @@ body::before{
    uncapped on purpose. */
 .about p{ font-size:12.5px; line-height:1.7; color:var(--ink-soft); }
 .about p + p{ margin-top:12px; }
+.about p a{ color:var(--ink); text-decoration:underline; text-underline-offset:3px; display:inline-block; padding:12px 0; }
 /* the footer now pairs a label with a button, so it centres them: stretched,
    the label's text sits at the top of a 32px box and reads 10px high of the
    button beside it */
@@ -1223,6 +1228,7 @@ body::before{
   position:relative; width:44px; height:26px; border-radius:999px; border:0; cursor:pointer;
   background:var(--rule); transition:background 180ms var(--ease); flex:0 0 auto;
 }
+.toggle::before{ content:""; position:absolute; inset:-9px 0; } /* a 44px target round the 26px switch */
 .toggle::after{
   content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%;
   background:var(--card-w);
@@ -1275,10 +1281,10 @@ body::before{
   font-size:8px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
 }
 .hope-txt{ min-width:0; }
-.hope-acts{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; }
+button.hope-row{ width:100%; grid-template-columns:44px minmax(0,1fr) auto; font:inherit; color:var(--ink); text-align:left; cursor:pointer; }
+.hope-state{ display:block; margin-top:6px; }
 @media (min-width:520px){
   .hope-row{ grid-template-columns:44px 1fr auto; }
-  .hope-acts{ grid-column:auto; }
 }
 
 /* empty states */
@@ -1527,16 +1533,6 @@ button.cover-tile{ padding:0; border:0; background:none; font:inherit; text-alig
 .mo-covers img + img{ margin-left:-12px; }
 
 /* a book's options: a drawer from the bottom edge, not a slip in the middle */
-.drawer-scrim{ justify-content:flex-end; padding:0; }
-.drawer{
-  width:100%; max-width:560px;
-  background:var(--paper); border:1px solid var(--rule); border-bottom:0;
-  border-radius:var(--r-lg) var(--r-lg) 0 0;
-  padding:20px var(--gutter) calc(16px + env(safe-area-inset-bottom));
-  animation:drawer-up 240ms var(--ease) both;
-}
-@keyframes drawer-up{ from{ transform:translateY(100%); } }
-@media (prefers-reduced-motion:reduce){ .drawer{ animation:none; } }
 .drawer-book{ display:grid; grid-template-columns:44px minmax(0,1fr); gap:14px; align-items:center;
   padding-bottom:16px; border-bottom:1px solid var(--rule); }
 .drawer-book .lib-cover, .drawer-book .lib-cover-miss{ width:44px; }
@@ -1549,7 +1545,7 @@ button.cover-tile{ padding:0; border:0; background:none; font:inherit; text-alig
 /* Reading now: the book in hand on an ink panel, the others as pills */
 .hero-read{ position:relative; display:grid; grid-template-columns:88px minmax(0,1fr); gap:16px; padding:18px; border-radius:var(--r-lg);
   background:var(--ink); color:var(--accent-fg); }
-.hero-read-x{ position:absolute; top:8px; right:8px; display:grid; place-items:center; width:36px; height:36px; padding:0;
+.hero-read-x{ position:absolute; top:8px; right:8px; display:grid; place-items:center; width:44px; height:44px; padding:0;
   border:0; border-radius:50%; background:none; color:inherit; font-size:20px; opacity:.6; cursor:pointer;
   transition:opacity 160ms var(--ease), background 160ms var(--ease); }
 .hero-read-x:hover, .hero-read-x:focus-visible{ opacity:1; background:color-mix(in srgb, currentColor 10%, transparent); }
@@ -1558,9 +1554,7 @@ button.cover-tile{ padding:0; border:0; background:none; font:inherit; text-alig
 .hero-read-day{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
 .hero-read-t{ margin-top:6px; font-family:var(--serif); font-weight:600; font-size:19px; line-height:1.2; }
 .hero-read-a{ margin-top:4px; font-size:13px; opacity:.75; }
-.hero-read-txt{ min-width:0; padding-right:26px; display:flex; flex-direction:column; align-items:flex-start; }
-.hero-read-go{ margin-top:auto; padding-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
-.hero-read-go .btn{ height:36px; padding:0 18px; }
+.hero-read-txt{ min-width:0; padding-right:26px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; }
 .hero-pills{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
   margin:0 calc(-1 * var(--gutter)); padding:12px var(--gutter) 4px; }
 .hero-pills::-webkit-scrollbar{ display:none; }
@@ -1585,7 +1579,8 @@ button.cover-tile{ padding:0; border:0; background:none; font:inherit; text-alig
   --sa-b:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
 .store-app .page{ padding-top:calc(28px + var(--sa-t)); }
-.store-app .share-scrim{ padding-top:calc(20px + var(--sa-t)); padding-bottom:calc(20px + var(--sa-b)); }
+.store-app .share-scrim{ padding-top:calc(20px + var(--sa-t)); }
+.store-app :is(.share-sheet, .confirm-sheet, .modal-sheet){ padding-bottom:calc(16px + var(--sa-b)); }
 .store-app .write-focus{ padding:calc(18px + var(--sa-t)) 20px calc(18px + var(--sa-b)); }
 .store-app .tabbar{ bottom:max(14px, var(--sa-b)); }
 .store-app .style-sheet{ padding-bottom:max(16px, var(--sa-b)); }

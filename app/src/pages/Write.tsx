@@ -405,7 +405,7 @@ export function Write() {
           <div className="field" id="w-rating">
             <span className="ui-lbl">{dnf ? 'Rating (optional)' : 'Rating'}</span>
             <StarInput value={rating} onChange={setRating} />
-            <p className="field-hint">{dnf ? 'Leave it empty and the card says DNF.' : 'Half stars by tap or drag — type the number for quarters.'}</p>
+            <p className="field-hint">{dnf ? 'Leave it empty and the card says DNF.' : 'Tap or drag for halves; type a number for quarters.'}</p>
           </div>
         </section>
 
@@ -417,7 +417,6 @@ export function Write() {
         <section className="form-sec">
           <h2 className="ui-lbl form-sec-h">The format</h2>
           <div className="field">
-            <span className="ui-lbl">Pick all that apply</span>
             <div className="fmt-pick" id="w-formats">
               {FORMAT_NAMES.map((f) => (
                 <button key={f} type="button" aria-pressed={formats.includes(f)}
