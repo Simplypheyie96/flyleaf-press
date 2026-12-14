@@ -885,7 +885,10 @@ const leans = [-1.6, 0.8, -0.6, 1.4, -1, 0.6]
 const skip = (m: MonthData): number => m.part?.start ?? 0
 
 /* whether a list style draws its books as a cover grid rather than rows */
-const packs = (m: MonthData): boolean => tbr(m) || !!m.packed
+/* A short month is packed too: three or four books as list rows came out as
+   thumbnails in a wide band of type, and the covers are the point of a collage. */
+const FEW = 4
+const packs = (m: MonthData): boolean => tbr(m) || !!m.packed || (m.books.length > 1 && m.books.length <= FEW && !m.part)
 
 /* THE THREE LIST STYLES, PACKED AS GRIDS — for hopefuls only.
 

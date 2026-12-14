@@ -262,6 +262,7 @@ function fieldnotes(rec: Review): string {
   return `<article class="card card--blue s5" style="--rot:-.5deg;${handVars(rec.hand)}" data-hand="${rec.hand ?? 'kalam'}">
     ${staple()}
     ${patch(130)}
+    <div class="s5-cover">${pclip(10)}${cover(rec)}</div>
     <div class="s5-kicker">
       <span class="lbl">Field notes · Entry ${rec.no}</span>
       ${rec.series ? `<span class="lbl">${seriesLine(rec)}</span>` : ''}
@@ -269,14 +270,13 @@ function fieldnotes(rec: Review): string {
     <h2 class="title">${escapeHtml(rec.title)}</h2>
     <span class="by">${escapeHtml(rec.author)}</span>
     <div class="s5-side">
-      <div class="s5-cover" style="position:relative">${pclip(10)}${cover(rec)}</div>
       <div class="s5-detail">
         <div class="s5-grid">
-          <span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span>
-          <span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span>
-          ${rec.pages ? `<span class="lbl">Pages</span><span class="val">${rec.pages}</span>` : ''}
-          <span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}
-          ${rec.tags?.length ? `<span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span>` : ''}
+          <div class="fx-r"><span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span></div>
+          <div class="fx-r"><span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span></div>
+          ${rec.pages ? `<div class="fx-r"><span class="lbl">Pages</span><span class="val">${rec.pages}</span></div>` : ''}
+          <div class="fx-r"><span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}</div>
+          ${rec.tags?.length ? `<div class="fx-r"><span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span></div>` : ''}
         </div>
         <div class="s5-rate">${ratingBlock(rec, 22)}</div>
       </div>
@@ -311,12 +311,12 @@ function jacket(rec: Review): string {
       <div class="s6-flap">
         <div class="s6-rate">${ratingBlock(rec, 22)}</div>
         <div class="s6-grid">
-          <span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span>
-          <span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span>
-          ${rec.pages ? `<span class="lbl">Pages</span><span class="val">${rec.pages}</span>` : ''}
-          ${rec.series ? `<span class="lbl">Series</span><span class="val">${seriesLine(rec)}</span>` : ''}
-          <span class="lbl lbl--fmt s6-row">Format</span>${fmtRow(rec, 's6-span')}
-          ${rec.tags?.length ? `<span class="lbl s6-row">Tags</span><span class="val s6-span">${tagsText(rec)}</span>` : ''}
+          <div class="fx-r"><span class="lbl">Started</span><span class="val">${prettyDate(rec.started)}</span></div>
+          <div class="fx-r"><span class="lbl">${finLabel(rec)}</span><span class="val">${prettyDate(rec.finished)}</span></div>
+          ${rec.pages ? `<div class="fx-r"><span class="lbl">Pages</span><span class="val">${rec.pages}</span></div>` : ''}
+          ${rec.series ? `<div class="fx-r"><span class="lbl">Series</span><span class="val">${seriesLine(rec)}</span></div>` : ''}
+          <div class="fx-r"><span class="lbl lbl--fmt">Format</span>${fmtLine(rec)}</div>
+          ${rec.tags?.length ? `<div class="fx-r"><span class="lbl">Tags</span><span class="val">${tagsText(rec)}</span></div>` : ''}
         </div>
       </div>
     </div>

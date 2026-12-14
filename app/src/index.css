@@ -1671,9 +1671,8 @@ button.tab-add{ padding:0; cursor:pointer; font:inherit; }
 /* the Shelf's cards front. Printed grounds from the card palette:
    they keep their colour in dark mode, like the review cards. */
 
-.look-pick{ margin-left:auto; align-self:center; }
-.app-head:has(.look-pick){ align-items:center; }
-.look-pick button{ width:40px; min-height:36px; display:grid; place-items:center; font-size:17px; padding:0; }
+.look-pick{ display:flex; }
+.look-pick button{ flex:1; min-height:44px; display:grid; place-items:center; font-size:17px; padding:0; }
 .door{
   --door-tx:var(--ink); --door-meta:color-mix(in srgb, var(--ink) 80%, var(--door-bg));
   position:relative; overflow:hidden; isolation:isolate; display:flex; text-align:left; cursor:pointer; font:inherit;

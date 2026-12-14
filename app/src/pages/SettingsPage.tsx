@@ -292,7 +292,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
               ))}
             </div>
           </div>
-          <div className="field" style={{ marginBottom: 0 }}>
+          <div className="field">
             <span className="ui-lbl">Theme</span>
             <div className="skin-pick" role="radiogroup" aria-label="Theme">
               {SKINS.map((s) => (
