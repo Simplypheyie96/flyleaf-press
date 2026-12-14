@@ -425,13 +425,28 @@ export function DnfList({ items, onShareStopped, view, onView }: { items: DnfIte
                     </div>
                   )}
                   {on && view === 'list' && (
-                    <div className="lib pf-fold-body">
+                    /* each book is its own card, the same as Reading now: the book on top, what to do with it underneath */
+                    <div className="read-cards pf-fold-body">
                       {rows.map((x) => (
-                        <button key={x.key} type="button" className="lib-row dnf-row-b" onClick={() => setMenu(x)}>
-                          <DnfCover src={x.cover} dnf className="lib-cover" />
-                          <span><span className="lib-t" style={{ display: 'block' }}>{x.title}</span><span className="lib-a" style={{ display: 'block' }}>{x.author}</span></span>
-                          <span className="lib-r dnf-r"><span className="pf-fold-meta">{x.note}</span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg></span>
-                        </button>
+                        <article key={x.key} className="read-card">
+                          <button type="button" className="read-card-top" aria-label={`${x.title}: options`} onClick={() => setMenu(x)}>
+                            <DnfCover src={x.cover} dnf className="lib-cover" />
+                            <span className="read-card-txt">
+                              <span className="ui-lbl">{x.note}</span>
+                              <span className="lib-t">{x.title}</span>
+                              <span className="lib-a">{x.author}</span>
+                            </span>
+                          </button>
+                          <div className="read-card-acts">
+                            {x.r
+                              ? <button type="button" className="btn btn--sm" onClick={() => nav(`/review/${x.r!.id}`)}>Open</button>
+                              : <button type="button" className="btn btn--sm" onClick={() => nav('/write', { state: writeState(x.h!, { dnf: true }) })}>Write a review</button>}
+                            <button type="button" className="btn btn--ghost btn--sm" onClick={() => x.r ? nav(`/review/${x.r.id}`, { state: { share: true } }) : onShareStopped(x.h!)}>Share</button>
+                            <button type="button" className="btn btn--ghost btn--sm read-card-more" aria-label={`More for ${x.title}`} onClick={() => setMenu(x)}>
+                              <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg>
+                            </button>
+                          </div>
+                        </article>
                       ))}
                     </div>
                   )}

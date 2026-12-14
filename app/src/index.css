@@ -1982,6 +1982,8 @@ button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
 /* the DNF stamp on covers inside the app, matching the printed cards */
 .app-dnf{ position:relative; display:block; container-type:inline-size; }
 .app-dnf > img, .app-dnf > .lib-cover-miss{ display:block; }
+/* no cover: its label drops to the foot so the stamp at the top never sits on it */
+.app-dnf > .lib-cover-miss{ display:flex; align-items:flex-end; text-align:center; padding:0 2px 12%; box-sizing:border-box; }
 .app-dnf-stamp{ position:absolute; top:8%; right:-8%; z-index:1; font-family:var(--mono, ui-monospace, monospace); font-weight:700; font-size:max(8px, 22cqw); line-height:1; letter-spacing:.06em; color:#C21F2B; background:rgba(255,253,248,.92); border:.09em solid #C21F2B; border-radius:.12em; padding:.12em .26em .1em; transform:rotate(-14deg); pointer-events:none; }
 /* year card header: the year left; its Share and a round open/close button right */
 .yf-card-h{ display:flex; align-items:center; gap:10px; padding:12px 16px; }
