@@ -360,8 +360,7 @@ function HopeYears({ hopes }: { hopes: NonNullable<ReturnType<typeof useHopes>> 
     </div>
   )
   return (
-    <YearFold years={years} summary={(y) => `${count(y)} hopeful${count(y) === 1 ? '' : 's'}`}
-      covers={(y) => inYear(y).flatMap((k) => hopes.ofMonth(k).map((h) => h.cover))}>
+    <YearFold years={years} summary={(y) => `${count(y)} hopeful${count(y) === 1 ? '' : 's'}`}>
       {(y) => (
         <div className={`mo-list${years.length > 1 ? ' mo-list-fold' : ''}`} key={y}>
           {inYear(y).map((k) => <HopeRow key={k} k={k} hopes={hopes} />)}

@@ -18,53 +18,39 @@ const Chev = ({ open }: { open: boolean }) => (
   <svg className={`yf-chev${open ? ' is-open' : ''}`} viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M11.9997 13.1714L16.9495 8.22168L18.3637 9.63589L11.9997 15.9999L5.63574 9.63589L7.04996 8.22168L11.9997 13.1714Z" /></svg>
 )
 
-/* Each year is a card: the year, its count and its covers fanned; open it and
-   its months sit inside, with the year's own collage at the foot. With a single
+/* Each year is a card: the year and its count, its Share, and a round button
+   that opens it; open, its months sit inside. With a single
    year there is nothing to fold, so the content shows bare. */
-export function YearFold({ years, summary, covers, foot, action, children }: {
+export function YearFold({ years, summary, action, children }: {
   /** in the list's own order; the first is open */
   years: string[]
   summary: (y: string) => string
-  covers?: (y: string) => (string | undefined)[]
-  foot?: (y: string) => ReactNode
-  /** the first line inside an open year: its facts, and its Share */
+  /** sits in the year's header, beside its open/close button (the year's Share) */
   action?: (y: string) => ReactNode
   children: (y: string, newest: boolean) => ReactNode
 }) {
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
-  if (years.length < 2) return <>{years[0] && children(years[0], true)}{years[0] && foot?.(years[0])}</>
+  if (years.length < 2) return <>{years[0] && children(years[0], true)}</>
   return (
     <>
       {years.map((y, i) => {
         const open = flipped[y] ?? i === 0
         return (
           <section className={`yf-card${open ? ' is-open' : ''}`} key={y}>
-            <button type="button" className="yf-card-toggle" aria-expanded={open} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
-              <span className="yf-txt"><span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span></span>
-              <span className="yf-fan" aria-hidden="true">
-                {(covers?.(y) ?? []).slice(0, 4).map((c, k) => c ? <img key={k} src={c} alt="" /> : <span key={k} className="yf-fan-miss" />)}
-              </span>
-              <Chev open={open} />
-            </button>
-            {open && <div className="yf-card-body">{action?.(y)}{children(y, i === 0)}{foot?.(y)}</div>}
+            <div className="yf-card-h">
+              <button type="button" className="yf-txt-btn" aria-expanded={open} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
+                <span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span>
+              </button>
+              {action?.(y)}
+              <button type="button" className="yf-toggle" aria-expanded={open} aria-label={open ? `Close ${y}` : `Open ${y}`} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
+                <Chev open={open} />
+              </button>
+            </div>
+            {open && <div className="yf-card-body">{children(y, i === 0)}</div>}
           </section>
         )
       })}
     </>
-  )
-}
-
-/* The way from a list of books to the collage that holds them: one slim row.
-   A year adds its Share, since the year card is otherwise only on Collage. */
-export function CollageLink({ to, label }: { to: string; label: string }) {
-  return (
-    <div className="cl-link">
-      <Link className="cl-link-open" to={to}>
-        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M22 20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20ZM11 15H4V19H11V15ZM20 11H13V19H20V11ZM11 5H4V13H11V5ZM20 5H13V9H20V5Z" /></svg>
-        <span>{label}</span>
-        <svg className="cl-link-go" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
-      </Link>
-    </div>
   )
 }
 
