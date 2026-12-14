@@ -1965,12 +1965,10 @@ button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
 /* Reading now: one card per book in hand */
 .read-cards{ display:flex; flex-direction:column; gap:12px; }
 .read-card{ border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); overflow:hidden; }
-.read-card-top{ display:grid; grid-template-columns:56px 1fr; gap:0 16px; align-items:center; width:100%; padding:16px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.read-card-top{ display:grid; grid-template-columns:56px 1fr auto; gap:0 16px; align-items:center; width:100%; padding:16px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
 .read-card-top .lib-cover, .read-card-top .lib-cover-miss{ width:56px; }
+.read-card-dots{ font-size:20px; color:var(--ink-soft); }
 .read-card-txt{ display:flex; flex-direction:column; gap:5px; min-width:0; }
-.read-card-acts{ display:flex; align-items:center; gap:8px; padding:12px 16px; border-top:1px solid var(--rule); }
-.read-card-acts .btn{ min-height:44px; }
-.read-card-more{ margin-left:auto; width:44px; padding:0; font-size:18px; }
 /* a section that is its own job sits in a card */
 .sec-card{ margin:4px 0 24px; padding:16px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); }
 .sec-card-field{ margin:0; }
