@@ -113,6 +113,9 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
      (readFor): a review of the same book, finished once it was listed. */
   const picked = hopefuls.filter((h) => h.month.startsWith(year))
   const isRead = (h: Hopeful) => all.some((r) => readFor(h, r))
+  /* read means finished: a Didn't finish review crosses the book off but is not a read */
+  const finished = (h: Hopeful) => all.some((r) => !r.dnf && readFor(h, r))
+  const stoppedH = (h: Hopeful) => !!h.dnfAt || all.some((r) => !!r.dnf && readFor(h, r))
   const localMonth = (t: number) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 4)
   const finishedSome = (b: { title: string; author: string; isbn?: string }) => books.some((r) => sameBook(r, b))
   const dnf = [
@@ -143,7 +146,7 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
     words,
     longestReview,
     plates: books.reduce((s, b) => s + b.plates.length, 0),
-    hopes: { picked, read: picked.filter(isRead), waiting: picked.filter((h) => !isRead(h)) },
+    hopes: { picked, read: picked.filter(finished), waiting: picked.filter((h) => !finished(h) && !stoppedH(h)) },
     dnf,
     stars: [1, 2, 3, 4, 5].map((k) => rated.filter((b) => Math.max(1, Math.floor(b.rating)) === k).length),
     awards: pressAwards(books),

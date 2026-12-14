@@ -58,7 +58,7 @@ export function Home({ settings }: { settings: Settings }) {
     : 0
   const latest = reviews.slice(0, 3)
   // in hand already shows under Reading now
-  const toRead = hopes.ofMonth(nowKey).filter((h) => !hopes.isRead(h) && !h.startedAt && !h.dnfAt)
+  const toRead = hopes.ofMonth(nowKey).filter((h) => hopes.isOpen(h) && !h.startedAt)
 
   return (
     <div className="page">

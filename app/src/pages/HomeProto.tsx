@@ -1,5 +1,6 @@
 /* PROTOTYPE (proto) — three ways to show this month's hopefuls on Home.
    ?hopes=A|B|C on /. Dev only; never merge this file. */
+import { DnfCover } from '../components/DnfCover'
 import { Link, useSearchParams } from 'react-router-dom'
 import { db } from '../db'
 import type { Hopeful } from '../types'
@@ -23,7 +24,7 @@ const Cover = ({ h, cls }: { h: Hopeful; cls?: string }) =>
 
 export function HomeHopes({ view, hopes, month }: { view: string; hopes: Hopes; month: string }) {
   const all = hopes.ofMonth(month)
-  const toRead = all.filter((h) => !hopes.isRead(h) && !h.startedAt && !h.dnfAt)
+  const toRead = all.filter((h) => hopes.isOpen(h) && !h.startedAt)
   const read = all.filter((h) => hopes.isRead(h)).length
   const list = `/hopefuls/${month}`
   const start = (h: Hopeful) => db.hopefuls.update(h.id!, { startedAt: Date.now(), editedAt: Date.now() })
@@ -32,7 +33,8 @@ export function HomeHopes({ view, hopes, month }: { view: string; hopes: Hopes; 
       <span className="ui-lbl">Hopefuls · {monthName(month)}</span>
     </div>
   )
-  if (!all.length) return <>{head}<p className="mo-note">No hopefuls for {monthName(month)} yet. <Link to={list}>Start the list</Link></p></>
+  /* no list this month: the section is not there at all */
+  if (!all.length) return null
 
   if (view === 'A') {
     const [next, ...rest] = toRead
@@ -82,17 +84,28 @@ export function HomeHopes({ view, hopes, month }: { view: string; hopes: Hopes; 
       </div>
     </>
   )
-  if (!toRead.length) return <>{head}<p className="mo-note">Every hopeful this month is started or read.</p></>
+  /* every book on the month's list, in a row across the card: still to read first, then the rest marked */
+  const open = all.filter((h) => hopes.isOpen(h))
+  const order = [...open, ...all.filter((h) => !hopes.isOpen(h))]
+  const cols = Math.min(Math.max(order.length, 4), 6)
+  const shown = order.length > cols ? order.slice(0, cols - 1) : order
+  const stopped = all.filter((h) => hopes.isDnf(h)).length
   return (
     <>
       {head}
-      <Link className="hp-fan" to={list}>
-        <span className="hp-fan-covers" aria-hidden="true">
-          {toRead.slice(0, 5).map((h, i, a) => <span key={h.id} className="hp-fan-c" style={{ rotate: `${(i - (a.length - 1) / 2) * 13}deg` }}><Cover h={h} /></span>)}
+      <Link className="hp-row-card" to={list}>
+        <span className="hp-row-card-h">
+          <span className="hp-next-t">{open.length ? `${open.length} to go` : 'All done'}</span>
+          <span className="ui-lbl">{[read && `${read} read`, stopped && `${stopped} didn't finish`].filter(Boolean).join(' · ')}</span>
         </span>
-        <span className="hp-fan-txt">
-          <span className="hp-next-t">{toRead.length} to go</span>
-          {read > 0 && <span className="ui-lbl">{read} read</span>}
+        <span className="hp-covers" style={{ ['--cols' as string]: cols }} aria-hidden="true">
+          {shown.map((h) => (
+            <span key={h.id} className={`hp-cov${hopes.isRead(h) ? ' is-read' : ''}`}>
+              {hopes.isDnf(h) ? <DnfCover src={h.cover} dnf /> : <Cover h={h} />}
+              {hopes.isRead(h) && <span className="hp-cov-check"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></span>}
+            </span>
+          ))}
+          {order.length > cols && <span className="hp-cov hp-cov-more">+{order.length - shown.length}</span>}
         </span>
       </Link>
     </>

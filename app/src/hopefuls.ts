@@ -76,7 +76,8 @@ export const sameBook = (
 export function useReviewed(rows: Hopeful[] | undefined) {
   const stamp = (rows ?? []).map((h) => `${h.id}:${h.month}:${h.createdAt}:${h.startedAt ?? ''}:${h.isbn ?? ''}:${flat(h.title)}|${flat(h.author)}`).join('~')
   return useLiveQuery(async () => {
-    const found = new Map<number, number>()
+    /* .dnf: the hopefuls whose review says Didn't finish; they are crossed off but not read */
+    const found = Object.assign(new Map<number, number>(), { dnf: new Set<number>() })
     const want = rows ?? []
     if (want.length === 0) return found
     const wanted = new Set(want.map((h) => flat(h.title)))
@@ -87,7 +88,7 @@ export function useReviewed(rows: Hopeful[] | undefined) {
     for (const h of want) {
       if (h.id == null) continue
       const hit = mine.find((r) => readFor(h, r))
-      if (hit?.id != null) found.set(h.id, hit.id)
+      if (hit?.id != null) { found.set(h.id, hit.id); if (hit.dnf) found.dnf.add(h.id) }
     }
     return found
     // eslint-disable-next-line react-hooks/exhaustive-deps

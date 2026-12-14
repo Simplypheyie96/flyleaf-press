@@ -18,13 +18,17 @@ export function useHopes() {
   const all = useLiveQuery(() => db.hopefuls.orderBy('createdAt').toArray(), [])
   const reviewed = useReviewed(all)
   if (!all || !reviewed) return null
-  const isRead = (h: Hopeful) => reviewed.has(h.id!)
+  /* read = finished; a book you stopped stays on its month's list, marked Didn't finish */
+  const isDnf = (h: Hopeful) => !!h.dnfAt || reviewed.dnf.has(h.id!)
+  const isRead = (h: Hopeful) => reviewed.has(h.id!) && !reviewed.dnf.has(h.id!)
   return {
     all,
     isRead,
-    reading: all.filter((h) => h.startedAt && !h.dnfAt && !isRead(h)).sort((a, b) => b.startedAt! - a.startedAt!),
-    /* a book you stopped leaves its month's hopefuls; it lives on the Didn't finish shelf */
-    ofMonth: (m: string) => all.filter((h) => h.month === m && !h.dnfAt),
+    isDnf,
+    /* still to come: not read, not stopped */
+    isOpen: (h: Hopeful) => !isRead(h) && !isDnf(h),
+    reading: all.filter((h) => h.startedAt && !h.dnfAt && !reviewed.has(h.id!)).sort((a, b) => b.startedAt! - a.startedAt!),
+    ofMonth: (m: string) => all.filter((h) => h.month === m),
   }
 }
 export type Hopes = NonNullable<ReturnType<typeof useHopes>>
@@ -149,19 +153,16 @@ export function ReadingList({ books, onShare, onShareAll }: { books: Hopeful[]; 
   const h = books.find((b) => b.id === id) ?? books[0]
   return (
     <>
-      <div className="hero-read">
-        <button type="button" className="hero-read-x" aria-label={`More for ${h.title}`} onClick={() => act.openMenu(h)}>
-          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg>
-        </button>
-        <button type="button" className="hero-read-open" aria-label={`${h.title}: options`} onClick={() => act.openMenu(h)}>
-          {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
-        </button>
-        <div className="hero-read-txt">
-          <div className="hero-read-day">Day {dayOf(h.startedAt!)}</div>
-          <button type="button" className="hero-read-open hero-read-t" tabIndex={-1} onClick={() => act.openMenu(h)}>{h.title}</button>
-          <div className="hero-read-a">{h.author}</div>
-        </div>
-      </div>
+      {/* the whole card opens everything this book can do */}
+      <button type="button" className="hero-read" aria-label={`${h.title}: options`} onClick={() => act.openMenu(h)}>
+        <span className="hero-read-x" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg></span>
+        {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
+        <span className="hero-read-txt">
+          <span className="hero-read-day">Day {dayOf(h.startedAt!)}</span>
+          <span className="hero-read-t">{h.title}</span>
+          <span className="hero-read-a">{h.author}</span>
+        </span>
+      </button>
       {act.sheets}
       {books.length > 1 && (
         <div className="hero-pills" role="radiogroup" aria-label="Books in hand">
@@ -285,7 +286,7 @@ const closing = (month: string) => {
 
 export function CarryOver({ month }: { month: string }) {
   const hopes = useHopes()
-  const left = hopes?.ofMonth(month).filter((h) => !hopes.isRead(h) && !h.dnfAt) ?? []
+  const left = hopes?.ofMonth(month).filter((h) => hopes.isOpen(h)) ?? []
   if (!left.length || !closing(month)) return null
   const to = shiftMonth(month, 1)
   return (

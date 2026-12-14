@@ -7,6 +7,7 @@ import type { ExportShape, Hopeful, Review, Settings, StyleId } from '../types'
 import { STYLE_IDS, STYLE_NAMES, STYLE_GROUNDS, liveStyle } from '../types'
 import { CoverModal } from '../components/CoverModal'
 import { BookDrawer, CarryOver } from '../components/Hopes'
+import { DnfCover } from '../components/DnfCover'
 import { ExportSheet } from '../components/ExportSheet'
 import { StylePicker } from '../components/StylePicker'
 import { styleFree, useUnlocked } from '../unlock'
@@ -188,7 +189,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
 
   const rows = useLiveQuery(
-    () => db.hopefuls.where('month').equals(key).sortBy('createdAt').then((rs) => rs.filter((h) => !h.dnfAt)),
+    () => db.hopefuls.where('month').equals(key).sortBy('createdAt'),
     [key]
   )
 
@@ -230,12 +231,15 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
      the whole list back on every database change for a reorder that touches
      only the rows already marked. */
   const done = (h: Hopeful) => h.id != null && reviewed?.get(h.id) != null
-  const ordered = [...(rows ?? [])].sort((a, b) => Number(done(a)) - Number(done(b)))
-  const unread = ordered.filter((h) => !done(h) && !h.dnfAt).length
+  const stopped = (h: Hopeful) => !!h.dnfAt || (h.id != null && !!reviewed?.dnf.has(h.id))
+  /* still to read on top, then stopped, then read */
+  const rank = (h: Hopeful) => (stopped(h) ? 1 : done(h) ? 2 : 0)
+  const ordered = [...(rows ?? [])].sort((a, b) => rank(a) - rank(b))
+  const unread = ordered.filter((h) => !done(h) && !stopped(h)).length
   /* a string rather than the Map, because the Map is a new object on every
      live-query pass and the card would be rebuilt for an order that had not
      changed */
-  const doneKey = ordered.map((h) => `${h.id}${done(h) ? '!' : ''}`).join(',')
+  const doneKey = ordered.map((h) => `${h.id}${done(h) ? '!' : ''}${stopped(h) ? 'x' : ''}`).join(',')
 
   const run = async (term: string) => {
     const mine = ++seq.current
@@ -306,7 +310,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
 
   /* the card takes the list's order, so what you hand out is arranged the way
      the page you built it on is */
-  const books = ordered.map(asReview)
+  const books = ordered.map((h) => ({ ...asReview(h), dnf: stopped(h) }))
   const data: MonthData = { name: monthName(key), books, span: 'hopefuls' }
 
   const build = useCallback(
@@ -401,14 +405,14 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
                   {ordered.map((h) => (
                     /* one tap opens everything this book can do; its state shows on the row */
                     <button type="button" className="hope-row" key={h.id} aria-label={`${h.title}: options`} onClick={() => setMenuFor(h)}>
-                      {h.cover
-                        ? <img src={h.cover} alt="" />
-                        : <span className="hope-miss">No cover</span>}
+                      {stopped(h)
+                        ? <DnfCover src={h.cover} dnf className="hope-cov" />
+                        : h.cover ? <img src={h.cover} alt="" /> : <span className="hope-miss">No cover</span>}
                       <span className="hope-txt">
                         <span className="res-t">{h.title}</span>
                         <span className="res-a" style={{ display: 'block' }}>{h.author}</span>
-                        {(reviewed?.get(h.id!) != null || h.startedAt || h.dnfAt) && (
-                          <span className="ui-lbl hope-state">{reviewed?.get(h.id!) != null ? 'Reviewed' : h.dnfAt ? "Didn't finish" : 'Reading'}</span>
+                        {(done(h) || stopped(h) || h.startedAt) && (
+                          <span className="ui-lbl hope-state">{stopped(h) ? "Didn't finish" : done(h) ? 'Reviewed' : 'Reading'}</span>
                         )}
                       </span>
                       <svg className="read-card-dots" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 10.5C3.675 10.5 3 11.175 3 12C3 12.825 3.675 13.5 4.5 13.5C5.325 13.5 6 12.825 6 12C6 11.175 5.325 10.5 4.5 10.5ZM19.5 10.5C18.675 10.5 18 11.175 18 12C18 12.825 18.675 13.5 19.5 13.5C20.325 13.5 21 12.825 21 12C21 11.175 20.325 10.5 19.5 10.5ZM12 10.5C11.175 10.5 10.5 11.175 10.5 12C10.5 12.825 11.175 13.5 12 13.5C12.825 13.5 13.5 12.825 13.5 12C13.5 11.175 12.825 10.5 12 10.5Z" /></svg>
@@ -429,7 +433,7 @@ export function HopefulsDetail({ settings }: { settings: Settings }) {
         return (
           <BookDrawer
             h={h}
-            sub={rid != null ? 'Reviewed' : h.dnfAt ? "Didn't finish" : h.startedAt ? 'Reading' : undefined}
+            sub={stopped(h) ? "Didn't finish" : rid != null ? 'Reviewed' : h.startedAt ? 'Reading' : undefined}
             acts={[
               ...(rid != null
                 ? [{ label: 'Open the review', onClick: () => nav(`/review/${rid}`) }]

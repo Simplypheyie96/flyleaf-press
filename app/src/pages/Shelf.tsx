@@ -79,7 +79,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   const isReading = !!cards && rawTab === 'reading'
   const dnf = dnfItems(allReviews, hopes.all, hopes.isRead)
   const newest = [...reviews].sort((a, b) => b.finished.localeCompare(a.finished))
-  const waiting = hopes.all.filter((h) => !hopes.isRead(h) && !h.dnfAt).sort((a, b) => b.month.localeCompare(a.month))
+  const waiting = hopes.all.filter((h) => hopes.isOpen(h)).sort((a, b) => b.month.localeCompare(a.month))
   const thisMonth = waiting.filter((h) => h.month === currentMonthKey()).length
   const doors: Door[] = [
     { id: 'reading', label: 'Reading now', count: hopes.reading.length, covers: hopes.reading.map((h) => h.cover), line: hopes.reading[0] && `Latest: ${hopes.reading[0].title}` },
@@ -92,7 +92,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   const look = settings.shelfLook ?? 'stack'
   const counts: Record<Tab, number> = {
     reviews: reviews.length,
-    hopefuls: hopes.all.filter((h) => !hopes.isRead(h) && !h.dnfAt).length,
+    hopefuls: hopes.all.filter((h) => hopes.isOpen(h)).length,
   }
 
   const view = settings.shelfView
@@ -351,7 +351,7 @@ function HopeYears({ hopes }: { hopes: NonNullable<ReturnType<typeof useHopes>> 
   const years = [...new Set(months.map((k) => k.slice(0, 4)))]
   const inYear = (y: string) => months.filter((k) => k.startsWith(y))
   const count = (y: string) => inYear(y).reduce((n, k) => n + hopes.ofMonth(k).length, 0)
-  if (!hopes.all.some((h) => !h.dnfAt)) return (
+  if (!hopes.all.length) return (
     <div className="empty">
       <div className="ui-h">No hopefuls yet</div>
       <p>Pick the books you want to read this month.</p>
