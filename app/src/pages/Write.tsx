@@ -186,7 +186,7 @@ export function Write() {
       setPages(r.pages ? String(r.pages) : '')
       setTags(r.tags ?? [])
       setStarted(r.started ?? ''); setFinished(r.finished)
-      setFormats(r.formats); setRating(r.rating); setDnf(!!r.dnf)
+      setFormats(r.formats); setRating(r.rating); setDnf(!!r.dnf && !(location.state as { finished?: boolean } | null)?.finished)
       setBody(r.body); setStyle(r.style); setHand(liveHand(r.hand)); setPlates(r.plates)
       if (r.cover) { setUploadedCover(r.cover); setCoverIdx('upload') }
       const kept = r.covers ?? []

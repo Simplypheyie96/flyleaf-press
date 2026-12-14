@@ -26,7 +26,8 @@ function starRow(r: number, size: number): string {
 }
 
 function ratingBlock(rec: Rated, size: number): string {
-  if (unrated(rec)) return `<div class="rate"><span class="rate-num">DNF</span></div>`
+  /* no stars: a small stamp, not a giant numeral pretending to be a score */
+  if (unrated(rec)) return `<div class="rate rate--dnf"><span class="lbl">Didn’t finish</span></div>`
   const r = rec.rating
   return `<div class="rate">
       <span class="rate-num">${fmtRating(r)}</span>

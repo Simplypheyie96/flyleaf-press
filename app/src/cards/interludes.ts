@@ -198,6 +198,7 @@ function body(ref: LeafRef, s: YearStats, who: Reader): string | null {
       return quiz('Who did you read the most?', shuffle(s.topAuthor.name, [b, c], s.topAuthor.name), 'Not even a secret.', 'Really? Look again.')
     }
     case 'hopes': return receipt(s)
+    case 'dnf': return null
     case 'close': return starterPack(s, who)
   }
 }

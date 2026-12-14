@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
@@ -13,8 +13,36 @@ import { bury } from '../sync/backup'
 import { styleFree, useUnlocked } from '../unlock'
 import {
   paginateReview, shareReviewImages, printReviewPdf, reviewBaseName,
+  buildStoryPage, shareStoryImage, storyBaseName,
   type ExportMode,
 } from '../share/export'
+import { type MonthData } from '../cards/collage'
+import { paragraphs } from '../format'
+
+const STORY_SHAPES = ['phone'] as const
+
+/* The one-book card laid out exactly as it exports, then scaled to the column. */
+function StoryPreview({ story, style }: { story: MonthData; style: StyleId }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const b = story.books[0]
+  useLayoutEffect(() => {
+    const host = ref.current
+    if (!host?.parentElement) return
+    const wrap = host.parentElement
+    const fit = () => {
+      buildStoryPage(story, style, host)
+      const s = wrap.clientWidth / host.offsetWidth
+      host.style.transform = `scale(${s})`
+      wrap.style.height = `${host.offsetHeight * s}px`
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(wrap)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [b.id, b.rating, b.cover, style])
+  return <div className="story-prev"><div ref={ref} style={{ transformOrigin: 'top left' }} /></div>
+}
 
 /* One review. The card shows COLLAPSED to hand size — a long review would
    otherwise run the whole phone — and opens on request. Sharing is one button
@@ -36,10 +64,16 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
   /* The preview builds in the review's own saved style — the picker inside the
      sheet writes the pick straight to the record, so there is only ever one
      answer to "which style is this card". */
+  /* A book you didn't finish and wrote nothing about has no review to set:
+     the full card would be a frame round empty space. It goes out as the
+     one-book card instead — cover, title, Didn't finish, stars if any. */
+  const bare = !!rec && !!rec.dnf && !paragraphs(rec.body).length && !rec.plates.length
+  const story: MonthData | null = rec && bare ? { name: '', books: [rec], span: 'reading', stopped: true, verdict: true } : null
   const build = useCallback(
     (host: HTMLDivElement, shape: ExportShape) =>
-      rec ? paginateReview(rec, rec.style, host, shape) : [],
-    [rec]
+      !rec ? [] : story ? buildStoryPage(story, rec.style, host) : paginateReview(rec, rec.style, host, shape),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rec, bare]
   )
   const setShape = (s: ExportShape) => db.settings.update(1, { exportShape: s })
 
@@ -90,7 +124,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
           </span>
         </header>
 
-        <CollapsedCard html={renderReviewCard(rec)} />
+        {story ? <StoryPreview story={story} style={rec.style} /> : <CollapsedCard html={renderReviewCard(rec)} />}
 
         {/* One way out. Sharing and saving are the same act until the last
             step, and the step they both needed — seeing the card and choosing
@@ -108,7 +142,7 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
       {sharing && (
         <ExportSheet
           heading={rec.title}
-          baseName={reviewBaseName(rec)}
+          baseName={story ? storyBaseName(story) : reviewBaseName(rec)}
           picker={
             <StylePicker
               ids={STYLE_IDS}
@@ -119,12 +153,13 @@ export function ReviewDetail({ settings }: { settings: Settings }) {
               free={unlocked ? undefined : styleFree}
             />
           }
-          shape={settings.exportShape}
-          onShape={setShape}
+          shape={story ? 'phone' : settings.exportShape}
+          shapes={story ? STORY_SHAPES : undefined}
+          onShape={story ? () => {} : setShape}
           build={build}
           exportImages={(mode: ExportMode, shape: ExportShape) =>
-            shareReviewImages(rec, rec.style, mode, shape)}
-          printPdf={settings.pdfEnabled && unlocked ? () => printReviewPdf(rec, rec.style) : undefined}
+            story ? shareStoryImage(story, rec.style, mode) : shareReviewImages(rec, rec.style, mode, shape)}
+          printPdf={!story && settings.pdfEnabled && unlocked ? () => printReviewPdf(rec, rec.style) : undefined}
           locked={unlocked || styleFree(rec.style) ? undefined : 'Archive and Masthead share free. The other styles come with the unlock.'}
           onClose={() => setSharing(false)}
         />

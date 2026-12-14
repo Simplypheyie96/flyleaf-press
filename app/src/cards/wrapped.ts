@@ -99,7 +99,7 @@ export function sticker(kind: keyof typeof SHAPES, word: string, size: number, c
 
 export const GROUND: Record<string, string> = {
   open: 'card--coal', pages: 'card--canary', best: '', rhythm: 'card--mint',
-  awards: 'card--lilac', writer: 'card--cobalt', people: 'card--salmon', hopes: 'card--periwinkle', close: 'card--mustard',
+  awards: 'card--lilac', writer: 'card--cobalt', people: 'card--salmon', hopes: 'card--periwinkle', dnf: 'card--salmon', close: 'card--mustard',
 }
 export const AWARD_GROUND: Record<AwardId, string> = {
   pretty: 'card--rose', sad: 'card--blue', funny: 'card--canary', swoon: 'card--salmon', shock: 'card--tangerine',
@@ -313,7 +313,7 @@ export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: n
       const read = new Set(h.read)
       const tiles = h.picked.slice(0, 12).map((x) => `<div class="wa-hope">
           ${x.cover ? `<img class="wa-cov" alt="Cover of ${e(x.title)}" src="${x.cover}">` : `<div class="wa-hope-miss">${e(x.title)}</div>`}
-          <span class="wa-hope-tag${read.has(x) ? ' is-read' : ''}">${read.has(x) ? 'Read' : 'Waiting'}</span>
+          <span class="wa-hope-tag${read.has(x) ? ' is-read' : ''}">${read.has(x) ? 'Read' : x.dnfAt ? 'DNF' : 'Waiting'}</span>
         </div>`).join('')
       return sh(`
         <div class="wa-top">
@@ -323,6 +323,21 @@ export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: n
         </div>
         <div class="wa-hopes" style="--cols:${h.picked.length <= 4 ? Math.max(2, h.picked.length) : h.picked.length <= 9 ? 3 : 4}">${tiles}</div>
         ${h.picked.length > 12 ? `<p class="wa-rule">The first 12 of ${h.picked.length} picked.</p>` : ''}`)
+    }
+    case 'dnf': {
+      const d = s.dnf
+      const tiles = d.slice(0, 12).map((x) => `<div class="wa-hope">
+          ${x.cover ? `<img class="wa-cov" alt="Cover of ${e(x.title)}" src="${x.cover}">` : `<div class="wa-hope-miss">${e(x.title)}</div>`}
+          <span class="wa-hope-tag">${x.rating ? `${x.rating} ★` : 'DNF'}</span>
+        </div>`).join('')
+      return sh(`
+        <div class="wa-top">
+          <div class="lbl wa-k">Didn’t finish</div>
+          <div class="wa-num wa-num--words">${plural(d.length, 'book')}</div>
+          <div class="wa-line">started, and put down. That counts too.</div>
+        </div>
+        <div class="wa-hopes" style="--cols:${d.length <= 4 ? Math.max(2, d.length) : d.length <= 9 ? 3 : 4}">${tiles}</div>
+        ${d.length > 12 ? `<p class="wa-rule">The first 12 of ${d.length}.</p>` : ''}`)
     }
     case 'close': {
       /* the back cover: the year at a glance, then the sign-off */
@@ -335,6 +350,7 @@ export function renderAnnualLeaf(ref: LeafRef, s: YearStats, i: number, total: n
         ...row(s.vocab, 'Word of the year', () => e(s.vocab!.top[0].w)),
         ...row(s.awards.length, 'Awards given', () => n(s.awards.length)),
         ...row(s.hopes.picked.length, 'Hopefuls read', () => `${s.hopes.read.length}/${s.hopes.picked.length}`),
+        ...row(s.dnf.length, 'Didn’t finish', () => n(s.dnf.length)),
       ]
       /* a short year has room for its books on the back cover too */
       const shelfOf = s.books.filter((b) => b.cover).slice(-4)

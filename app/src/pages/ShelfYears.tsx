@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { Review } from '../types'
 import { monthName } from '../format'
 
@@ -14,32 +14,84 @@ export type MonthGroup = { key: string; rows: Review[] }
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 
-/* One line per year, the newest open. With a single year there is nothing to
-   fold, so the year's content shows bare. */
-export function YearFold({ years, summary, children }: {
+/* PROTOTYPE (?yh=1|2|3): three ways to head a year.
+   1 Big year — the year set large like the Collage page, its count beneath.
+   2 Year card — each year is a card with its covers fanned; months open inside.
+   3 Year chips — no fold at all: pick a year, see only its months. */
+export const YEAR_HEADS = [
+  { key: '1', name: 'Big year' },
+  { key: '2', name: 'Year card' },
+  { key: '3', name: 'Year chips' },
+] as const
+export function useYearHead() {
+  const [p] = useSearchParams()
+  const v = p.get('yh')
+  return YEAR_HEADS.some((x) => x.key === v) ? v! : '1'
+}
+
+const Chev = ({ open }: { open: boolean }) => (
+  <svg className={`yf-chev${open ? ' is-open' : ''}`} viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M11.9997 13.1714L16.9495 8.22168L18.3637 9.63589L11.9997 15.9999L5.63574 9.63589L7.04996 8.22168L11.9997 13.1714Z" /></svg>
+)
+
+/* One heading per year, the newest open. With a single year there is nothing
+   to fold, so the year's content shows bare. */
+export function YearFold({ years, summary, covers, children }: {
   /** in the list's own order; the first is open */
   years: string[]
   summary: (y: string) => string
+  covers?: (y: string) => (string | undefined)[]
   children: (y: string, newest: boolean) => ReactNode
 }) {
+  const head = useYearHead()
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
+  const [chosen, setChosen] = useState<string | null>(null)
   if (years.length < 2) return <>{years[0] && children(years[0], true)}</>
+  const fan = (y: string) => (
+    <span className="yf-fan" aria-hidden="true">
+      {(covers?.(y) ?? []).slice(0, 4).map((c, i) => c ? <img key={i} src={c} alt="" /> : <span key={i} className="yf-fan-miss" />)}
+    </span>
+  )
+
+  if (head === '3') {
+    const y = chosen && years.includes(chosen) ? chosen : years[0]
+    return (
+      <>
+        <div className="yf-chips" role="radiogroup" aria-label="Year">
+          {years.map((x) => (
+            <button key={x} type="button" role="radio" aria-checked={x === y} onClick={() => setChosen(x)}>
+              <span className="yf-chip-y">{x}</span><span className="yf-chip-n">{summary(x)}</span>
+            </button>
+          ))}
+        </div>
+        {children(y, y === years[0])}
+      </>
+    )
+  }
+
   return (
     <>
       {years.map((y, i) => {
         const open = flipped[y] ?? i === 0
+        const toggle = () => setFlipped((f) => ({ ...f, [y]: !open }))
+        if (head === '2') return (
+          <section className={`yf-card${open ? ' is-open' : ''}`} key={y}>
+            <button type="button" className="yf-card-h" aria-expanded={open} onClick={toggle}>
+              <span className="yf-txt"><span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span></span>
+              {fan(y)}
+              <Chev open={open} />
+            </button>
+            {open && <div className="yf-card-body">{children(y, i === 0)}</div>}
+          </section>
+        )
         return (
-          <div className="shelf-year" key={y}>
-            <button type="button" className="disclose shelf-year-h" aria-expanded={open}
-              onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
-              <span className="ui-lbl">{y}</span>
-              <span className="disclose-right">
-                <span className="disclose-val">{summary(y)}</span>
-                <span className="disclose-chev" aria-hidden="true">{open ? '▲' : '▼'}</span>
-              </span>
+          <section className={`yf-big${open ? ' is-open' : ''}`} key={y}>
+            <button type="button" className="yf-big-h" aria-expanded={open} onClick={toggle}>
+              <span className="yf-y">{y}</span>
+              <span className="ui-lbl">{summary(y)}</span>
+              <Chev open={open} />
             </button>
             {open && children(y, i === 0)}
-          </div>
+          </section>
         )
       })}
     </>

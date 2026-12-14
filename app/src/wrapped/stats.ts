@@ -1,6 +1,6 @@
 import type { FormatName, Hopeful, Review } from '../types'
 import { FORMAT_NAMES } from '../types'
-import { readFor } from '../hopefuls'
+import { readFor, sameBook } from '../hopefuls'
 import { paragraphs } from '../format'
 import { pressAwards, wordsOfYear, writingHours, type Award, type WordsOfYear } from './awards'
 
@@ -44,6 +44,8 @@ export interface YearStats {
   longestReview?: { b: Review; words: number }
   plates: number
   hopes: { picked: Hopeful[]; read: Hopeful[]; waiting: Hopeful[] }
+  /* books put down partway this year: reviewed ones (with or without stars) and stopped hopefuls */
+  dnf: { title: string; author: string; cover?: string; rating: number }[]
   /** books per whole star, [1★..5★] by the rating's floor */
   stars: number[]
   awards: Award[]
@@ -111,6 +113,12 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
      (readFor): a review of the same book, finished once it was listed. */
   const picked = hopefuls.filter((h) => h.month.startsWith(year))
   const isRead = (h: Hopeful) => all.some((r) => readFor(h, r))
+  const localMonth = (t: number) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 4)
+  const finishedSome = (b: { title: string; author: string; isbn?: string }) => books.some((r) => sameBook(r, b))
+  const dnf = [
+    ...all.filter((r) => r.dnf && r.finished.startsWith(year) && !finishedSome(r)),
+    ...hopefuls.filter((h) => h.dnfAt && localMonth(h.dnfAt) === year && !isRead(h) && !finishedSome(h)).map((h) => ({ ...h, rating: 0 })),
+  ].map((b) => ({ title: b.title, author: b.author, cover: b.cover, rating: b.rating }))
 
   return {
     year,
@@ -136,6 +144,7 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
     longestReview,
     plates: books.reduce((s, b) => s + b.plates.length, 0),
     hopes: { picked, read: picked.filter(isRead), waiting: picked.filter((h) => !isRead(h)) },
+    dnf,
     stars: [1, 2, 3, 4, 5].map((k) => rated.filter((b) => Math.max(1, Math.floor(b.rating)) === k).length),
     awards: pressAwards(books),
     vocab: wordsOfYear(books),
@@ -146,7 +155,7 @@ export function yearStats(year: string, all: Review[], hopefuls: Hopeful[], toda
 /* The leaves, in reading order, and whether this year has the facts for each.
    A leaf with nothing to say is left out rather than printed with a zero. */
 export type LeafId =
-  | 'open' | 'pages' | 'best' | 'rhythm' | 'awards' | 'award' | 'writer' | 'people' | 'hopes' | 'close'
+  | 'open' | 'pages' | 'best' | 'rhythm' | 'awards' | 'award' | 'writer' | 'people' | 'hopes' | 'dnf' | 'close'
 export interface LeafRef { id: LeafId; award?: Award }
 
 /* Twelve leaves at most (with three award pages): a Wrapped is read in one
@@ -169,6 +178,7 @@ export function leavesFor(s: YearStats): LeafRef[] {
   add(s.words > 0, 'writer')
   add(s.topAuthor || s.series.length > 0, 'people')
   add(s.hopes.picked.length > 0, 'hopes')
+  add(s.dnf.length > 0, 'dnf')
   out.push({ id: 'close' })
   return out
 }

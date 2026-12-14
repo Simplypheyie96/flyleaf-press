@@ -1,7 +1,13 @@
 /* PROTOTYPE (branch proto/shelf-fold) — three ways to fold the shelf's months.
    Switch with ?variant=A|B|C on /shelf. Dev only; never merge this file. */
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { db } from '../db'
+import { BRAND } from '../native'
+import { dropHopeful } from '../sync/backup'
+import { sameBook, writeState } from '../hopefuls'
+import { BookDrawer, type DrawerAct } from '../components/Hopes'
+import { Confirm } from '../components/Confirm'
 import type { Hopeful, Review } from '../types'
 import { monthName, fmtRating } from '../format'
 import { YearFold, type MonthGroup } from './ShelfYears'
@@ -52,11 +58,12 @@ function FoldMonthsYear({ groups, rowsView }: P) {
             </button>
             {on && (
               <div className="pf-fold-body">
-                <div className="pf-collage">
-                  <Link className="btn btn--ghost btn--sm" to={`/collage/${g.key}`}>{monthName(g.key).split(' ')[0]} collage</Link>
-                  <Link className="btn btn--ghost btn--sm" to={`/collage/${g.key}`} state={{ share: true }}><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d={SHARE_D} /></svg> Share</Link>
-                </div>
                 {rowsView(g.rows)}
+                <Link className="pf-collage-row" to={`/collage/${g.key}`}>
+                  <span className="pf-collage-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M22 20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20ZM11 15H4V19H11V15ZM20 11H13V19H20V11ZM11 5H4V13H11V5ZM20 5H13V9H20V5Z" /></svg></span>
+                  <span><span className="lib-t" style={{ display: 'block' }}>{monthName(g.key).split(' ')[0]} collage</span><span className="lib-a" style={{ display: 'block' }}>All {plural(g.rows.length, 'book')} on one card</span></span>
+                  <svg className="pf-collage-go" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
+                </Link>
               </div>
             )}
           </section>
@@ -350,56 +357,84 @@ export function DoorHero({ door }: { door: Door }) {
 }
 
 /* Didn't finish: reviewed ones open their review, the rest their month's list. */
-type DnfItem = { key: string; month: string; title: string; author: string; cover?: string; to: string; note: string; h?: Hopeful }
-/* a stopped hopeful that was then reviewed is listed once, as its review */
+type DnfItem = { key: string; month: string; title: string; author: string; cover?: string; note: string; r?: Review; h?: Hopeful }
+/* One place per book. A finished review anywhere (a reread, or a stop that was
+   later finished) keeps the book off this shelf; a stopped hopeful that was then
+   reviewed is listed once, as its review. */
 export function dnfItems(reviews: Review[], hopes: Hopeful[], isRead: (h: Hopeful) => boolean): DnfItem[] {
   const local = (t: number) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 7)
+  const finished = reviews.filter((r) => !r.dnf)
+  const done = (b: { title: string; author: string; isbn?: string }) => finished.some((f) => sameBook(f, b))
   return [
-    ...reviews.filter((r) => r.dnf).map((r) => ({ key: `r${r.id}`, month: r.finished.slice(0, 7), title: r.title, author: r.author, cover: r.cover, to: `/review/${r.id}`, note: 'Reviewed' })),
-    ...hopes.filter((h) => h.dnfAt && !isRead(h)).map((h) => ({ key: `h${h.id}`, month: local(h.dnfAt!), title: h.title, author: h.author, cover: h.cover, to: `/hopefuls/${h.month}`, note: 'No review', h })),
+    ...reviews.filter((r) => r.dnf && !done(r)).map((r) => ({ key: `r${r.id}`, month: r.finished.slice(0, 7), title: r.title, author: r.author, cover: r.cover, note: r.rating ? `${fmtRating(r.rating)} stars` : 'Reviewed', r })),
+    ...hopes.filter((h) => h.dnfAt && !isRead(h) && !done(h)).map((h) => ({ key: `h${h.id}`, month: local(h.dnfAt!), title: h.title, author: h.author, cover: h.cover, note: 'No review', h })),
   ].sort((a, b) => b.month.localeCompare(a.month))
 }
 export function DnfList({ items, onShareStopped }: { items: DnfItem[]; onShareStopped: (h: Hopeful) => void }) {
+  const nav = useNavigate()
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [menu, setMenu] = useState<DnfItem | null>(null)
+  const [deleting, setDeleting] = useState<Hopeful | null>(null)
   if (!items.length) return <p className="mo-note">Books you stop partway land here, by the month you stopped.</p>
   const months = [...new Set(items.map((x) => x.month))]
   const years = [...new Set(months.map((m) => m.slice(0, 4)))]
+  const acts = (x: DnfItem): DrawerAct[] => x.r
+    ? [
+        { label: 'Open the review', onClick: () => nav(`/review/${x.r!.id}`) },
+        { label: 'Share', onClick: () => nav(`/review/${x.r!.id}`, { state: { share: true } }) },
+        { label: 'I finished it after all', onClick: () => nav(`/review/${x.r!.id}/edit`, { state: { finished: true } }) },
+      ]
+    : [
+        { label: 'Write a review', onClick: () => nav('/write', { state: writeState(x.h!, { dnf: true }) }) },
+        { label: 'Back to reading', onClick: () => db.hopefuls.update(x.h!.id!, { dnfAt: undefined, editedAt: Date.now() }) },
+        { label: 'Share', onClick: () => onShareStopped(x.h!) },
+        { label: `Delete from ${BRAND}`, danger: true, onClick: () => setDeleting(x.h!) },
+      ]
   return (
-    <YearFold years={years} summary={(y) => plural(items.filter((x) => x.month.startsWith(y)).length, 'book')}>
-      {(y) => (
-        <div className="pf-folds" key={y}>
-          {months.filter((m) => m.startsWith(y)).map((m, i) => {
-            const rows = items.filter((x) => x.month === m)
-            const on = open[m] ?? i === 0
-            return (
-              <section key={m} className="pf-fold">
-                <button type="button" className="pf-fold-h" aria-expanded={on} onClick={() => setOpen((o) => ({ ...o, [m]: !on }))}>
-                  <span className="mo-covers pf-fan" aria-hidden="true">{rows.slice(0, 3).map((x) => x.cover ? <img key={x.key} src={x.cover} alt="" /> : <span key={x.key} className="pf-fan-miss" />)}</span>
-                  <span className="pf-fold-name">{monthName(m).split(' ')[0]}</span>
-                  <span className="pf-fold-meta">{plural(rows.length, 'book')}</span>
-                  <Chev open={on} />
-                </button>
-                {on && (
-                  <div className="lib pf-fold-body">
-                    {rows.map((x) => (
-                      <div key={x.key} className="dnf-li">
-                        <Link to={x.to} className="lib-row">
+    <>
+      <YearFold years={years} summary={(y) => plural(items.filter((x) => x.month.startsWith(y)).length, 'book')}
+        covers={(y) => items.filter((x) => x.month.startsWith(y)).map((x) => x.cover)}>
+        {(y) => (
+          <div className="pf-folds" key={y}>
+            {months.filter((m) => m.startsWith(y)).map((m, i) => {
+              const rows = items.filter((x) => x.month === m)
+              const on = open[m] ?? i === 0
+              return (
+                <section key={m} className="pf-fold">
+                  <button type="button" className="pf-fold-h" aria-expanded={on} onClick={() => setOpen((o) => ({ ...o, [m]: !on }))}>
+                    <span className="mo-covers pf-fan" aria-hidden="true">{rows.slice(0, 3).map((x) => x.cover ? <img key={x.key} src={x.cover} alt="" /> : <span key={x.key} className="pf-fan-miss" />)}</span>
+                    <span className="pf-fold-name">{monthName(m).split(' ')[0]}</span>
+                    <span className="pf-fold-meta">{plural(rows.length, 'book')}</span>
+                    <Chev open={on} />
+                  </button>
+                  {on && (
+                    <div className="lib pf-fold-body">
+                      {rows.map((x) => (
+                        <button key={x.key} type="button" className="lib-row dnf-row-b" onClick={() => setMenu(x)}>
                           {x.cover ? <img className="lib-cover" src={x.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
-                          <div><div className="lib-t">{x.title}</div><div className="lib-a">{x.author} · {x.note}</div></div>
-                        </Link>
-                        {x.h
-                          ? <button type="button" className="btn btn--ghost btn--sm dnf-share" onClick={() => onShareStopped(x.h!)}>Share</button>
-                          : <Link className="btn btn--ghost btn--sm dnf-share" to={x.to} state={{ share: true }}>Share</Link>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )
-          })}
-        </div>
+                          <span><span className="lib-t" style={{ display: 'block' }}>{x.title}</span><span className="lib-a" style={{ display: 'block' }}>{x.author}</span></span>
+                          <span className="lib-r"><span className="pf-fold-meta">{x.note}</span></span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )
+            })}
+          </div>
+        )}
+      </YearFold>
+      {menu && <BookDrawer h={menu} sub="Didn’t finish" acts={acts(menu)} onClose={() => setMenu(null)} />}
+      {deleting && (
+        <Confirm
+          title={`Delete ${deleting.title}?`}
+          body={`It comes off your Didn’t finish shelf and its ${monthName(deleting.month)} hopefuls, on every device. This can't be undone.`}
+          action="Delete"
+          onConfirm={() => { dropHopeful(deleting); setDeleting(null) }}
+          onCancel={() => setDeleting(null)}
+        />
       )}
-    </YearFold>
+    </>
   )
 }
 
@@ -421,7 +456,7 @@ export function Switcher({ param, options, current }: { param: string; options: 
       <button type="button" aria-label="Previous version" onClick={() => go(-1)}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg>
       </button>
-      <span>{({ cardstyle: 'Cards', hopes: 'Hopefuls', view: 'Collage', years: 'Collage' } as Record<string, string>)[param] ?? 'Months'} {current} · {options[i].name}</span>
+      <span>{({ cardstyle: 'Cards', hopes: 'Hopefuls', view: 'Collage', years: 'Collage', yh: 'Years' } as Record<string, string>)[param] ?? 'Months'} {current} · {options[i].name}</span>
       <button type="button" aria-label="Next version" onClick={() => go(1)}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg>
       </button>
@@ -434,7 +469,8 @@ function byYear(Inner: (p: P) => ReactNode) {
     const years = [...new Set(groups.map((g) => g.key.slice(0, 4)))]
     const inYear = (y: string) => groups.filter((g) => g.key.startsWith(y))
     return (
-      <YearFold years={years} summary={(y) => plural(inYear(y).reduce((n, g) => n + g.rows.length, 0), 'book')}>
+      <YearFold years={years} summary={(y) => plural(inYear(y).reduce((n, g) => n + g.rows.length, 0), 'book')}
+        covers={(y) => inYear(y).flatMap((g) => g.rows.map((r) => r.cover))}>
         {(y) => <Inner key={y} groups={inYear(y)} rowsView={rowsView} />}
       </YearFold>
     )

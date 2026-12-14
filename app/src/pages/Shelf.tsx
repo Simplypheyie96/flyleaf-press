@@ -13,7 +13,7 @@ import { HopeRow, hopeMonths, useHopes, ReadingRows } from '../components/Hopes'
 import { StoryShare, ListShare } from './HopefulsDetail'
 import type { Hopeful, StyleId } from '../types'
 import { liveStyle } from '../types'
-import { ShelfYears, YearFold, type MonthGroup } from './ShelfYears'
+import { ShelfYears, YearFold, YEAR_HEADS, useYearHead, type MonthGroup } from './ShelfYears'
 
 /* The Shelf — the whole library in the reader's choice of display (rows or a
    wall of covers; the choice persists), searchable and sortable. Date sorts keep the month groupings; rating and title sorts are
@@ -68,6 +68,7 @@ export function Shelf({ settings }: { settings: Settings }) {
   const [tools, setTools] = useState(false)
   const [sharing, setSharing] = useState<Hopeful | null>(null)
   const [sharingAll, setSharingAll] = useState(false)
+  const yearHead = useYearHead()
   const [stoppedFor, setStoppedFor] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!allReviews || !hopes) return null
@@ -103,7 +104,8 @@ export function Shelf({ settings }: { settings: Settings }) {
   type Sugg = { kind: 'book'; r: Review } | { kind: 'author'; name: string }
   const suggs: Sugg[] = []
   if (needle) {
-    for (const r of reviews) {
+    /* search reaches every book, the ones you didn't finish included */
+    for (const r of allReviews) {
       if (suggs.length >= 5) break
       if (r.title.toLowerCase().includes(needle)) suggs.push({ kind: 'book', r })
     }
@@ -137,7 +139,7 @@ export function Shelf({ settings }: { settings: Settings }) {
      is often not a word anywhere in the review. They stay out of the
      suggestions, where a tag would offer a whole shelf under one book's name. */
   const found = needle
-    ? reviews.filter(
+    ? allReviews.filter(
         (r) =>
           r.title.toLowerCase().includes(needle) ||
           r.author.toLowerCase().includes(needle) ||
@@ -173,10 +175,10 @@ export function Shelf({ settings }: { settings: Settings }) {
             )}
             <span>
               <span className="lib-t">{r.title}</span>
-              <span className="lib-a" style={{ display: 'block' }}>{r.author}</span>
+              <span className="lib-a" style={{ display: 'block' }}>{r.author}{r.dnf ? ' · Didn’t finish' : ''}</span>
             </span>
             <span className="lib-r">
-              <span className="r-num">{fmtRating(r.rating)}</span>
+              {!(r.dnf && !r.rating) && <span className="r-num">{fmtRating(r.rating)}</span>}
               <span className="lib-dot" style={{ background: STYLE_GROUNDS[r.style] }} />
             </span>
           </Link>
@@ -345,6 +347,7 @@ export function Shelf({ settings }: { settings: Settings }) {
       {sharingAll && hopes && <ListShare books={hopes.reading} name="Reading now" settings={settings} onClose={() => setSharingAll(false)} />}
       {stoppedFor && <StoryShare h={stoppedFor} stopped settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setStoppedFor(null)} />}
       {sharing && <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />}
+      {cards && !inHub && !isReading && <Switcher param="yh" options={YEAR_HEADS} current={yearHead} />}
       {inHub && cardStyle && <Switcher param="cardstyle" options={CARD_STYLES} current={cardStyle} />}
       {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}
     </div>
@@ -358,8 +361,16 @@ function HopeYears({ hopes }: { hopes: NonNullable<ReturnType<typeof useHopes>> 
   const years = [...new Set(months.map((k) => k.slice(0, 4)))]
   const inYear = (y: string) => months.filter((k) => k.startsWith(y))
   const count = (y: string) => inYear(y).reduce((n, k) => n + hopes.ofMonth(k).length, 0)
+  if (!hopes.all.some((h) => !h.dnfAt)) return (
+    <div className="empty">
+      <div className="ui-h">No hopefuls yet</div>
+      <p>Pick the books you want to read this month.</p>
+      <Link className="btn" to={`/hopefuls/${currentMonthKey()}`}>Start this month's list</Link>
+    </div>
+  )
   return (
-    <YearFold years={years} summary={(y) => `${count(y)} hopeful${count(y) === 1 ? '' : 's'}`}>
+    <YearFold years={years} summary={(y) => `${count(y)} hopeful${count(y) === 1 ? '' : 's'}`}
+      covers={(y) => inYear(y).flatMap((k) => hopes.ofMonth(k).map((h) => h.cover))}>
       {(y) => (
         <div className={`mo-list${years.length > 1 ? ' mo-list-fold' : ''}`} key={y}>
           {inYear(y).map((k) => <HopeRow key={k} k={k} hopes={hopes} />)}

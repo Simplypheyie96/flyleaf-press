@@ -5,6 +5,7 @@
 import type { Review, StyleId } from '../types'
 import { SHAPE_CARD_W } from '../types'
 import { escapeHtml, fmtRating, monthKey, monthName } from '../format'
+const prettyShort = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }
 import { BRAND, MRZ_BRAND, mark, starSvg } from './assets'
 
 export interface MonthData {
@@ -37,6 +38,9 @@ export interface MonthData {
   inHand?: boolean
   /* a solo card for a book put down partway */
   stopped?: boolean
+  /* a solo card standing in for a review with nothing written: it carries the
+     stars when there are any, and the two dates */
+  verdict?: boolean
   /* Whether this card is being composed on the BROAD column (Large card,
      988px) rather than the standard 688px one every screen shows.
 
@@ -1719,6 +1723,8 @@ export function renderStory(m: MonthData, style: StyleId): string {
       <div class="title st-title">${escapeHtml(b.title)}</div>
       <div class="by st-by">${escapeHtml(b.author)}</div>
       ${facts ? `<div class="st-facts"><span class="lbl">${facts}</span></div>` : ''}
+      ${m.verdict && b.rating ? `<div class="st-rate"><span class="r-num">${fmtRating(b.rating)}</span>${starsS(b.rating, 14, 'var(--star, var(--ink))', 'var(--star-line, rgba(27,25,23,.4))')}</div>` : ''}
+      ${m.verdict ? `<div class="st-facts"><span class="lbl">${meta(b.started ? `Started ${prettyShort(b.started)}` : '', `${m.stopped ? 'DNF’ed' : 'Finished'} ${prettyShort(b.finished)}`)}</span></div>` : ''}
     </div>
     <div class="st-foot">
       ${sig}

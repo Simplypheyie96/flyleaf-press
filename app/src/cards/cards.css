@@ -2544,3 +2544,4 @@
   .share-page:last-child{ page-break-after:auto; }
 }
 .card .dnf-mark{ margin-left:6px; white-space:nowrap; }
+.card .rate--dnf .lbl{ display:inline-block; padding:5px 10px; border:1.5px solid currentColor; border-radius:999px; color:var(--ink); white-space:nowrap; }

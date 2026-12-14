@@ -84,7 +84,8 @@ export function SettingsPage({ settings }: { settings: Settings }) {
   /* every year with a finished book, newest first, and how many — read off the
      finished index, so no review body is loaded to draw this list */
   const wrapYears = useLiveQuery(async () => {
-    const keys = (await db.reviews.orderBy('finished').keys()) as string[]
+    /* a year of only books you didn't finish has no Wrapped to open */
+    const keys = (await db.reviews.toArray()).filter((r) => !r.dnf).map((r) => r.finished)
     const m = new Map<string, number>()
     /* past years, and this one from 20 December (src/wrapped/season.ts); a
        finish date past this year is a typo, not a year to look back on */

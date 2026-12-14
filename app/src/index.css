@@ -1704,7 +1704,6 @@ button.hero-read-open.hero-read-t{ padding:11px 0; margin:-5px 0 -11px; }
 .pf-chev{ font-size:18px; color:var(--ink-soft); transition:transform 200ms var(--ease); }
 .pf-chev.is-open{ transform:rotate(180deg); }
 .pf-fold-body{ padding-bottom:16px; }
-.pf-collage{ display:inline-block; margin-top:12px; text-decoration:none; color:var(--ink-soft); }
 .pf-strip-covers{ grid-column:1 / -1; display:flex; gap:6px; align-items:center; margin-top:4px; }
 .pf-strip-covers img, .pf-strip-miss{ width:30px; aspect-ratio:2/3; object-fit:cover; border-radius:3px; background:var(--rule); }
 .pf-strip-more{ font-size:11.5px; color:var(--ink-soft); margin-left:2px; }
@@ -1915,20 +1914,11 @@ a.cl-sheet{ text-decoration:none; }
 .cl-tl{ scroll-margin-top:72px; }
 .cl-tl .cl-banner{ scroll-margin-top:72px; }
 /* Reading now shelf: a row per book in hand */
-.read-rows{ display:flex; flex-direction:column; }
-.read-row{ display:flex; flex-direction:column; gap:12px; padding:16px 0; border-bottom:1px solid var(--rule); }
-.read-row:last-child{ border-bottom:0; }
-.read-row-open{ display:grid; grid-template-columns:64px 1fr; gap:0 16px; align-items:center; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
-.read-row-open .lib-cover, .read-row-open .lib-cover-miss{ width:64px; }
-.read-row-txt{ display:flex; flex-direction:column; gap:4px; min-width:0; }
-.read-row-acts{ display:flex; gap:8px; padding-left:80px; }
-.read-row-more{ width:44px; padding:0; font-size:18px; }
 .cl-year-share{ margin-top:10px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; }
 /* Collage: all years, from the header */
 .cl-head-slot{ display:contents; }
 .cl-all-btn{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:-10px -4px -10px 0; padding:0 12px; border:1px solid var(--rule); border-radius:999px; background:var(--card-w); color:var(--ink); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
 .cl-all-btn span{ font-size:12px; color:var(--ink-soft); }
-.cl-all{ max-height:80vh; overflow:auto; }
 .cl-all-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
 .cl-all-list{ display:flex; flex-direction:column; gap:10px; }
 .cl-all-card{ display:flex; align-items:center; gap:12px; padding:10px 12px 10px 10px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); }
@@ -1942,8 +1932,6 @@ a.cl-sheet{ text-decoration:none; }
 .door-head h1{ display:flex; align-items:center; gap:10px; }
 .door-head h1 .door-sticker{ flex:none; }
 /* share where it belongs: month collage from the shelf, DNF singles, lists */
-.pf-collage{ display:flex; gap:8px; padding:4px 0 8px; }
-.pf-collage .btn{ display:inline-flex; align-items:center; gap:6px; }
 .dnf-li{ display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--rule); }
 .dnf-li:last-child{ border-bottom:0; }
 .dnf-li .lib-row{ flex:1; min-width:0; border-bottom:0; }
@@ -1951,5 +1939,46 @@ a.cl-sheet{ text-decoration:none; }
 .share-list{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px; margin:4px 0 18px; }
 /* every header back link gets a full tap target without moving the line */
 .app-head > span > a{ display:inline-flex; align-items:center; min-height:44px; margin:-12px 0; }
-.read-rows-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 0 4px; border-bottom:1px solid var(--rule); }
+.read-rows-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-6px 0 6px; }
 .read-share-all{ display:inline-flex; align-items:center; gap:6px; min-height:44px; }
+button.read-row, button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
+/* the way from a month's books to its collage: one more row at the foot of the list */
+.pf-collage-row{ display:grid; grid-template-columns:52px 1fr auto; gap:0 16px; align-items:center; margin-top:12px; padding:12px 16px 12px 12px; border:1px dashed var(--rule); border-radius:var(--r-md); color:var(--ink); text-decoration:none; }
+.pf-collage-ic{ display:grid; place-items:center; width:52px; height:52px; border-radius:var(--r-img); background:color-mix(in srgb, var(--ink) 8%, transparent); font-size:22px; }
+.pf-collage-go{ font-size:20px; color:var(--ink-soft); }
+.hope-count{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.hope-share{ display:inline-flex; align-items:center; gap:6px; min-height:44px; flex:none; }
+/* All years: a fixed-height window; the list scrolls inside it */
+.cl-all{ display:flex; flex-direction:column; max-height:min(72vh, 560px); overflow:hidden; }
+.cl-all-list{ overflow-y:auto; min-height:0; overscroll-behavior:contain; padding-bottom:4px; }
+/* Year headings (prototype ?yh=1|2|3) */
+.yf-chev{ font-size:20px; color:var(--ink-soft); transition:transform 200ms var(--ease); flex:none; }
+.yf-chev.is-open{ transform:rotate(180deg); }
+@media (prefers-reduced-motion:reduce){ .yf-chev{ transition:none; } }
+.yf-y{ font-family:var(--serif); font-weight:600; line-height:1; letter-spacing:-.01em; }
+/* 1 · Big year */
+.yf-big{ margin-top:32px; }
+.yf-big:first-child{ margin-top:12px; }
+.yf-big-h{ display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:14px; width:100%; min-height:44px; padding:0 0 14px; margin-bottom:8px; border:0; border-bottom:1px solid var(--rule); background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.yf-big-h .yf-y{ font-size:36px; }
+.yf-big-h .yf-chev{ align-self:center; }
+.yf-big:not(.is-open) .yf-big-h{ margin-bottom:0; }
+.yf-big:not(.is-open) .yf-big-h .yf-y{ font-size:28px; color:var(--ink-soft); }
+/* 2 · Year card */
+.yf-card{ margin-top:14px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); }
+.yf-card:first-child{ margin-top:8px; }
+.yf-card-h{ display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:16px; width:100%; min-height:44px; padding:16px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.yf-txt{ display:flex; flex-direction:column; gap:8px; }
+.yf-card-h .yf-y{ font-size:30px; }
+.yf-card-body{ padding:12px 16px; border-top:1px solid var(--rule); }
+.yf-fan{ display:flex; padding-right:6px; }
+.yf-fan img, .yf-fan-miss{ width:30px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 2px var(--card-w); background:var(--paper); }
+.yf-fan > * + *{ margin-left:-12px; }
+.yf-fan > :nth-child(1){ rotate:-8deg; } .yf-fan > :nth-child(2){ rotate:-3deg; } .yf-fan > :nth-child(3){ rotate:3deg; } .yf-fan > :nth-child(4){ rotate:8deg; }
+/* 3 · Year chips */
+.yf-chips{ display:flex; gap:8px; overflow-x:auto; margin:12px 0 18px; padding-bottom:2px; }
+.yf-chips button{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; flex:none; min-height:44px; padding:10px 16px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); color:var(--ink); font:inherit; cursor:pointer; }
+.yf-chips button[aria-checked="true"]{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.yf-chip-y{ font-family:var(--serif); font-weight:600; font-size:20px; line-height:1; }
+.yf-chip-n{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; opacity:.75; }
+.story-prev{ position:relative; overflow:hidden; margin:4px 0 16px; }
