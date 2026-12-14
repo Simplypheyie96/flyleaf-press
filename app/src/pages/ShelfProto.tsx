@@ -469,7 +469,15 @@ function byYear(Inner: (p: P) => ReactNode) {
       <YearFold years={years} summary={(y) => plural(inYear(y).reduce((n, g) => n + g.rows.length, 0), 'book')}
         covers={(y) => inYear(y).flatMap((g) => g.rows.map((r) => r.cover))}
         foot={(y) => inYear(y).length > 1 ? <CollageLink to={`/collage/${y}`} label={`${y} collage`} /> : null}
-        action={(y) => inYear(y).length > 1 ? <Link className="btn btn--ghost btn--sm yf-share" to={`/collage/${y}`} state={{ share: true }}>Share {y}</Link> : null}>
+        action={(y) => {
+          const rows = inYear(y).flatMap((g) => g.rows)
+          return (
+            <div className="yf-facts">
+              <span className="ui-lbl">{plural(inYear(y).length, 'month')} · avg {fmtRating(avg(rows))}</span>
+              {inYear(y).length > 1 && <Link className="btn btn--ghost btn--sm yf-share" to={`/collage/${y}`} state={{ share: true }}>Share {y}</Link>}
+            </div>
+          )
+        }}>
         {(y) => <Inner key={y} groups={inYear(y)} rowsView={rowsView} />}
       </YearFold>
     )

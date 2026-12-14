@@ -27,7 +27,7 @@ export function YearFold({ years, summary, covers, foot, action, children }: {
   summary: (y: string) => string
   covers?: (y: string) => (string | undefined)[]
   foot?: (y: string) => ReactNode
-  /** shown in the header of an open year, where the fan was (a year's Share) */
+  /** the first line inside an open year: its facts, and its Share */
   action?: (y: string) => ReactNode
   children: (y: string, newest: boolean) => ReactNode
 }) {
@@ -39,19 +39,14 @@ export function YearFold({ years, summary, covers, foot, action, children }: {
         const open = flipped[y] ?? i === 0
         return (
           <section className={`yf-card${open ? ' is-open' : ''}`} key={y}>
-            <div className="yf-card-h">
-              <button type="button" className="yf-card-toggle" aria-expanded={open} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
-                <span className="yf-txt"><span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span></span>
-                {!(open && action?.(y)) && (
-                  <span className="yf-fan" aria-hidden="true">
-                    {(covers?.(y) ?? []).slice(0, 4).map((c, k) => c ? <img key={k} src={c} alt="" /> : <span key={k} className="yf-fan-miss" />)}
-                  </span>
-                )}
-                <Chev open={open} />
-              </button>
-              {open && action?.(y)}
-            </div>
-            {open && <div className="yf-card-body">{children(y, i === 0)}{foot?.(y)}</div>}
+            <button type="button" className="yf-card-toggle" aria-expanded={open} onClick={() => setFlipped((f) => ({ ...f, [y]: !open }))}>
+              <span className="yf-txt"><span className="yf-y">{y}</span><span className="ui-lbl">{summary(y)}</span></span>
+              <span className="yf-fan" aria-hidden="true">
+                {(covers?.(y) ?? []).slice(0, 4).map((c, k) => c ? <img key={k} src={c} alt="" /> : <span key={k} className="yf-fan-miss" />)}
+              </span>
+              <Chev open={open} />
+            </button>
+            {open && <div className="yf-card-body">{action?.(y)}{children(y, i === 0)}{foot?.(y)}</div>}
           </section>
         )
       })}

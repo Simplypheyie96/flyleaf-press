@@ -1954,12 +1954,12 @@ button.dnf-row-b{ width:100%; font:inherit; text-align:left; cursor:pointer; }
 /* Year cards */
 .yf-card{ margin-top:14px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); }
 .yf-card:first-child{ margin-top:8px; }
-.yf-card-h{ position:relative; }
 .yf-card-toggle{ display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:16px; width:100%; min-height:44px; padding:16px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
-/* the open year's Share sits where the fan was, left of the chevron */
-.yf-share{ position:absolute; top:50%; right:52px; transform:translateY(-50%); min-height:44px; display:inline-flex; align-items:center; }
+/* first line inside an open year: its facts left, its Share right */
+.yf-facts{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:4px; }
+.yf-share{ flex:none; min-height:44px; display:inline-flex; align-items:center; }
 .yf-txt{ display:flex; flex-direction:column; gap:8px; }
-.yf-card-h .yf-y{ font-size:30px; }
+.yf-card-toggle .yf-y{ font-size:30px; }
 .yf-card-body{ padding:12px 16px; border-top:1px solid var(--rule); }
 .yf-fan{ display:flex; padding-right:6px; }
 .yf-fan img, .yf-fan-miss{ width:30px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 2px var(--card-w); background:var(--paper); }
