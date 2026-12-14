@@ -106,11 +106,11 @@ export function Months() {
       <div className="page-inner">
         <header className="app-head">
           <h1>Collage</h1>
-          <span>
+          {view ? <span id="collage-head-slot" className="cl-head-slot" /> : <span>
             {tab === 'years'
                 ? `${years.length} year${years.length === 1 ? '' : 's'}`
                 : `${months.length} month${months.length === 1 ? '' : 's'}`}
-          </span>
+          </span>}
         </header>
 
         {view && <CollageViews view={view} read={read} />}

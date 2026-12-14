@@ -1924,3 +1924,17 @@ a.cl-sheet{ text-decoration:none; }
 .read-row-acts{ display:flex; gap:8px; padding-left:80px; }
 .read-row-more{ width:44px; padding:0; font-size:18px; }
 .cl-year-share{ margin-top:10px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+/* Collage: all years, from the header */
+.cl-head-slot{ display:contents; }
+.cl-all-btn{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:-10px -4px -10px 0; padding:0 12px; border:1px solid var(--rule); border-radius:999px; background:var(--card-w); color:var(--ink); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+.cl-all-btn span{ font-size:12px; color:var(--ink-soft); }
+.cl-all{ max-height:80vh; overflow:auto; }
+.cl-all-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.cl-all-list{ display:flex; flex-direction:column; gap:10px; }
+.cl-all-card{ display:flex; align-items:center; gap:12px; padding:10px 12px 10px 10px; border:1px solid var(--rule); border-radius:var(--r-md); background:var(--card-w); }
+.cl-all-card.is-on{ border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+.cl-all-open{ flex:1; min-width:0; display:flex; align-items:center; gap:14px; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.cl-all-covers{ display:flex; flex:none; }
+.cl-all-covers img, .cl-all-covers .cl-miss{ width:34px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 2px var(--card-w); }
+.cl-all-covers > * + *{ margin-left:-14px; }
+.cl-all-txt{ display:flex; flex-direction:column; gap:3px; }

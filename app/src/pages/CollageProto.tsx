@@ -1,6 +1,7 @@
 /* PROTOTYPE (proto) — three ways into the collages. ?view=A|B|C on /collage.
    Dev only; never merge this file. */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Review } from '../types'
 import { monthName, fmtRating, currentMonthKey } from '../format'
@@ -145,6 +146,31 @@ function YearWall({ months, years }: { months: M[]; years: string[] }) {
   const shareable = (y: string) => inY(y).length > 1
   const sum = (y: string) => `${plural(rows(y).length, 'book')} · ${plural(inY(y).length, 'month')} · avg ${fmtRating(avg(rows(y)))}`
   const at = years.indexOf(year)
+  const [allOpen, setAllOpen] = useState(false)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => setSlot(document.getElementById('collage-head-slot')), [])
+  const yearsBtn = slot && createPortal(
+    <button type="button" className="cl-all-btn" onClick={() => setAllOpen(true)}>All years <span>{years.length}</span></button>, slot)
+  const yearsSheet = allOpen && createPortal(
+    <div className="share-scrim drawer-scrim" role="dialog" aria-modal="true" aria-label="All years" onClick={(e) => e.target === e.currentTarget && setAllOpen(false)}>
+      <div className="drawer cl-all">
+        <div className="cl-all-h"><span className="ui-lbl">All years</span><button type="button" className="btn btn--ghost btn--sm" onClick={() => setAllOpen(false)}>Close</button></div>
+        <div className="cl-all-list">
+          {years.map((y) => (
+            <div key={y} className={`cl-all-card${y === year ? ' is-on' : ''}`}>
+              <button type="button" className="cl-all-open" onClick={() => { setYear(y); setAllOpen(false); window.scrollTo({ top: 0 }) }}>
+                <span className="cl-all-covers" aria-hidden="true">{rows(y).slice(0, 4).map((r) => <Cv key={r.id} r={r} />)}</span>
+                <span className="cl-all-txt">
+                  <span className="cl-thumb-t">{y}</span>
+                  <span className="lib-a">{plural(rows(y).length, 'book')} · {plural(inY(y).length, 'month')}</span>
+                </span>
+              </button>
+              {shareable(y) && <Link className="btn btn--ghost btn--sm" to={`/collage/${y}`} state={{ share: true }}>Share</Link>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>, document.body)
   const arrows = (cls = '') => (
     <div className={`cl-arrows ${cls}`}>
       <button type="button" aria-label="Newer year" disabled={at <= 0} onClick={() => setYear(years[at - 1])}><Prev /></button>
@@ -165,6 +191,7 @@ function YearWall({ months, years }: { months: M[]; years: string[] }) {
 
   if (shape === '3') return (
     <>
+      {yearsBtn}{yearsSheet}
       {years.length > 1 && (
         <div className="cl-chips" aria-label="Jump to a year">
           {years.map((y) => <button key={y} type="button" onClick={() => document.getElementById(`y-${y}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{y}<span>{rows(y).length}</span></button>)}
@@ -180,12 +207,14 @@ function YearWall({ months, years }: { months: M[]; years: string[] }) {
   )
   if (shape === '2') return (
     <>
+      {yearsBtn}{yearsSheet}
       {banner(year, true)}
       <div className="cl-wall">{inY(year).map((m) => <Thumb key={m.key} m={m} short />)}</div>
     </>
   )
   return (
     <>
+      {yearsBtn}{yearsSheet}
       {arrows()}
       <div className="cl-wall">
         {shareable(year) && (
