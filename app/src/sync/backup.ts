@@ -75,10 +75,6 @@ export async function exportLibrary(): Promise<LibraryFile> {
   return { app: FORMAT, version: VERSION, reviews, graves, hopefuls, profile }
 }
 
-export async function exportBlob(): Promise<Blob> {
-  return new Blob([JSON.stringify(await exportLibrary())], { type: 'application/json' })
-}
-
 /* COVERS TRAVEL BESIDE THE LIBRARY, NOT INSIDE IT. An uploaded cover or plate
    is a data URL on the row, and a shelf of them would push the account copy
    past the 8 MB one sync can carry. So the copy sent to the account carries

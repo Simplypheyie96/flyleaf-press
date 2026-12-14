@@ -31,9 +31,6 @@ export const STAR =
   'M12 2.4l2.95 5.98 6.6.96-4.77 4.65 1.12 6.57L12 17.47l-5.9 3.1 1.12-6.57L2.45 9.34l6.6-.96z'
 
 let uid = 0
-export function nextUid(): number {
-  return ++uid
-}
 
 /* Geometric fill, never opacity: the fill is a clipPath cut at fill×24, and
    every cell carries a drawn outline so the empty part of a quarter or half
@@ -48,12 +45,6 @@ export function starSvg(fill: number, size: number, fillCol?: string, lineCol?: 
     <path d="${STAR}" fill="${f}" clip-path="url(#${id})"/>` : ''}
     <path d="${STAR}" fill="none" stroke="${l}" stroke-width="1.4" stroke-linejoin="round"/>
   </svg>`
-}
-
-export function starRowStatic(r: number, size: number, fillCol?: string, lineCol?: string): string {
-  let out = ''
-  for (let i = 0; i < 5; i++) out += starSvg(Math.max(0, Math.min(1, r - i)), size, fillCol, lineCol)
-  return `<div class="stars" role="img" aria-label="${+r.toFixed(2)} out of 5">${out}</div>`
 }
 
 /* ── The gem clip — thin wire, small, plain silver, near vertical.

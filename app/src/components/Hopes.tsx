@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
-import { CoverModal } from './CoverModal'
 import { Confirm } from './Confirm'
 import { dropHopeful, moveHopefuls } from '../sync/backup'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -44,17 +43,6 @@ export const nextMonthKey = () => shiftMonth(currentMonthKey(), 1)
 /* this month, next month, and any month a list was started for — newest first */
 export function hopeMonths(h: Hopes) {
   return [...new Set([nextMonthKey(), currentMonthKey(), ...h.all.map((b) => b.month)])].sort().reverse()
-}
-
-/* A row of covers; a cover, as on a shelf, says what it is and nothing else */
-export function CoverTile({ h, sub, onClick }: { h: Hopeful; sub?: string; onClick: () => void }) {
-  return (
-    <button type="button" className="cover-tile" onClick={onClick}>
-      {h.cover ? <img className="lib-cover" src={h.cover} alt="" /> : <span className="lib-cover-miss">No cover</span>}
-      <span className="cover-tile-t">{h.title}</span>
-      {sub && <span className="cover-tile-s">{sub}</span>}
-    </button>
-  )
 }
 
 export interface DrawerAct { label: string; onClick: () => void; danger?: boolean }
@@ -206,46 +194,6 @@ export function ReadingRows({ books, onShare, onShareAll }: { books: Hopeful[]; 
         ))}
       </div>
       {act.sheets}
-    </>
-  )
-}
-
-/* A month's books still to read; each opens the same options its row has on
-   the month's page, less Share, which needs that page's card builder. */
-export function HopeRail({ books, month }: { books: Hopeful[]; month: string }) {
-  const nav = useNavigate()
-  const [openId, setOpenId] = useState<number | null>(null)
-  const [coverFor, setCoverFor] = useState<number | null>(null)
-  const open = books.find((b) => b.id === openId)
-  const editing = useLiveQuery(() => (coverFor == null ? undefined : db.hopefuls.get(coverFor)), [coverFor])
-  return (
-    <>
-      <div className="cover-rail">
-        {books.map((h) => <CoverTile key={h.id} h={h} onClick={() => setOpenId(h.id!)} />)}
-      </div>
-      {open && (
-        <BookDrawer
-          h={open}
-          acts={[
-            { label: 'Start reading', onClick: () => db.hopefuls.update(open.id!, { startedAt: Date.now(), editedAt: Date.now() }) },
-            { label: 'Review it', onClick: () => nav('/write', { state: writeState(open) }) },
-            { label: 'Change cover', onClick: () => setCoverFor(open.id!) },
-            { label: `Open ${monthName(month)}`, onClick: () => nav(`/hopefuls/${month}`) },
-            { label: 'Remove', danger: true, onClick: () => dropHopeful(open) },
-          ]}
-          onClose={() => setOpenId(null)}
-        />
-      )}
-      {editing && (
-        <CoverModal
-          covers={editing.covers ?? []}
-          current={editing.cover}
-          seed={`${editing.title} ${editing.author}`}
-          onCovers={(next) => db.hopefuls.update(editing.id!, { covers: next, editedAt: Date.now() })}
-          onPick={(cover) => db.hopefuls.update(editing.id!, { cover, editedAt: Date.now() })}
-          onClose={() => setCoverFor(null)}
-        />
-      )}
     </>
   )
 }

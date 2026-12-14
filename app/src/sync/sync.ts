@@ -365,10 +365,6 @@ export function resumeAutoSync() {
   paused = false
 }
 
-export function autoSyncPaused(): boolean {
-  return paused
-}
-
 /* THE FLOOR DELAYS A SYNC; IT MUST NEVER CANCEL ONE. A blocked attempt books
    itself for the moment the floor lifts, rather than being dropped — otherwise
    a review added just after a sync waits for the beat, if the app is even

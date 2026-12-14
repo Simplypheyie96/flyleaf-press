@@ -20,7 +20,7 @@ import { useUnlocked } from '../unlock'
 import { UnlockSheet } from '../components/UnlockSheet'
 import { Link } from 'react-router-dom'
 import { wrapOpen } from '../wrapped/season'
-import { LookPick } from './ShelfProto'
+import { LookPick } from './ShelfParts'
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: 'System' },

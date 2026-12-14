@@ -11,10 +11,9 @@ import { InstallNotice } from '../components/InstallNotice'
 import { BRAND, storeApp } from '../native'
 import { StoryShare, ListShare } from './HopefulsDetail'
 import { DnfCover } from '../components/DnfCover'
-import { HomeHopes, HOPE_VIEWS, useHopeView } from './HomeProto'
-import { Switcher } from './ShelfProto'
-import { CarryOver, HopeRail, HopeRow, ReadingList, shiftMonth, useHopes } from '../components/Hopes'
-import { fmtRating, monthKey, monthName, currentMonthKey } from '../format'
+import { HomeHopes } from './HomeHopes'
+import { CarryOver, ReadingList, shiftMonth, useHopes } from '../components/Hopes'
+import { fmtRating, monthKey, currentMonthKey } from '../format'
 import calendar from '../assets/emoji/tear-off-calendar.svg'
 import books from '../assets/emoji/books.svg'
 import star from '../assets/emoji/glowing-star.svg'
@@ -37,7 +36,6 @@ function partOfDay(): string {
 export function Home({ settings }: { settings: Settings }) {
   const reviews = useLiveQuery(() => db.reviews.orderBy('finished').reverse().toArray(), [])
   const hopes = useHopes()
-  const hopeView = useHopeView()
   const [sharing, setSharing] = useState<Hopeful | null>(null)
   const [sharingAll, setSharingAll] = useState(false)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
@@ -58,7 +56,6 @@ export function Home({ settings }: { settings: Settings }) {
     : 0
   const latest = reviews.slice(0, 3)
   // in hand already shows under Reading now
-  const toRead = hopes.ofMonth(nowKey).filter((h) => hopes.isOpen(h) && !h.startedAt)
 
   return (
     <div className="page">
@@ -108,18 +105,7 @@ export function Home({ settings }: { settings: Settings }) {
           </div>
         )}
 
-        {hopeView ? <HomeHopes view={hopeView} hopes={hopes} month={nowKey} /> : <>
-        <div className="sec-h">
-          <span className="ui-lbl">Hopefuls · {monthName(nowKey)}</span>
-          <Link className="ui-lbl" to={`/hopefuls/${nowKey}`}>Open list →</Link>
-        </div>
-        {/* this month's books still to read, as a row of covers */}
-        {toRead.length ? (
-          <HopeRail books={toRead} month={nowKey} />
-        ) : (
-          <div className="field"><div className="mo-list"><HopeRow k={nowKey} hopes={hopes} /></div></div>
-        )}
-        </>}
+        <HomeHopes hopes={hopes} month={nowKey} />
         {/* last month's leftovers, once the month has turned */}
         <CarryOver month={shiftMonth(nowKey, -1)} />
 
@@ -160,7 +146,6 @@ export function Home({ settings }: { settings: Settings }) {
       {sharing && (
         <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />
       )}
-      {hopeView && new URLSearchParams(location.search).has('hopes') && <Switcher param="hopes" options={HOPE_VIEWS} current={hopeView} />}
     </div>
   )
 }

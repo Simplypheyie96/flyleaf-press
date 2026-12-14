@@ -160,11 +160,6 @@ export function tokenHeld(): boolean {
 const REST = 6 * 60 * 60 * 1000
 let quietUntil = 0
 
-/** True when a background sync would have to interrupt somebody to proceed. */
-export function needsSignIn(): boolean {
-  return optedIn() && !tokenHeld() && Date.now() < quietUntil
-}
-
 function keep(address: string) {
   try {
     if (address) localStorage.setItem(ACCOUNT_KEY, address)
@@ -352,16 +347,6 @@ async function requestToken(interactive: boolean): Promise<string> {
   })
 }
 
-/** Fetch Google's script ahead of the press that needs it.
-
-    Not an optimisation — a correctness fix. Safari lets a popup open only from
-    inside the gesture that asked for it, and loading a script over the network
-    mid-gesture spends that permission before the popup is ever requested. Any
-    screen with a sign-in button should call this when it appears. */
-export function warmUp() {
-  if (SYNC_AVAILABLE) void ensureClient().catch(() => {})
-}
-
 /** The button was pressed. Shows Google's own chooser. */
 export async function signIn(): Promise<void> {
   await requestToken(true)
@@ -386,13 +371,6 @@ export async function silentToken(): Promise<string> {
       ? error
       : new Error('Sign in to Google again to keep backing up.')
   }
-}
-
-/** Forget a token Drive has just refused, so the next request asks Google for
-    a fresh one instead of handing back the same dead one from memory. */
-export function dropToken() {
-  token = null
-  expiresAt = 0
 }
 
 /** Hand the token back to Google and forget the whole arrangement. The copy in

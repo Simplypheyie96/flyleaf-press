@@ -22,7 +22,7 @@
 
 import type { FormatName, Review } from '../types'
 import { db } from '../db'
-import { bury, fingerprint } from '../sync/backup'
+import { bury } from '../sync/backup'
 
 /* Where the import window starts. Not a filter for one calendar year — a
    FLOOR, so the feature keeps working next year without an edit. Today that
@@ -424,12 +424,6 @@ export function toReviews(books: GrBook[], formats: FormatName[]): Review[] {
     createdAt: now,
     editedAt: now,
   }))
-}
-
-/** The fingerprints this import would write, so a caller can report on what
-    it actually did without re-deriving the mapping. */
-export function fingerprintsOf(rows: Review[]): string[] {
-  return rows.map((r) => fingerprint(r))
 }
 
 /**

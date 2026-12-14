@@ -51,7 +51,6 @@ export function ours(file: { name: string; app?: string }): boolean {
   return file.app ? file.app === APP : file.name === FILE_NAME
 }
 const FILES = 'https://www.googleapis.com/drive/v3/files'
-const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
 
 export interface DriveFile {
   id: string
@@ -129,47 +128,6 @@ export async function findLibrary(token: string): Promise<DriveFile | null> {
 
 export async function readLibrary(token: string, id: string): Promise<string> {
   return (await ask(token, `${FILES}/${id}?alt=media`)).text()
-}
-
-/** Write the library up, creating the file the first time and overwriting it
-    after that. Overwriting is safe here in a way it would not be for most
-    apps, because what goes up is always the MERGE of both sides — see sync.ts.
-    Nothing is ever replaced by less than itself. */
-export async function writeLibrary(
-  token: string,
-  body: Blob,
-  device: string,
-  id?: string,
-): Promise<DriveFile> {
-  /* Multipart both ways. The metadata half carries `appProperties.device`, and
-     a media-only upload has nowhere to put it — so an update would leave
-     whichever device created the file named on it forever. The create half
-     additionally carries the name and, crucially, `parents: ['appDataFolder']`,
-     which is what puts the file in the hidden folder rather than loose among
-     somebody's own documents. A file cannot be re-parented on update, so that
-     goes on the create only. */
-  const meta = id
-    ? { appProperties: { device, app: APP } }
-    : { name: FILE_NAME, parents: ['appDataFolder'], appProperties: { device, app: APP } }
-
-  const boundary = `flyleaf-press-${crypto.randomUUID()}`
-  const head =
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
-    `${JSON.stringify(meta)}\r\n` +
-    `--${boundary}\r\nContent-Type: application/json\r\n\r\n`
-  const multipart = new Blob([head, body, `\r\n--${boundary}--`])
-
-  const fields = 'fields=id,modifiedTime,appProperties'
-  const response = await ask(
-    token,
-    id ? `${UPLOAD}/${id}?uploadType=multipart&${fields}` : `${UPLOAD}?uploadType=multipart&${fields}`,
-    {
-      method: id ? 'PATCH' : 'POST',
-      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-      body: multipart,
-    },
-  )
-  return unpack((await response.json()) as DriveFile & { appProperties?: Record<string, string> })
 }
 
 /** Take the library back out of Drive — every file in the folder THIS APP

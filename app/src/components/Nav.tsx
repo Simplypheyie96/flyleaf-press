@@ -83,7 +83,6 @@ export function Nav() {
   const { pathname } = useLocation()
   const nav = useNavigate()
   const [sheet, setSheet] = useState<'what' | 'month'>()
-  if (import.meta.env.DEV && pathname === '/lab') return null // PROTOTYPE: /lab draws its own nav
   /* review pages belong to the shelf's world — keep its tab lit there */
   const active = (to: string, end: boolean) =>
     end ? pathname === to : pathname.startsWith(to) || (to === '/shelf' && pathname.startsWith('/review'))

@@ -73,7 +73,6 @@ const emit = () => {
 }
 
 export const tagSweep = snap
-export const tagSweepRunning = (): boolean => busy !== null
 
 export function watchTagSweep(fn: (s: Sweep) => void): () => void {
   watchers.add(fn)

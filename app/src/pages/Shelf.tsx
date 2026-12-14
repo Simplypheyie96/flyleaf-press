@@ -1,4 +1,4 @@
-import { useVariant, FoldMonths, StripMonths, IndexMonths, Switcher, VARIANTS, ShelfHub, DnfList, dnfItems, DoorHero, CARD_STYLES, useCardStyle, type Door } from './ShelfProto'
+import { FoldMonths, ShelfHub, DnfList, dnfItems, DoorHero, type Door } from './ShelfParts'
 import { currentMonthKey } from '../format'
 import { useState } from 'react'
 import { RestoreNotice } from '../components/RestoreNotice'
@@ -14,7 +14,7 @@ import { StoryShare, ListShare } from './HopefulsDetail'
 import { DnfCover } from '../components/DnfCover'
 import type { Hopeful, StyleId } from '../types'
 import { liveStyle } from '../types'
-import { ShelfYears, YearFold, type MonthGroup } from './ShelfYears'
+import { YearFold, type MonthGroup } from './ShelfYears'
 
 /* The Shelf — the whole library in the reader's choice of display (rows or a
    wall of covers; the choice persists), searchable and sortable. Date sorts keep the month groupings; rating and title sorts are
@@ -61,22 +61,18 @@ export function Shelf({ settings }: { settings: Settings }) {
   const [params, setParams] = useSearchParams()
   const tab: Tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'reviews'
   const hopes = useHopes()
-  /* PROTOTYPE: the cards front is on in dev unless ?cards=0 */
-  const cards = import.meta.env.DEV && params.get('cards') !== '0'
-  const variant = useVariant() ?? (cards ? 'A' : null)
   const rawTab = params.get('tab')
-  const cardStyle = useCardStyle()
   const [tools, setTools] = useState(false)
   const [sharing, setSharing] = useState<Hopeful | null>(null)
   const [sharingAll, setSharingAll] = useState(false)
   const [stoppedFor, setStoppedFor] = useState<Hopeful | null>(null)
   const [storyStyle, setStoryStyle] = useState<StyleId>(liveStyle(settings.defaultCollage))
   if (!allReviews || !hopes) return null
-  /* PROTOTYPE: with the cards front, a book you didn't finish lives only behind its own card */
-  const reviews = cards ? allReviews.filter((r) => !r.dnf) : allReviews
-  const inHub = !!cards && !rawTab
-  const isDnf = !!cards && rawTab === 'dnf'
-  const isReading = !!cards && rawTab === 'reading'
+  /* a book you didn't finish lives only behind its own card */
+  const reviews = allReviews.filter((r) => !r.dnf)
+  const inHub = !rawTab
+  const isDnf = rawTab === 'dnf'
+  const isReading = rawTab === 'reading'
   const dnf = dnfItems(allReviews, hopes.all, hopes.isRead)
   const newest = [...reviews].sort((a, b) => b.finished.localeCompare(a.finished))
   const waiting = hopes.all.filter((h) => hopes.isOpen(h)).sort((a, b) => b.month.localeCompare(a.month))
@@ -90,10 +86,6 @@ export function Shelf({ settings }: { settings: Settings }) {
   const door = doors.find((d) => d.id === rawTab)
   const keep = (extra: Record<string, string>) => { const n = new URLSearchParams(params); n.delete('tab'); for (const [k, v] of Object.entries(extra)) n.set(k, v); return n }
   const look = settings.shelfLook ?? 'stack'
-  const counts: Record<Tab, number> = {
-    reviews: reviews.length,
-    hopefuls: hopes.all.filter((h) => hopes.isOpen(h)).length,
-  }
 
   const view = settings.shelfView
   const setView = (shelfView: ShelfView) => db.settings.put({ ...settings, shelfView })
@@ -193,34 +185,20 @@ export function Shelf({ settings }: { settings: Settings }) {
     )
 
   return (
-    <div className={`page${variant ? ' pf-page' : ''}`}>
+    <div className="page pf-page">
       <div className="page-inner">
-        {cards && door && <DoorHero door={door} />}
-        {!(cards && door) && <header className="app-head">
-          <h1>Shelf</h1>
-          {!variant && !cards && <span>{tab === 'hopefuls'
-            ? `${hopes.all.length} hopeful${hopes.all.length === 1 ? '' : 's'}`
-            : `${reviews.length} review${reviews.length === 1 ? '' : 's'}`}</span>}
-        </header>}
+        {door && <DoorHero door={door} />}
+        {!door && <header className="app-head"><h1>Shelf</h1></header>}
 
-        {inHub && <ShelfHub look={look} style={cardStyle} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
+        {inHub && <ShelfHub look={look} doors={doors} open={(id) => setParams(keep({ tab: id }))} />}
         {isDnf && <DnfList items={dnf} onShareStopped={setStoppedFor} view={view} onView={setView} />}
         {isReading && (hopes.reading.length
           ? <ReadingRows books={hopes.reading} onShare={setSharing} onShareAll={() => setSharingAll(true)} />
           : <p className="mo-note">Nothing in your hands. Start a hopeful and it waits here.</p>)}
 
-        {!cards && <div className="seg seg--full" role="tablist" aria-label="Shelf">
-          {TABS.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id}
-              onClick={() => setParams(t.id === 'reviews' ? {} : { tab: t.id }, { replace: true })}>
-              {t.label}<span>{counts[t.id]}</span>
-            </button>
-          ))}
-        </div>}
 
         {!inHub && !isDnf && !isReading && tab === 'hopefuls' && (
           <>
-            {!cards && <p className="mo-note">Books you mean to read, listed by the month you mean to read them.</p>}
             <div className="field">
               <HopeYears hopes={hopes} />
             </div>
@@ -279,14 +257,14 @@ export function Shelf({ settings }: { settings: Settings }) {
                   ))}
                 </ul>
               )}
-            {variant && (
+            {(
               <button type="button" className="pf-tools-btn" aria-label="Sort and view" aria-expanded={tools} onClick={() => setTools(!tools)}>
                 {/* Remix equalizer-line */}
                 <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6.17071 18C6.58254 16.8348 7.69378 16 9 16C10.3062 16 11.4175 16.8348 11.8293 18H22V20H11.8293C11.4175 21.1652 10.3062 22 9 22C7.69378 22 6.58254 21.1652 6.17071 20H2V18H6.17071ZM12.1707 11C12.5825 9.83481 13.6938 9 15 9C16.3062 9 17.4175 9.83481 17.8293 11H22V13H17.8293C17.4175 14.1652 16.3062 15 15 15C13.6938 15 12.5825 14.1652 12.1707 13H2V11H12.1707ZM6.17071 4C6.58254 2.83481 7.69378 2 9 2C10.3062 2 11.4175 2.83481 11.8293 4H22V6H11.8293C11.4175 7.16519 10.3062 8 9 8C7.69378 8 6.58254 7.16519 6.17071 6H2V4H6.17071ZM9 6C9.55228 6 10 5.55228 10 5C10 4.44772 9.55228 4 9 4C8.44772 4 8 4.44772 8 5C8 5.55228 8.44772 6 9 6ZM15 13C15.5523 13 16 12.5523 16 12C16 11.4477 15.5523 11 15 11C14.4477 11 14 11.4477 14 12C14 12.5523 14.4477 13 15 13ZM9 20C9.55228 20 10 19.5523 10 19C10 18.4477 9.55228 18 9 18C8.44772 18 8 18.4477 8 19C8 19.5523 8.44772 20 9 20Z" /></svg>
               </button>
             )}
             </div>
-            {(!variant || tools) && <div className="shelf-tools-row">
+            {tools && <div className="shelf-tools-row">
               <Select value={sort} options={SORTS} onChange={setSort} label="Sort the shelf" />
               <div className="seg" role="group" aria-label="Shelf display">
                 <button aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
@@ -315,10 +293,7 @@ export function Shelf({ settings }: { settings: Settings }) {
         )}
 
         {/* past years fold; a search or a rating/title sort crosses them all */}
-        {grouped && !needle && !variant && <ShelfYears groups={groups as MonthGroup[]} rowsView={rowsView} />}
-        {grouped && !needle && variant === 'A' && <FoldMonths groups={groups as MonthGroup[]} rowsView={rowsView} />}
-        {grouped && !needle && variant === 'B' && <StripMonths groups={groups as MonthGroup[]} rowsView={rowsView} />}
-        {grouped && !needle && variant === 'C' && <IndexMonths groups={groups as MonthGroup[]} rowsView={rowsView} />}
+        {grouped && !needle && <FoldMonths groups={groups as MonthGroup[]} rowsView={rowsView} />}
 
         {!(grouped && !needle) && groups.map((g, i) => (
           <section key={g.key ?? `flat-${i}`}>
@@ -338,8 +313,6 @@ export function Shelf({ settings }: { settings: Settings }) {
       {sharingAll && hopes && <ListShare books={hopes.reading} name="Reading now" settings={settings} onClose={() => setSharingAll(false)} />}
       {stoppedFor && <StoryShare h={stoppedFor} stopped settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setStoppedFor(null)} />}
       {sharing && <StoryShare h={sharing} settings={settings} style={storyStyle} onStyle={setStoryStyle} onClose={() => setSharing(null)} />}
-      {inHub && cardStyle && <Switcher param="cardstyle" options={CARD_STYLES} current={cardStyle} />}
-      {!cards && tab === 'reviews' && variant && <Switcher param="variant" options={VARIANTS} current={variant} />}
     </div>
   )
 }

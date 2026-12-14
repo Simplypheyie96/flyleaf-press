@@ -17,7 +17,7 @@ import { escapeHtml as e, fmtRating } from '../format'
 import { handVars } from '../fonts'
 import { BRAND, mark, starSvg } from './assets'
 import type { Award, AwardId } from '../wrapped/awards'
-import { MONTH_LONG, MONTH_SHORT, type LeafId, type LeafRef, type YearStats } from '../wrapped/stats'
+import { MONTH_LONG, MONTH_SHORT, type LeafRef, type YearStats } from '../wrapped/stats'
 
 export interface Reader { name: string; face?: string }
 

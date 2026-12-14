@@ -4,7 +4,7 @@ import type { Settings } from '../types'
 import { FacePicker } from '../components/Face'
 import { mark } from '../cards/assets'
 import { RestoreNotice } from '../components/RestoreNotice'
-import { BRAND, storeApp } from '../native'
+import { BRAND } from '../native'
 
 /* Launch screen: a name and a face, nothing else. Style choices belong to
    share time (and defaults live in Settings) — the first run shouldn't ask
