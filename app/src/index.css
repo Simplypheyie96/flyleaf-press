@@ -1938,3 +1938,6 @@ a.cl-sheet{ text-decoration:none; }
 .cl-all-covers img, .cl-all-covers .cl-miss{ width:34px; aspect-ratio:2/3; object-fit:cover; border-radius:2px; box-shadow:0 0 0 2px var(--card-w); }
 .cl-all-covers > * + *{ margin-left:-14px; }
 .cl-all-txt{ display:flex; flex-direction:column; gap:3px; }
+.door-head{ align-items:center; }
+.door-head h1{ display:flex; align-items:center; gap:10px; }
+.door-head h1 .door-sticker{ flex:none; }

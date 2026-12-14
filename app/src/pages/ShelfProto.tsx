@@ -329,15 +329,13 @@ export function ShelfHub({ look, doors, open, style }: { look: Look; doors: Door
   )
 }
 
-/* opening a card: the list sits under a header in that card's own print */
+/* opening a card: the same header every page has — title left, the way back
+   right, a hairline under — with the shelf's sticker beside the title */
 export function DoorHero({ door }: { door: Door }) {
   return (
-    <header className={`door door--${door.id} door-hero`} style={doorStyle(door.id)}>
-      <Sticker id={door.id} size={40} />
-      <span className="door-txt">
-        <h1>{door.label}</h1>
-        <span className="door-n">{countLine(door)}</span>
-      </span>
+    <header className="app-head door-head">
+      <h1><Sticker id={door.id} size={30} />{door.label}</h1>
+      <span><Link to="/shelf" style={{ color: 'inherit', textDecoration: 'none' }}>← Shelf</Link></span>
     </header>
   )
 }

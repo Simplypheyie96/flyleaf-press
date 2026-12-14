@@ -199,13 +199,6 @@ export function Shelf({ settings }: { settings: Settings }) {
   return (
     <div className={`page${variant ? ' pf-page' : ''}`}>
       <div className="page-inner">
-        {cards && door && (
-          <button type="button" className="hub-back" onClick={() => setParams(keep({}))}>
-            {/* Remix arrow-left-s-line */}
-            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg>
-            Shelf
-          </button>
-        )}
         {cards && door && <DoorHero door={door} />}
         {!(cards && door) && <header className="app-head">
           <h1>Shelf</h1>
