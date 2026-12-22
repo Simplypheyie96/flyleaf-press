@@ -89,7 +89,7 @@ export function Home({ settings }: { settings: Settings }) {
           </div>
         )}
 
-        {wrapOn && <HomeWrap year={wrapYear!} reviews={reviews} settings={settings} />}
+        {__HOME_WRAP__ && wrapOn && <HomeWrap year={wrapYear!} reviews={reviews} settings={settings} />}
 
         {!storeApp && <InstallNotice />}
 

@@ -48,6 +48,9 @@ export default defineConfig({
   define: {
     /* store builds (npm run ios / android) delete web-only code: see native.ts */
     __STORE__: JSON.stringify(process.env.VITE_STORE === '1'),
+    /* the seasonal Wrapped card on Home: website and Android only. The iOS build
+       drops it at build time (App Review 5.6), see wrapped/season.ts */
+    __HOME_WRAP__: JSON.stringify(process.env.VITE_STORE !== '1' || process.env.VITE_HOME_WRAP === '1'),
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_COMMIT__: JSON.stringify(COMMIT),
   },
