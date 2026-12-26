@@ -2442,7 +2442,7 @@
 .card-compact .c18-pk{ padding:0 7px 9px; }
 .card-compact .c18-fold{ margin:0 -7px 7px; }
 
-/* C19 · Embroidery hoop (periwinkle) — every cover framed in a wooden ring */
+/* C19 · Embroidery hoop (periwinkle) — every cover in a squared wooden frame, shown whole */
 .c19 .patch{ right:-42px; top:-40px; opacity:.08; }
 .mo-head--c19{ display:block; text-align:center; padding-bottom:12px; border-bottom:2px dashed rgba(27,25,23,.4); }
 .mo-head--c19 .mo-title{ display:block; margin-top:6px; }
@@ -2452,9 +2452,8 @@
 .mo-sti .lbl{ display:block; margin-top:3px; }
 .c19-hoops{ display:grid; grid-template-columns:repeat(calc(var(--cols,3) * 2),1fr); gap:22px 16px; --gx:16px; }
 .c19-c{ min-width:0; text-align:center; }
-.c19-ring{ padding:6px; border-radius:50%; background:#C99A62; border:2px solid #9C6E3C; }
-.c19-ring .cov{ aspect-ratio:1; object-fit:cover; border-radius:50%; box-shadow:none; }
-.c19-ring .cov-miss{ aspect-ratio:1; border-radius:50%; }
+.c19-ring{ padding:6px; border-radius:14px; background:#C99A62; border:2px solid #9C6E3C; }
+.c19-ring .cov, .c19-ring .cov-miss{ border-radius:7px; box-shadow:none; }
 .c19-r{ justify-content:center; }
 .card-compact .c19-hoops{ grid-template-columns:repeat(auto-fit, minmax(94px, 1fr)); gap:18px 12px; --gx:12px; }
 .card-compact .c19-ring{ padding:4px; }
@@ -2484,7 +2483,7 @@
 .hg--c20 .hg-c{ border:1px solid rgba(27,25,23,.2); }
 .hg--c17 .hg-c{ padding:8px; border:1.5px solid rgba(27,25,23,.55); }
 .hg--c19 .hg-c{ text-align:center; }
-.hg--c19 .hg-c .cov{ aspect-ratio:1; object-fit:cover; border-radius:50%; outline:6px solid #C99A62; outline-offset:0; }
+.hg--c19 .hg-c .cov{ border-radius:7px; outline:6px solid #C99A62; outline-offset:0; }
 
 /* story frames */
 .card--story.c20{ display:block; }
@@ -2502,8 +2501,8 @@
 .st-frame--c17 .c17-no{ text-align:center; margin-bottom:9px; }
 .st-frame--c18{ padding:0 14px 16px; background:var(--cream); border-radius:2px 2px 8px 8px; transform:rotate(-.6deg); }
 .st-frame--c18 .c18-fold{ margin:0 -14px 14px; }
-.st-frame--c19{ padding:12px; border-radius:50%; background:#C99A62; border:3px solid #9C6E3C; }
-.st-frame--c19 .st-cov{ aspect-ratio:1; object-fit:cover; border-radius:50%; width:var(--st-cov); box-shadow:none; }
+.st-frame--c19{ padding:12px; border-radius:24px; background:#C99A62; border:3px solid #9C6E3C; }
+.st-frame--c19 .st-cov{ border-radius:12px; box-shadow:none; }
 .st-frame--c20{ padding:12px; border:1px solid rgba(27,25,23,.2); }
 
 @media print{

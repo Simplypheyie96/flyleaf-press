@@ -52,16 +52,16 @@ const CARD_FACES: Face[] = [
   { family: 'Playfair Display', weight: 400, style: 'italic', url: serif400i },
   { family: 'Playfair Display', weight: 500, style: 'normal', url: serif500 },
   { family: 'Playfair Display', weight: 600, style: 'normal', url: serif600 },
+  /* the fact values (tags, series) on the fact-table styles are set in it */
+  { family: 'Archivo', weight: 400, style: 'normal', url: sans400 },
 ]
 
-/* The chrome face, and the reason it is a separate list. The app around the
-   cards is set in Archivo; a card never is. Chrome is also never rasterized —
-   only cards go through html-to-image — so embedding these in every PNG would
-   add three woff2 files of base64 to an image that cannot use them. They are
-   installed like any other face and precached like any other asset; they just
-   do not travel inside a share. */
+/* The chrome weights, and the reason they are a separate list. A card uses
+   Archivo at 400 only (listed above), so embedding the heavier two in every PNG
+   would add base64 to an image that cannot use them. They are installed like any
+   other face and precached like any other asset; they just do not travel inside
+   a share. */
 const CHROME_FACES: Face[] = [
-  { family: 'Archivo', weight: 400, style: 'normal', url: sans400 },
   { family: 'Archivo', weight: 500, style: 'normal', url: sans500 },
   { family: 'Archivo', weight: 600, style: 'normal', url: sans600 },
 ]
@@ -221,8 +221,8 @@ async function embedFace(f: Face): Promise<string> {
 
 /** @param hands the hands the pages use. Read off the DOM, so anything that is
     not a real id (or is Kalam, whose faces are already shared) simply drops.
-    @param chrome also embed Archivo: the Wrapped's interludes are set in it,
-    and the video rasterizes them (cards never use it, so PNGs leave it out). */
+    @param chrome also embed Archivo's heavier weights: the Wrapped's interludes
+    are set in them, and the video rasterizes them. */
 export function fontEmbedCss(hands: Iterable<string> = [], chrome = false): Promise<string> {
   const extra = [...new Set(hands)]
     .filter((h): h is HandId => h in HANDS && HANDS[h as HandId].faces.length > 0)

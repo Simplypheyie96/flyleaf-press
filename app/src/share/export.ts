@@ -812,7 +812,7 @@ function canvasSafe(img: HTMLImageElement): boolean {
    at all, which is the failure this whole path refuses to make. `canvasSafe`
    is therefore the admission test rather than a guess about where the picture
    came from. */
-type InkBox = { el: HTMLImageElement; x: number; y: number; w: number; h: number }
+type InkBox = { el: HTMLImageElement; x: number; y: number; w: number; h: number; round: string }
 function inkedBoxes(page: HTMLElement): InkBox[] {
   const pr = page.getBoundingClientRect()
   return [...page.querySelectorAll('img')]
@@ -824,7 +824,7 @@ function inkedBoxes(page: HTMLElement): InkBox[] {
     )
     .map((i) => {
       const r = i.getBoundingClientRect()
-      return { el: i, x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }
+      return { el: i, x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height, round: getComputedStyle(i).borderTopLeftRadius }
     })
 }
 
@@ -841,11 +841,34 @@ function drawCover(g: CanvasRenderingContext2D, b: InkBox, k: number, dy = 0): v
   /* anything past the edge of the canvas is simply clipped by drawImage, which
      is what makes the same call correct for a whole leaf and for one band of
      a leaf that a box straddles */
-  g.drawImage(
-    b.el,
-    (nw - sw) / 2, (nh - sh) / 2, sw, sh,
-    Math.round(b.x * k), Math.round(b.y * k) + dy, Math.round(b.w * k), Math.round(b.h * k)
-  )
+  const x = Math.round(b.x * k)
+  const y = Math.round(b.y * k) + dy
+  const w = Math.round(b.w * k)
+  const h = Math.round(b.h * k)
+  g.save()
+  clipRound(g, b, k, x, y, w, h)
+  g.drawImage(b.el, (nw - sw) / 2, (nh - sh) / 2, sw, sh, x, y, w, h)
+  g.restore()
+}
+
+/* The redraw has to keep the picture's own rounding: without this a cover in a
+   round frame (the embroidery hoop) comes back as a square laid over its ring,
+   which is what WebKit saved. `ellipse` rather than `roundRect`, which older
+   Safari lacks. */
+function clipRound(g: CanvasRenderingContext2D, b: InkBox, k: number, x: number, y: number, w: number, h: number): void {
+  const r = parseFloat(b.round)
+  if (!r) return
+  const pct = b.round.trim().endsWith('%')
+  const rx = Math.min(pct ? (w * r) / 100 : r * k, w / 2)
+  const ry = Math.min(pct ? (h * r) / 100 : r * k, h / 2)
+  const q = Math.PI / 2
+  g.beginPath()
+  g.ellipse(x + w - rx, y + ry, rx, ry, 0, -q, 0)
+  g.ellipse(x + w - rx, y + h - ry, rx, ry, 0, 0, q)
+  g.ellipse(x + rx, y + h - ry, rx, ry, 0, q, 2 * q)
+  g.ellipse(x + rx, y + ry, rx, ry, 0, 2 * q, 3 * q)
+  g.closePath()
+  g.clip()
 }
 
 /* How much of a picture's box has to read as bare paper before the picture is
