@@ -8,7 +8,7 @@
    31st joins the issue the moment it is reviewed, because a Wrapped is read
    off the shelf every time it is opened, never stored.
 
-   It leaves Home after 15 January. From then on it is in Settings, for every
+   It leaves Home after 7 January. From then on it is in Settings, for every
    year with a finished book, all year round. A year's Wrapped is never shown
    anywhere before its own 20 December, so the reveal happens on Home.
 
@@ -33,8 +33,8 @@ const launched = (today: Date) => STORE_BUILD || today.getTime() >= WRAP_LAUNCH.
 
 /** first day on Home: 20 December (month is 0-based) */
 export const WRAP_OPENS = { month: 11, day: 20 }
-/** last day on Home: 15 January, for the year just ended */
-export const WRAP_CLOSES = { month: 0, day: 15 }
+/** last day on Home: 7 January, for the year just ended */
+export const WRAP_CLOSES = { month: 0, day: 7 }
 
 /** The year whose Wrapped belongs on Home today, or null outside the season. */
 export function homeWrapYear(today: Date): number | null {
