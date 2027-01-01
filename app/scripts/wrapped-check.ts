@@ -26,24 +26,24 @@ const r = (o: Partial<Review>): Review => ({
   rating: 4, body: NEUTRAL + NEUTRAL, plates: [], createdAt: Date.UTC(2026, 4, 10, 21), ...o,
 } as Review)
 
-/* ── Season: Home shows the Wrapped from 20 December to 15 January ── */
+/* ── Season: Home shows the Wrapped from 20 December to 7 January ── */
 const at = (iso: string) => homeWrapYear(new Date(`${iso}T12:00:00`))
 eq(at('2026-12-19'), null, 'Home on 19 Dec')
 eq(at('2026-12-20'), 2026, 'Home on 20 Dec')
 eq(at('2026-12-31'), 2026, 'Home on 31 Dec')
 eq(at('2027-01-01'), 2026, 'Home on 1 Jan')
-eq(at('2027-01-15'), 2026, 'Home on 15 Jan')
-eq(at('2027-01-16'), null, 'Home on 16 Jan')
+eq(at('2027-01-07'), 2026, 'Home on 7 Jan')
+eq(at('2027-01-08'), null, 'Home on 8 Jan')
 eq(at('2026-07-01'), null, 'Home in July')
 eq(homeWrapYear(new Date(2026, 11, 20, 0, 0, 1)), 2026, 'Home just after midnight on 20 Dec')
-eq(homeWrapYear(new Date(2027, 0, 15, 23, 59, 59)), 2026, 'Home just before midnight on 15 Jan')
+eq(homeWrapYear(new Date(2027, 0, 7, 23, 59, 59)), 2026, 'Home just before midnight on 7 Jan')
 
 /* ── Nothing opens before its own 20 December, anywhere ── */
 const open = (y: number, iso: string) => wrapOpen(y, new Date(`${iso}T12:00:00`))
 eq(open(2026, '2026-12-02'), false, '2026 opens on 2 Dec 2026')
 eq(open(2026, '2026-12-19'), false, '2026 opens on 19 Dec 2026')
 eq(open(2026, '2026-12-20'), true, '2026 opens on 20 Dec 2026')
-eq(open(2026, '2027-01-16'), true, '2026 opens on 16 Jan 2027')
+eq(open(2026, '2027-01-08'), true, '2026 opens on 8 Jan 2027, the day it leaves Home')
 eq(open(2025, '2027-06-01'), true, '2025 opens in mid 2027')
 /* the launch: nothing of any year before 20 Dec 2026, everything due from then */
 eq(open(2025, '2026-12-06'), false, '2025 opens before the launch')
@@ -53,7 +53,7 @@ eq(wrapOpen(2025, new Date(2026, 11, 20, 0, 0, 1)), true, '2025 opens just after
 eq(at('2026-01-10'), null, 'Home in January 2026, before the launch')
 eq(open(2027, '2026-12-25'), false, 'A future year opens')
 eq(open(Number('abc'), '2026-12-25'), false, 'A nonsense year opens')
-for (const iso of ['2026-12-20', '2026-12-31', '2027-01-01', '2027-01-15']) {
+for (const iso of ['2026-12-20', '2026-12-31', '2027-01-01', '2027-01-07']) {
   const y = homeWrapYear(new Date(`${iso}T12:00:00`))
   if (y === null || !open(y, iso)) fail(`Home offers a Wrapped on ${iso} that will not open.`)
 }
